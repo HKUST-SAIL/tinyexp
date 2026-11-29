@@ -1,0 +1,4 @@
+{"conversations":[{"role":"user","content":"Write one sentence explaining why the sky looks blue."},{"role":"assistant","content":"Air molecules scatter blue sunlight more strongly than red light."}]}
+{"conversations":[{"role":"user","content":"用一句话解释月亮为什么会有圆缺。"},{"role":"assistant","content":"月球绕地球运动时，我们看到的受太阳照亮的部分会变化。"}]}
+{"conversations":[{"role":"user","content":"Name one way to reduce food waste at home."},{"role":"assistant","content":"Plan your meals before shopping."},{"role":"user","content":"How does that help?"},{"role":"assistant","content":"It helps you buy only the ingredients you expect to use."}]}
+{"conversations":[{"role":"system","content":"Keep your answer brief."},{"role":"user","content":"怎么让切开的苹果慢一点变色？"},{"role":"assistant","content":"在切面上抹一点柠檬汁。"}]}

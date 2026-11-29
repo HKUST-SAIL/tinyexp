@@ -9,6 +9,8 @@ An experiment is one file: `@dataclass(repr=False) class Exp(TinyExp, <mixins>)`
 `run()` that dispatches on `self.mode`, and `store_and_run_exp(Exp)` under `if __name__ == "__main__":`. Every field
 is a CLI override by dotted path (`train_cfg.lr=0.01`).
 
+Keep each component's configurable fields and its `build_*` method in the same `XXXCfg` class.
+
 ## 1. Read docstrings, not source
 
 The installed package documents itself. If `python -c "import tinyexp; print(tinyexp.__doc__)"` prints `None`, the

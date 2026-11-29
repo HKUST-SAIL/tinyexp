@@ -23,7 +23,10 @@ from hydra.core.config_store import ConfigStore
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES_DIR = PROJECT_ROOT / "tinyexp" / "examples"
-EXAMPLES = sorted(p.stem for p in EXAMPLES_DIR.glob("*_exp.py"))
+EXAMPLE_PATHS = {
+    ".".join(path.relative_to(EXAMPLES_DIR).with_suffix("").parts): path
+    for path in sorted(EXAMPLES_DIR.rglob("*_exp.py"))
+}
 HEADER_KEYS = ("Modes", "Run", "Env", "Needs")
 # User-facing docs; the refactor plan is a historical record and may quote superseded commands on purpose.
 USER_DOCS = [
@@ -35,7 +38,7 @@ CLI_TOOLS = {
     "tinyexp-run-with-ray-cluster": "tinyexp.cli.run_with_ray_cluster",
     "tinyexp-run-with-redis": "tinyexp.cli.run_with_redis",
 }
-_EXAMPLE_TOKEN = re.compile(r"^tinyexp(?:\.examples\.|/examples/)(\w+_exp)(?:\.py)?$")
+_EXAMPLE_TOKEN = re.compile(r"^tinyexp(?:\.examples\.((?:\w+\.)*\w+_exp)|/examples/((?:\w+/)*\w+_exp)\.py)$")
 
 
 def _run_help(module: str, cwd: Path, *overrides: str) -> subprocess.CompletedProcess:
@@ -59,7 +62,7 @@ def _run_help(module: str, cwd: Path, *overrides: str) -> subprocess.CompletedPr
 
 def _header(example: str) -> dict[str, list[str]]:
     """Return ``{key: lines}`` for the run header block (``Key : value`` lines plus indented continuations)."""
-    doc = ast.get_docstring(ast.parse((EXAMPLES_DIR / f"{example}.py").read_text())) or ""
+    doc = ast.get_docstring(ast.parse(EXAMPLE_PATHS[example].read_text())) or ""
     sections: dict[str, list[str]] = {}
     current = None
     for line in doc.splitlines():
@@ -107,7 +110,7 @@ def _example_and_overrides(tokens: list[str]) -> tuple[str, list[str]]:
         match = _EXAMPLE_TOKEN.match(token)
         if match:
             overrides = [t for t in tokens[index + 1 :] if "=" in t and not t.startswith("-")]
-            return match.group(1), overrides
+            return (match[1] or match[2]).replace("/", "."), overrides
     return "", []
 
 
@@ -134,7 +137,7 @@ def _check_command(tokens: list[str]) -> None:
         _compose(example, overrides)
 
 
-@pytest.mark.parametrize("module", EXAMPLES)
+@pytest.mark.parametrize("module", EXAMPLE_PATHS)
 def test_example_help_succeeds_in_clean_directory(module: str, tmp_path: Path) -> None:
     result = _run_help(module, tmp_path)
 
@@ -142,7 +145,7 @@ def test_example_help_succeeds_in_clean_directory(module: str, tmp_path: Path) -
     assert "-------- Configurations --------" in f"{result.stdout}\n{result.stderr}"
 
 
-@pytest.mark.parametrize("example", EXAMPLES)
+@pytest.mark.parametrize("example", EXAMPLE_PATHS)
 def test_example_has_run_header(example: str) -> None:
     header = _header(example)
 
@@ -151,7 +154,7 @@ def test_example_has_run_header(example: str) -> None:
     assert any(f"-m tinyexp.examples.{example} mode=help" in line for line in header["Run"])
 
 
-@pytest.mark.parametrize("example", EXAMPLES)
+@pytest.mark.parametrize("example", EXAMPLE_PATHS)
 def test_example_header_commands_compose(example: str) -> None:
     commands = [tokens for line in _header(example)["Run"] for tokens in _shell_segments(line)]
     assert commands
@@ -161,9 +164,9 @@ def test_example_header_commands_compose(example: str) -> None:
         _check_command(tokens)
 
 
-@pytest.mark.parametrize("example", EXAMPLES)
+@pytest.mark.parametrize("example", EXAMPLE_PATHS)
 def test_example_header_modes_are_handled(example: str) -> None:
-    source = (EXAMPLES_DIR / f"{example}.py").read_text()
+    source = EXAMPLE_PATHS[example].read_text()
     modes = [m.strip() for m in _header(example)["Modes"][0].split("(")[0].split("|")]
 
     assert "help" in modes
