@@ -163,6 +163,14 @@ def test_redis_cache_is_train_only(tmp_path, monkeypatch) -> None:
     )
 
 
+@pytest.mark.parametrize("is_train", [True, False])
+def test_demo_data_decodes_one_jpeg_per_class(is_train: bool) -> None:
+    dataset = VitTpExp.DataloaderCfg(demo_data=True, input_size=32)._build_dataset(is_train)
+    samples = list(dataset)
+    assert [label for _, label in samples] == list(range(5))
+    assert all(image.shape == (3, 32, 32) for image, _ in samples)
+
+
 def test_train_dataloader_rejects_empty_epoch() -> None:
     """docs/vit_tp.md D8: a batch larger than the per-rank data must fail fast, not train zero steps."""
     experiment = VitTpExp()

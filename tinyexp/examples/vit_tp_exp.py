@@ -15,7 +15,9 @@ Run   :
     # CPU smoke without ImageNet (2 Ray workers x 2 CPUs, gloo TP=2; batch must fit the 64 fake samples;
     # max_train_steps is only checked after each epoch, so this runs the full 8-step epoch):
     python -m tinyexp.examples.vit_tp_exp dataloader_cfg.fake_data=true dataloader_cfg.input_size=32 dataloader_cfg.train_batch_size_per_device=8 dataloader_cfg.val_batch_size_per_device=8 module_cfg.img_size=32 module_cfg.num_classes=10 epochs=1 max_train_steps=4 ray_cfg.ray_num_gpus_per_worker=0.0 ray_cfg.ray_num_cpus_per_worker=2
-Env   : IMAGENET_HOME (or dataloader_cfg.data_root) with ImageFolder train/ and val/ (not needed for bench/fake_data)
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.vit_tp_exp launcher=mp accelerator_cfg.accelerator=cpu dataloader_cfg.demo_data=true dataloader_cfg.input_size=32 dataloader_cfg.repeated_aug=false dataloader_cfg.train_batch_size_per_device=5 dataloader_cfg.val_batch_size_per_device=5 dataloader_cfg.train_num_workers=0 dataloader_cfg.val_num_workers=0 module_cfg.img_size=32 module_cfg.num_classes=5 module_cfg.model_name=deit_tiny_patch16_224 loss_cfg.mixup=0 loss_cfg.cutmix=0 epochs=1
+Env   : IMAGENET_HOME (or dataloader_cfg.data_root) with ImageFolder train/ and val/ (optional for bench/fake_data).
+        dataloader_cfg.demo_data=true uses the bundled 10-image ImageFolder dataset.
 Needs : tinyexp[vit]; 2 CUDA GPUs for the default TP=2 run (8 for the DDP recipe); Redis cache optional
 Out   : <output_root>/vit_tp_exp/{deit_train.log,log.txt (JSON metrics per epoch),last.ckpt,best.ckpt};
         Trackio database in <output_root>/trackio/; details and results in docs/vit_tp.md
@@ -72,6 +74,7 @@ from collections import defaultdict, deque
 from contextlib import ExitStack
 from dataclasses import dataclass, field
 from functools import partial
+from importlib.resources import files
 from types import SimpleNamespace
 from typing import Any, Callable
 
@@ -683,6 +686,7 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
     @dataclass
     class DataloaderCfg:
         data_root: str = os.environ.get("IMAGENET_HOME", "./data/imagenet/")
+        demo_data: bool = False
         input_size: int = 224
         # 256/rank * 2 ranks = 512 global batch -> lr 5e-4 via the official linear rule
         # (docs/vit_tp.md), the same scaling point as the official 1024 @ lr 1e-3.
@@ -743,7 +747,10 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
                     torch.randint(0, 2, (self.fake_data_len,)),
                 )
             # official datasets.py build_dataset IMNET branch
-            root = os.path.join(self.data_root, "train" if is_train else "val")
+            data_root = (
+                str(files("tinyexp.examples") / "assets" / "imagenet_smoke") if self.demo_data else self.data_root
+            )
+            root = os.path.join(data_root, "train" if is_train else "val")
             transform = self._build_transform(is_train)
             if is_train and redis_cfg is not None and redis_cfg.redis_cache_enabled:
                 # docs/vit_tp.md D7: Redis byte cache for slow filesystems; samples are
