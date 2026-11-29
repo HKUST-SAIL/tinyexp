@@ -25,10 +25,40 @@ check: ## Run code quality tools.
 	# @echo "🚀 Static type checking: Running mypy"
 	# @uv run mypy
 
+test_shards := test-fast-help test-fast-ray test-fast-rest
+test_help_file := tests/examples/test_examples_help_smoke.py
+test_ray_files := tests/test_ray_multinode_integration.py tests/tiny_engine/test_ddp_accelerator.py
+test_ray_redis := tests/utils/test_redis_utils.py::test_redis_cluster_manager_with_real_redis_on_ray
+
+test_coverage_args := --no-cov
+ifneq ($(test_coverage_dir),)
+test_coverage_env = COVERAGE_FILE="$(test_coverage_dir)/.coverage.$@"
+test_coverage_args := --cov --cov-config=pyproject.toml --cov-report=
+endif
+test_pytest = $(test_coverage_env) RAY_ENABLE_UV_RUN_RUNTIME_ENV=0 uv run python -m pytest -p no:cacheprovider $(test_coverage_args)
+
+.PHONY: test-fast $(test_shards)
+test-fast: ## Run the full test suite in parallel without coverage
+	@$(MAKE) -j3 $(test_shards)
+
+test-fast-help:
+	@$(test_pytest) $(test_help_file)
+
+# Keep the Ray integration tests in one pytest session so DDP and Redis share their fixture.
+test-fast-ray:
+	@$(test_pytest) $(test_ray_files) $(test_ray_redis)
+
+test-fast-rest:
+	@$(test_pytest) $(addprefix --ignore=,$(test_help_file) $(test_ray_files)) \
+		--deselect=$(test_ray_redis)
+
 .PHONY: test
-test: ## Test the code with pytest
-	@echo "🚀 Testing code: Running pytest"
-	@RAY_ENABLE_UV_RUN_RUNTIME_ENV=0 uv run python -m pytest --cov --cov-config=pyproject.toml --cov-report=xml
+test: ## Run the full test suite in parallel and write coverage.xml
+	@coverage_dir=$$(mktemp -d) && \
+		trap 'rm -rf "$$coverage_dir"' EXIT && \
+		$(MAKE_COMMAND) -j3 $(test_shards) test_coverage_dir="$$coverage_dir" && \
+		uv run coverage combine --rcfile=pyproject.toml $(foreach shard,$(test_shards),"$$coverage_dir/.coverage.$(shard)") && \
+		uv run coverage xml --rcfile=pyproject.toml
 
 .PHONY: build
 build: clean-build ## Build wheel file
