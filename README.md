@@ -234,7 +234,7 @@ Install the core environment and hooks:
 make install
 ```
 
-`make install` installs the core environment and hooks without selecting or removing optional accelerator packages. For the default PyPI stack, run `make install-pytorch` before `make test`. On a machine with a preselected CUDA, ROCm, or vendor PyTorch build, `make install` (or the more explicit `make install-without-pytorch`) preserves that environment; install `torch`, `torchvision`, and `accelerate` together according to that machine's package index/backend. Because the PyTorch packages are optional, `uv run` does not remove extraneous packages by default and no repeated `--no-sync` flag is needed. Avoid `uv sync` without `--inexact` in that environment. For `launcher=ray`, activate the environment and use its `python` as described above instead of relying on Ray's automatic `uv` runtime environment.
+`make install` installs the core environment and hooks without selecting or removing optional accelerator packages. For the default PyPI stack, run `make install-pytorch` before running the tests. On a machine with a preselected CUDA, ROCm, or vendor PyTorch build, `make install` (or the more explicit `make install-without-pytorch`) preserves that environment; install `torch`, `torchvision`, and `accelerate` together according to that machine's package index/backend. Because the PyTorch packages are optional, `uv run` does not remove extraneous packages by default and no repeated `--no-sync` flag is needed. Avoid `uv sync` without `--inexact` in that environment. For `launcher=ray`, activate the environment and use its `python` as described above instead of relying on Ray's automatic `uv` runtime environment.
 
 Run checks:
 
@@ -242,11 +242,16 @@ Run checks:
 make check
 ```
 
-Run tests:
+Run the full test suite without coverage:
 
 ```bash
-make test
+make test-fast
 ```
+
+It runs the example help and documentation checks, Ray integration tests, and remaining tests in three parallel pytest sessions.
+The GPU DDP test skips when fewer than two CUDA GPUs are available.
+
+`make test` uses the same parallel groups, combines their coverage data, and writes `coverage.xml`.
 
 Build docs:
 

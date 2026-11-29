@@ -39,9 +39,12 @@ Before launching GPU or Ray jobs (anything beyond `mode=help` or CPU tests), con
   (`tests/utils/`, `tests/tiny_engine/`; the TP accelerator is tested with its example in
   `tests/examples/test_vit_tp_exp.py`), `docs/` + `mkdocs.yml` for MkDocs. Do not commit large files from `output/`.
 - `uv` manages `.venv/` and `uv.lock`. Prefer `make` targets: `make install` (env + `pre-commit` hooks),
-  `make check` (lockfile + `pre-commit`: ruff/black/isort), `make test` (`pytest --cov`, writes `coverage.xml`),
-  `make docs` / `make docs-test` (serve / build MkDocs), `make build` (wheel into `dist/`). `tox` runs the supported
-  Python versions. `mypy` is disabled; its dependency and configuration are kept for re-enablement.
+  `make check` (lockfile + `pre-commit`: ruff/black/isort), `make docs` / `make docs-test` (serve / build MkDocs),
+  and `make build` (wheel into `dist/`). `tox` runs the supported Python versions. `mypy` is disabled; its dependency
+  and configuration are kept for re-enablement.
+- Use `make test-fast` by default for full-suite checks during development. It runs the suite in parallel without
+  coverage. Run `make test` only when you need a coverage report, such as during final validation. It writes
+  `coverage.xml`. Both targets include the Ray and GPU integration tests when their prerequisites are met.
 - Style: Python 3.9+, 4-space indentation, line length 120, explicit names and type hints.
 - 如无必要，勿增实体: do not add new concepts, state, helpers, layers, or dependencies unless they are needed to solve
   the concrete problem. Keep It Simple, Stupid (KISS): prefer the smallest direct implementation that preserves
