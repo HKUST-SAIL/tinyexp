@@ -20,3 +20,10 @@ python -c "import tinyexp.examples.mnist_exp as m; print(m.__doc__)"
 Keep each component's configurable fields and its `build_*` method in the same `XXXCfg` class.
 `run()` dispatches on `mode`. Check any override with `mode=help` before running. Outputs go to
 `<output_root>/<exp_name>/`.
+
+Small files needed at runtime ship under [`assets/`](assets/), grouped by example or dataset.
+The ResNet and ViT TP CPU demos share [`imagenet_smoke`](assets/imagenet_smoke/), a synthetic ImageFolder dataset
+with five shape classes and one JPEG per class in each split. Use `dataloader_cfg.demo_data=true` with the other
+settings in each example's run header. Image generation demos can reuse the same 32×32 RGB files with their own
+pixel transforms. The directory names provide labels for class-conditioned sampling. Use this tiny set to check
+loading, training and sampling, or to overfit a few examples as a sanity check.

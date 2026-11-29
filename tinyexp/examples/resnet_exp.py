@@ -9,8 +9,11 @@ Run   :
     python -m tinyexp.examples.resnet_exp mode=eval resume_from=./output/resnet_exp/best.ckpt
     python -m tinyexp.examples.resnet_exp wandb_cfg.enable_wandb=true        # log training and validation to W&B
     python -m tinyexp.examples.resnet_exp trackio_cfg.enable_trackio=true    # log training and validation locally
-Env   : IMAGENET_HOME (or dataloader_cfg.data_root) with ImageFolder train/ and val/ directories
-Needs : tinyexp[pytorch] and CUDA GPUs. The Redis cache (default on) needs redis-server: launcher=ray starts it,
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.resnet_exp launcher=mp accelerator_cfg.accelerator=cpu redis_cfg.redis_cache_enabled=false dataloader_cfg.demo_data=true dataloader_cfg.train_batch_size_per_device=5 dataloader_cfg.val_batch_size_per_device=5 dataloader_cfg.train_data_worker_per_gpu=0 dataloader_cfg.val_data_worker_per_gpu=0 max_train_epochs=1
+Env   : IMAGENET_HOME (or dataloader_cfg.data_root) with ImageFolder train/ and val/ directories.
+        dataloader_cfg.demo_data=true uses the bundled 10-image ImageFolder dataset.
+Needs : tinyexp[pytorch] and CUDA GPUs for the default run. The CPU demo uses one process.
+        The Redis cache (default on) needs redis-server: launcher=ray starts it,
         otherwise wrap the command with tinyexp-run-with-redis or set redis_cfg.redis_cache_enabled=false
 Out   : <output_root>/resnet_exp/{log.txt,last.ckpt,best.ckpt}; Trackio database in <output_root>/trackio/
 """
@@ -22,6 +25,7 @@ import time
 from contextlib import ExitStack
 from dataclasses import dataclass, field
 from functools import partial
+from importlib.resources import files
 
 import torch
 import torch.nn as nn
@@ -287,24 +291,30 @@ class ResNetExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, General
     @dataclass
     class DataloaderCfg:
         data_root: str = os.environ.get("IMAGENET_HOME", "./data/imagenet/")
+        demo_data: bool = False
         train_batch_size_per_device: int = 32
         train_data_worker_per_gpu: int = 10
         val_batch_size_per_device: int = 50
         val_data_worker_per_gpu: int = 1
         seed: int = 42
 
+        def _imagefolder_root(self, split: str) -> str:
+            root = str(files("tinyexp.examples") / "assets" / "imagenet_smoke") if self.demo_data else self.data_root
+            return os.path.join(root, split)
+
         def build_train_dataloader(self, accelerator, redis_cfg):
             transform = transform_template_imagenet(is_train=True)
+            root = self._imagefolder_root("train")
             if redis_cfg.redis_cache_enabled:
                 ds_train = RedisCachedImageFolder(
                     redis_host=redis_cfg.redis_cluster_host,
                     redis_ports=list(redis_cfg.redis_cluster_ports),
-                    root=os.path.join(self.data_root, "train"),
+                    root=root,
                     transform=transform,
                     redis_world_size=int(redis_cfg.redis_rendezvous_world_size),
                 )
             else:
-                ds_train = datasets.ImageFolder(root=os.path.join(self.data_root, "train"), transform=transform)
+                ds_train = datasets.ImageFolder(root=root, transform=transform)
             sampler = InfiniteSampler(len(ds_train), shuffle=True, seed=self.seed, accelerator=accelerator)
             train_kwargs = {
                 "batch_size": self.train_batch_size_per_device,
@@ -320,7 +330,7 @@ class ResNetExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, General
 
         def build_val_dataloader(self, accelerator):
             transform = transform_template_imagenet(is_train=False, interpolation=2)
-            ds_val = LocalCachedImageFolder(root=os.path.join(self.data_root, "val"), transform=transform)
+            ds_val = LocalCachedImageFolder(root=self._imagefolder_root("val"), transform=transform)
             # ds_val = datasets.ImageFolder(root=os.path.join(self.data_root, "val"), transform=transform)
             ds_val = torch.utils.data.Subset(
                 ds_val,
