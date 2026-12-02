@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import shutil
 import socket
 import subprocess
@@ -443,6 +444,38 @@ def test_redis_cluster_manager_cluster_mode_adds_expected_server_args(
     assert events == ["close-client-7000", "terminate-4321", "wait-4321"]
 
 
+def test_redis_cluster_manager_sends_password_on_stdin(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With a password the server reads ``redis-server -`` stdin; without one stdin stays unset."""
+    commands: list[tuple[list[str], Any]] = []
+    written: list[bytes] = []
+
+    class FakeStdin:
+        def write(self, data: bytes) -> None:
+            written.append(data)
+
+        def close(self) -> None:
+            written.append(b"<closed>")
+
+    def fake_popen(command, stdin, stdout, stderr, start_new_session):  # type: ignore[no-untyped-def]
+        commands.append((command, stdin))
+        process = _FakeProcess(4321, [])
+        process.stdin = FakeStdin()
+        return process
+
+    password = 'p w"x\\密'  # noqa: S105  (characters that need quoting in redis.conf)
+    monkeypatch.setenv(REDIS_PASSWORD_ENV, password)
+    _patch_redis_server(monkeypatch, fake_popen, process_id=4321, events=[])
+
+    assert RedisClusterManager(ports=[7000], max_memory_per_port=0.5).start_redis_cluster() is True
+
+    [(command, stdin)] = commands
+    assert stdin is subprocess.PIPE
+    # "-" is the first argument after the binary, so redis-server reads the extra config from stdin.
+    assert command[:2] == ["/usr/bin/redis-server", "-"]
+    assert password not in " ".join(command)
+    assert written == [f"requirepass {json.dumps(password, ensure_ascii=False)}\n".encode(), b"<closed>"]
+
+
 def test_redis_cluster_manager_refuses_external_process_ownership(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -589,6 +622,21 @@ def test_ray_redis_actor_rejects_mismatched_auth_before_start(
 
     assert "node-secret" not in str(error.value)
     manager.assert_not_called()
+
+
+def test_ray_redis_actor_accepts_a_matching_auth_setting(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(REDIS_PASSWORD_ENV, "secret")
+    monkeypatch.setattr("tinyexp.utils.redis_utils._get_node_ip_address", lambda: "10.0.0.2")
+    manager = Mock()
+    manager.return_value.start_redis_cluster.return_value = True
+    monkeypatch.setattr("tinyexp.utils.redis_utils.RedisClusterManager", manager)
+
+    assert _RayRedisNodeActor().start([7000], 0.1, None, False, False, True) == {
+        "host": "127.0.0.1",
+        "node_host": "10.0.0.2",
+        "ports": [7000],
+    }
+    manager.assert_called_once()
 
 
 def test_ray_redis_cluster_manager_standalone_starts_on_all_alive_nodes(
