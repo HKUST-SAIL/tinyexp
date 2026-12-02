@@ -1,7 +1,7 @@
-"""MiniMind chat formatting, SFT labels and RLAIF prompts under Apache-2.0.
+"""MiniMind chat formatting, SFT labels, DPO pairs and RLAIF prompts under Apache-2.0.
 
 Upstream: https://github.com/jingyaogong/minimind/blob/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98/dataset/lm_dataset.py
-Adapted for TinyExp by retaining only SFT and RLAIF and formatting the source.
+Adapted for TinyExp by retaining SFT, DPO and RLAIF and formatting the source.
 """
 
 # SPDX-License-Identifier: Apache-2.0
@@ -50,6 +50,22 @@ def post_processing_chat(prompt_content, empty_think_ratio=0.2, remove_empty_thi
     return prompt_content
 
 
+def _assistant_labels(input_ids: list[int], bos_id: list[int], eos_id: list[int]) -> list[int]:
+    labels = [-100] * len(input_ids)
+    i = 0
+    while i < len(input_ids):
+        if input_ids[i : i + len(bos_id)] == bos_id:
+            start = i + len(bos_id)
+            end = start
+            while end < len(input_ids) and input_ids[end : end + len(eos_id)] != eos_id:
+                end += 1
+            i = min(end + len(eos_id), len(input_ids))
+            labels[start:i] = input_ids[start:i]
+        else:
+            i += 1
+    return labels
+
+
 class SFTDataset(Dataset):
     def __init__(self, jsonl_path, tokenizer, max_length=1024):
         super().__init__()
@@ -88,22 +104,7 @@ class SFTDataset(Dataset):
         return self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False, tools=tools)
 
     def generate_labels(self, input_ids):
-        labels = [-100] * len(input_ids)
-        i = 0
-        while i < len(input_ids):
-            if input_ids[i : i + len(self.bos_id)] == self.bos_id:
-                start = i + len(self.bos_id)
-                end = start
-                while end < len(input_ids):
-                    if input_ids[end : end + len(self.eos_id)] == self.eos_id:
-                        break
-                    end += 1
-                for j in range(start, min(end + len(self.eos_id), self.max_length)):
-                    labels[j] = input_ids[j]
-                i = end + len(self.eos_id) if end < len(input_ids) else len(input_ids)
-            else:
-                i += 1
-        return labels
+        return _assistant_labels(input_ids, self.bos_id, self.eos_id)
 
     def __getitem__(self, index):
         sample = self.samples[index]
@@ -114,6 +115,32 @@ class SFTDataset(Dataset):
         input_ids += [self.tokenizer.pad_token_id] * (self.max_length - len(input_ids))
         labels = self.generate_labels(input_ids)
         return torch.tensor(input_ids, dtype=torch.long), torch.tensor(labels, dtype=torch.long)
+
+
+class DPODataset(Dataset):
+    def __init__(self, jsonl_path, tokenizer, max_length: int):
+        self.tokenizer = tokenizer
+        self.max_length = max_length
+        self.bos_id = tokenizer(f"{tokenizer.bos_token}assistant\n", add_special_tokens=False).input_ids
+        self.eos_id = tokenizer(f"{tokenizer.eos_token}\n", add_special_tokens=False).input_ids
+        self.samples = load_dataset("json", data_files=jsonl_path, split="train")
+
+    def __len__(self):
+        return len(self.samples)
+
+    def __getitem__(self, index) -> tuple[torch.Tensor, torch.Tensor]:
+        pair = self.samples[index]
+        # Apply the same template augmentation to both answers in the pair.
+        remove_empty_think = random.random() > 0.2
+        tokens, masks = [], []
+        for key in ("chosen", "rejected"):
+            prompt = self.tokenizer.apply_chat_template(pair[key], tokenize=False, add_generation_prompt=False)
+            prompt = post_processing_chat(prompt, remove_empty_think=remove_empty_think)
+            input_ids = self.tokenizer(prompt, truncation=True, max_length=self.max_length, padding="max_length")
+            tokens.append(input_ids.input_ids)
+            labels = _assistant_labels(input_ids.input_ids, self.bos_id, self.eos_id)
+            masks.append([label != -100 for label in labels])
+        return torch.tensor(tokens, dtype=torch.long), torch.tensor(masks, dtype=torch.long)
 
 
 class RLAIFDataset(Dataset):
