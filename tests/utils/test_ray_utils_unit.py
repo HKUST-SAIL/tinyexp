@@ -284,18 +284,21 @@ def test_ray_cfg_run_resolves_topology_before_constructing_worker_actors(
     assert capsys.readouterr().out.endswith("result-0\n")
 
 
-def test_build_worker_env_vars_ifname_and_agent_store(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_build_worker_env_vars_forwarded_env_and_agent_store(monkeypatch: pytest.MonkeyPatch) -> None:
     def build() -> dict[str, str]:
         return _build_worker_env_vars(num_worker=2, rank=1, local_rank=1, master_addr="10.0.0.1", master_port=12345)
 
     monkeypatch.delenv("GLOO_SOCKET_IFNAME", raising=False)
+    monkeypatch.delenv("TINYEXP_REDIS_PASSWORD", raising=False)
     env_vars = build()
     assert "GLOO_SOCKET_IFNAME" not in env_vars
+    assert "TINYEXP_REDIS_PASSWORD" not in env_vars
     assert env_vars["TORCHELASTIC_USE_AGENT_STORE"] == "True"
 
-    # A user-defined interface is forwarded to the workers.
     monkeypatch.setenv("GLOO_SOCKET_IFNAME", "eth9")
+    monkeypatch.setenv("TINYEXP_REDIS_PASSWORD", "secret")
     assert build()["GLOO_SOCKET_IFNAME"] == "eth9"
+    assert "TINYEXP_REDIS_PASSWORD" not in build()
 
 
 _WORKER_ENV_KEYS = {"WORLD_SIZE", "RANK", "MASTER_ADDR", "MASTER_PORT", "LOCAL_RANK", "TORCHELASTIC_USE_AGENT_STORE"}
