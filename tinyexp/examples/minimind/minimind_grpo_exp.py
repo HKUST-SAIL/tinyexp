@@ -3,11 +3,11 @@
 Modes : train | help
 Run   :
     python -m tinyexp.examples.minimind.minimind_grpo_exp mode=help
-    CUDA_VISIBLE_DEVICES=0 uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 --with sentencepiece==0.2.1 --with einops python -m tinyexp.examples.minimind.minimind_grpo_exp launcher=mp
-Env   : The default run uses four bundled prompts. It downloads MiniMind SFT and InternLM2 reward weights
-        (about 3.5 GB total) to the Hugging Face cache (HF_HUB_CACHE). Once cached, set HF_HUB_OFFLINE=1 for offline runs.
-        Use model_cfg.pretrain_path for local SFT weights, reward_cfg.model_path for a trusted local reward model,
-        and dataloader_cfg.data_path for a MiniMind RLAIF JSONL file.
+    CUDA_VISIBLE_DEVICES=0 uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 --with sentencepiece==0.2.1 --with einops python -m tinyexp.examples.minimind.minimind_grpo_exp launcher=mp output_root=/tmp/tinyexp-grpo-smoke
+Env   : Leave dataloader_cfg.data_path unset to smoke-test on assets/minimind/rlaif_smoke.jsonl (4 prompts, 1 epoch).
+        The tokenizer is bundled. MiniMind SFT and InternLM2 weights use the Hugging Face cache (about 3.5 GB).
+        Once cached, set HF_HUB_OFFLINE=1. For local inputs, set model_cfg.pretrain_path,
+        reward_cfg.model_path (trusted model), or dataloader_cfg.data_path (RLAIF JSONL).
 Needs : tinyexp[pytorch], transformers==4.57.6, datasets==3.6.0, sentencepiece==0.2.1, einops and one BF16 CUDA GPU
 Out   : <output_root>/<exp_name>/{log.txt,last.ckpt}
 

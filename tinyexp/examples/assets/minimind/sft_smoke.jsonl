@@ -1,0 +1,4 @@
+{"conversations": [{"role": "user", "content": "2+2?"}, {"role": "assistant", "content": "4"}]}
+{"conversations": [{"role": "system", "content": "Be brief."}, {"role": "user", "content": "Name a color."}, {"role": "assistant", "content": "Blue."}]}
+{"conversations": [{"role": "user", "content": "Say hello."}, {"role": "assistant", "content": "Hello!"}, {"role": "user", "content": "Now say bye."}, {"role": "assistant", "content": "Bye!"}]}
+{"conversations": [{"role": "user", "content": "\u6253\u4e2a\u62db\u547c"}, {"role": "assistant", "content": "\u4f60\u597d"}]}
