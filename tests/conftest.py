@@ -2,6 +2,13 @@ import pytest
 import ray
 
 
+@pytest.fixture(scope="session", autouse=True)
+def isolate_redis_password():
+    with pytest.MonkeyPatch.context() as env:
+        env.delenv("TINYEXP_REDIS_PASSWORD", raising=False)
+        yield
+
+
 @pytest.fixture(scope="session")
 def ray_session():
     """

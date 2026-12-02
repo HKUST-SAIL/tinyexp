@@ -479,6 +479,9 @@ class RedisCfgMixin:
         - ``redis_cluster_startup_timeout_s``: how long to wait for Redis to come up.
         - ``redis_rendezvous_world_size``: ``1`` standalone Redis (with ``launcher=ray``: one per Ray node);
           ``-1`` Ray-managed Redis Cluster over the alive Ray nodes; ``>1`` externally managed Redis Cluster.
+        - Password: env ``TINYEXP_REDIS_PASSWORD`` (not a field, so it stays out of logged configs). Set it on
+          every node for multi-node Redis. With Ray, set it on the driver and on each node before starting Ray.
+          Unset or empty means no password. See "Optional Services" in ``docs/running-modes.md``.
 
         TinyExp never starts Redis from inside ``run()``; the launcher owns its lifecycle:
         ``launcher=ray`` starts and stops it automatically, ``tinyexp-run-with-redis -- <command>`` does so for

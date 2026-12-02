@@ -323,6 +323,7 @@ Multi-node requirements:
 - Dataset paths used by a scheduled worker must exist on that worker, either through a shared filesystem or equivalent per-node data layout.
 - The head address must be reachable from every worker and must not resolve to loopback for a multi-node job.
 - Firewalls and security groups must allow Ray's head port and Ray's node-to-node runtime traffic. The head port defaults to `6379`; choose an unused `--ray-port` when that port is occupied. The selected head port must also be outside Ray's configured worker port range. Dashboard, metrics, client, and other Ray runtime ports may also need explicit network policy.
+- Ray's ports are unauthenticated, so run the cluster only on a trusted network. With `--include-dashboard=true` the dashboard binds `--dashboard-host` (default `127.0.0.1`); its job API runs arbitrary code, so set a reachable address such as `0.0.0.0` only on a trusted network, or reach it through an SSH tunnel.
 - Aggregate Ray cluster resources must satisfy the requested placement group. A job waits if resources exist in theory but cannot be placed with the requested bundle shape or placement strategy.
 - The Ray head may be CPU-only. GPU worker bundles and the distributed TCPStore are placed on eligible worker nodes according to the resolved placement group.
 
@@ -346,6 +347,15 @@ when an experiment needs the W&B, Trackio and SwanLab configs. Each tracker can 
   before starting anything; it reads the launcher from the command's `launcher=` override or the experiment's default.
 - TinyExp-managed standalone Redis requires `redis-server` on the host that starts it.
 - TinyExp-managed Redis Cluster also requires `redis-cli` on the coordinating host.
+- Multi-node Redis (Redis Cluster, and the `tinyexp-run-with-redis` HTTP rendezvous on port `26379`) listens on
+  the node's network address and, by default, has no password: anyone who reaches those ports can read or poison
+  the cache. Export `TINYEXP_REDIS_PASSWORD` with the same value on every node to require it. For `launcher=ray`,
+  set it on the driver and in each node's environment **before starting Ray**. Actors and workers inherit their
+  node's environment. For `tinyexp-run-with-redis`, set it before launching each wrapper. TinyExp-started Redis
+  sets `requirepass`, and its clients, `redis-cli` and the wrapper's child command use the same password.
+  The rendezvous connects directly to the head over plaintext HTTP. Use a trusted network for Redis and the
+  rendezvous. Unset or empty keeps the passwordless behavior. A self-managed Redis that requires the same
+  password also works through `redis_cfg`.
 - Ray-managed Redis Cluster startup and readiness use `redis_cfg.redis_cluster_startup_timeout_s` (30 seconds by
   default). The `tinyexp-run-with-redis` wrapper uses its `--wait-timeout` option for the multi-node registration,
   cluster creation, and readiness deadline.

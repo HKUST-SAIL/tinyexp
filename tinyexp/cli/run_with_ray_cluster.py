@@ -102,6 +102,14 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         help="Enable Ray dashboard. Default: false.",
     )
     parser.add_argument(
+        "--dashboard-host",
+        default="127.0.0.1",
+        help=(
+            "Interface the Ray dashboard binds to. Default: 127.0.0.1. The dashboard's job API runs arbitrary code "
+            "without authentication; bind a reachable address only on a trusted network."
+        ),
+    )
+    parser.add_argument(
         "--dashboard-port",
         type=uint,
         default=8265,
@@ -241,7 +249,7 @@ def run_head(
         "--head",
         f"--node-ip-address={args.head_node_ip or args.head_addr}",
         f"--port={args.ray_port}",
-        "--dashboard-host=0.0.0.0",
+        f"--dashboard-host={args.dashboard_host}",
         f"--dashboard-port={args.dashboard_port}",
         f"--metrics-export-port={args.metrics_port}",
         f"--include-dashboard={args.include_dashboard}",

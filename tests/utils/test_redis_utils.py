@@ -1,19 +1,24 @@
 from __future__ import annotations
 
+import json
 import shutil
+import socket
 import subprocess
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import Mock
 
+import psutil
 import pytest
 import redis
 
 from tinyexp.utils.redis_utils import (
+    REDIS_PASSWORD_ENV,
     RayRedisClusterManager,
     RedisClientManager,
     RedisClusterManager,
     RedisClusterStartupError,
+    _RayRedisNodeActor,
     wait_for_redis_cluster,
 )
 
@@ -41,8 +46,18 @@ class _FakeRayRedisActor:
         self.get_db_sizes = _FakeRemoteMethod(self._get_db_sizes)
         self.stop = _FakeRemoteMethod(self._stop)
 
-    def _start(self, ports, max_memory_per_port, log_dir, cluster_enabled, log_startup):  # type: ignore[no-untyped-def]
-        self._captured["start_args"].append((list(ports), max_memory_per_port, log_dir, cluster_enabled, log_startup))
+    def _start(
+        self,
+        ports: list[int],
+        max_memory_per_port: float,
+        log_dir: str | None,
+        cluster_enabled: bool,
+        log_startup: bool,
+        password_required: bool,
+    ) -> dict[str, Any]:
+        self._captured["start_args"].append(
+            (list(ports), max_memory_per_port, log_dir, cluster_enabled, log_startup, password_required)
+        )
         return {"host": self.host, "ports": list(ports)}
 
     def _get_db_sizes(self):  # type: ignore[no-untyped-def]
@@ -121,6 +136,49 @@ def test_redis_cluster_manager_with_real_redis_on_ray(ray_session) -> None:  # t
         ray.get(redis_actor.get_redis_memory_info.remote())
     finally:
         ray.get(redis_actor.stop_redis_cluster.remote())
+
+
+def _free_redis_ports(count: int) -> list[int]:
+    """Free data ports whose Redis Cluster bus port (``port + 10000``) is free too."""
+    ports: list[int] = []
+    for port in range(27100, 29000):
+        try:
+            for candidate in (port, port + 10000):
+                with socket.socket() as sock:
+                    sock.bind(("127.0.0.1", candidate))
+        except OSError:
+            continue
+        ports.append(port)
+        if len(ports) == count:
+            return ports
+    pytest.skip("no free Redis ports")
+
+
+@pytest.mark.parametrize("cluster_enabled", [False, True])
+def test_redis_password_with_real_redis(monkeypatch: pytest.MonkeyPatch, cluster_enabled: bool) -> None:
+    """TINYEXP_REDIS_PASSWORD: servers require it, it stays out of argv, and every TinyExp client sends it."""
+    redis_cli = shutil.which("redis-cli")
+    if shutil.which("redis-server") is None or redis_cli is None:
+        pytest.skip("redis-server/redis-cli is not installed")
+    password = '${HOME}p w"x\\密'  # noqa: S105  (literal variable and characters that need quoting in redis.conf)
+    monkeypatch.setenv(REDIS_PASSWORD_ENV, password)
+    ports = _free_redis_ports(3)
+
+    with RedisClusterManager(
+        ports=ports, max_memory_per_port=0.01, cluster_enabled=cluster_enabled, log_startup=False
+    ) as manager:
+        for process in manager.redis_processes:
+            assert password not in " ".join(psutil.Process(process.pid).cmdline())
+        with pytest.raises(redis.exceptions.AuthenticationError):
+            redis.Redis(port=ports[0]).ping()
+        if cluster_enabled:
+            RayRedisClusterManager._create_cluster(redis_cli, [{"host": "127.0.0.1", "ports": ports}])
+            assert wait_for_redis_cluster("127.0.0.1", ports, timeout_s=10)
+
+        cache = RedisClientManager("127.0.0.1", ports, redis_world_size=2 if cluster_enabled else 1)
+        assert cache.redis_clients
+        assert cache.safe_set("key", b"value")
+        assert cache.safe_get("key") == b"value"
 
 
 @pytest.mark.parametrize("redis_world_size", [1, 2])
@@ -360,7 +418,8 @@ def test_redis_cluster_manager_cluster_mode_adds_expected_server_args(
     commands: list[list[str]] = []
     events: list[str] = []
 
-    def fake_popen(command, stdout, stderr, start_new_session):  # type: ignore[no-untyped-def]
+    def fake_popen(command, stdin, stdout, stderr, start_new_session):  # type: ignore[no-untyped-def]
+        assert stdin is None
         assert start_new_session is True
         commands.append(command)
         return _FakeProcess(4321, events)
@@ -383,6 +442,38 @@ def test_redis_cluster_manager_cluster_mode_adds_expected_server_args(
     assert command[command.index("--cluster-config-file") + 1] == "tinyexp-redis-7000.nodes.conf"
     manager.stop_redis_cluster()
     assert events == ["close-client-7000", "terminate-4321", "wait-4321"]
+
+
+def test_redis_cluster_manager_sends_password_on_stdin(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With a password the server reads ``redis-server -`` stdin; without one stdin stays unset."""
+    commands: list[tuple[list[str], Any]] = []
+    written: list[bytes] = []
+
+    class FakeStdin:
+        def write(self, data: bytes) -> None:
+            written.append(data)
+
+        def close(self) -> None:
+            written.append(b"<closed>")
+
+    def fake_popen(command, stdin, stdout, stderr, start_new_session):  # type: ignore[no-untyped-def]
+        commands.append((command, stdin))
+        process = _FakeProcess(4321, [])
+        process.stdin = FakeStdin()
+        return process
+
+    password = 'p w"x\\密'  # noqa: S105  (characters that need quoting in redis.conf)
+    monkeypatch.setenv(REDIS_PASSWORD_ENV, password)
+    _patch_redis_server(monkeypatch, fake_popen, process_id=4321, events=[])
+
+    assert RedisClusterManager(ports=[7000], max_memory_per_port=0.5).start_redis_cluster() is True
+
+    [(command, stdin)] = commands
+    assert stdin is subprocess.PIPE
+    # "-" is the first argument after the binary, so redis-server reads the extra config from stdin.
+    assert command[:2] == ["/usr/bin/redis-server", "-"]
+    assert password not in " ".join(command)
+    assert written == [f"requirepass {json.dumps(password, ensure_ascii=False)}\n".encode(), b"<closed>"]
 
 
 def test_redis_cluster_manager_refuses_external_process_ownership(
@@ -463,8 +554,8 @@ def test_ray_redis_cluster_manager_starts_pinned_actors_and_creates_cluster(
     ]
     assert [strategy.soft for strategy in captured["strategies"]] == [False, False]
     assert captured["start_args"] == [
-        ([7000, 7001, 7002], 10.0, None, True, False),
-        ([7000, 7001, 7002], 10.0, None, True, False),
+        ([7000, 7001, 7002], 10.0, None, True, False, False),
+        ([7000, 7001, 7002], 10.0, None, True, False, False),
     ]
     assert captured["commands"] == [
         [
@@ -482,7 +573,7 @@ def test_ray_redis_cluster_manager_starts_pinned_actors_and_creates_cluster(
             "--cluster-yes",
         ]
     ]
-    assert captured["command_kwargs"] == {"timeout": 30.0}
+    assert captured["command_kwargs"] == {"timeout": 30.0, "env": None}
     assert startup_host == "10.0.0.1"
     assert startup_ports == [7000, 7001, 7002]
     assert world_size == 2
@@ -491,6 +582,61 @@ def test_ray_redis_cluster_manager_starts_pinned_actors_and_creates_cluster(
 
     assert [actor.stopped for actor in actors] == [True, True]
     assert killed == [(actors[0], True), (actors[1], True)]
+
+
+def test_ray_redis_cluster_manager_passes_only_auth_requirement_to_actors(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(REDIS_PASSWORD_ENV, "secret")
+    captured, _actors, _killed = _install_fake_ray(
+        monkeypatch,
+        nodes=[{"Alive": True, "NodeID": "node-a"}, {"Alive": True, "NodeID": "node-b"}],
+        actor_hosts=["10.0.0.1", "10.0.0.2"],
+    )
+
+    def fake_run(command, **kwargs):  # type: ignore[no-untyped-def]
+        captured["commands"].append(command)
+        captured["env"] = kwargs["env"]
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr("tinyexp.utils.redis_utils.shutil.which", lambda _cmd: "/usr/bin/redis-cli")
+    monkeypatch.setattr("tinyexp.utils.redis_utils.subprocess.run", fake_run)
+    monkeypatch.setattr(RayRedisClusterManager, "_check_cluster", staticmethod(lambda *args, **kwargs: None))
+
+    RayRedisClusterManager(SimpleNamespace(redis_cluster_ports=[7000, 7001], redis_cache_max_memory=8)).start()
+
+    assert captured["start_args"] == [([7000, 7001], 2.0, None, True, False, True)] * 2
+    assert captured["env"]["REDISCLI_AUTH"] == "secret"
+    assert "secret" not in captured["commands"][0]
+
+
+@pytest.mark.parametrize(("node_password", "required"), [("", True), ("node-secret", False)])
+def test_ray_redis_actor_rejects_mismatched_auth_before_start(
+    monkeypatch: pytest.MonkeyPatch, node_password: str, required: bool
+) -> None:
+    monkeypatch.setenv(REDIS_PASSWORD_ENV, node_password)
+    monkeypatch.setattr("tinyexp.utils.redis_utils._get_node_ip_address", lambda: "10.0.0.2")
+    manager = Mock()
+    monkeypatch.setattr("tinyexp.utils.redis_utils.RedisClusterManager", manager)
+
+    with pytest.raises(RedisClusterStartupError, match=r"TINYEXP_REDIS_PASSWORD.*10\.0\.0\.2") as error:
+        _RayRedisNodeActor().start([7000], 0.1, None, False, False, required)
+
+    assert "node-secret" not in str(error.value)
+    manager.assert_not_called()
+
+
+def test_ray_redis_actor_accepts_a_matching_auth_setting(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(REDIS_PASSWORD_ENV, "secret")
+    monkeypatch.setattr("tinyexp.utils.redis_utils._get_node_ip_address", lambda: "10.0.0.2")
+    manager = Mock()
+    manager.return_value.start_redis_cluster.return_value = True
+    monkeypatch.setattr("tinyexp.utils.redis_utils.RedisClusterManager", manager)
+
+    assert _RayRedisNodeActor().start([7000], 0.1, None, False, False, True) == {
+        "host": "127.0.0.1",
+        "node_host": "10.0.0.2",
+        "ports": [7000],
+    }
+    manager.assert_called_once()
 
 
 def test_ray_redis_cluster_manager_standalone_starts_on_all_alive_nodes(
@@ -518,8 +664,8 @@ def test_ray_redis_cluster_manager_standalone_starts_on_all_alive_nodes(
         "node-head",
     ]
     assert captured["start_args"] == [
-        ([7000, 7001], 5.0, None, False, False),
-        ([7000, 7001], 5.0, None, False, False),
+        ([7000, 7001], 5.0, None, False, False, False),
+        ([7000, 7001], 5.0, None, False, False, False),
     ]
     assert captured["commands"] == []
     assert startup_host == "127.0.0.1"
