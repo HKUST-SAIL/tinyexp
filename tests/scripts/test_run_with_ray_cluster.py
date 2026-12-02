@@ -105,6 +105,7 @@ def test_run_head_uses_remaining_timeout_and_bounds_sleep(
         head_node_ip="",
         ray_port=6379,
         dashboard_port=8265,
+        dashboard_host="127.0.0.1",
         metrics_port=8080,
         include_dashboard="false",
         client_port=None,
@@ -117,3 +118,23 @@ def test_run_head_uses_remaining_timeout_and_bounds_sleep(
     assert ray_cluster.run_head(args, "ray", "python", "10.0.0.1:6379", {}) == 1
     assert timeouts == [3.0, 1.0]
     assert fake_clock == [2, 1.0]
+
+
+@pytest.mark.parametrize(
+    ("extra_args", "dashboard_host"),
+    [([], "127.0.0.1"), (["--dashboard-host", "0.0.0.0"], "0.0.0.0")],  # noqa: S104
+)
+def test_run_head_binds_dashboard_to_loopback_by_default(
+    monkeypatch: pytest.MonkeyPatch, extra_args: list[str], dashboard_host: str
+) -> None:
+    commands: list[list[str]] = []
+
+    def fake_run(command: list[str], **kwargs: object) -> SimpleNamespace:
+        commands.append(command)
+        return SimpleNamespace(returncode=1)  # stop right after `ray start`
+
+    monkeypatch.setattr(ray_cluster.subprocess, "run", fake_run)
+    args = ray_cluster.parse_args(["--node-count", "2", "--head-addr", "10.0.0.1", *extra_args, "--", "echo"])
+
+    assert ray_cluster.run_head(args, "ray", "python", "10.0.0.1:6379", {}) == 1
+    assert f"--dashboard-host={dashboard_host}" in commands[0]

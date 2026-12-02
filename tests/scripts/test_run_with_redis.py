@@ -8,6 +8,7 @@ import sys
 import threading
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.error import HTTPError
 from urllib.request import ProxyHandler, Request, build_opener
 
 import pytest
@@ -15,6 +16,7 @@ import pytest
 from tinyexp.cli import run_with_redis
 from tinyexp.cli.run_with_redis import build_redis_cfg, main, stop_child_process
 from tinyexp.exp_mixins import RedisCfgMixin
+from tinyexp.utils.redis_utils import REDIS_PASSWORD_ENV
 
 
 def _free_port() -> int:
@@ -331,6 +333,78 @@ def test_rendezvous_server_does_not_hold_lock_during_cluster_startup(
         release_command.set()
         server.shutdown()
         server.server_close()
+
+
+def test_rendezvous_requires_password_and_passes_it_to_redis_cli(monkeypatch: pytest.MonkeyPatch) -> None:
+    password = "sécret"  # noqa: S105  (non-ASCII: the header travels as UTF-8 bytes)
+    monkeypatch.setenv(REDIS_PASSWORD_ENV, password)
+    port = _free_port()
+    cli_env: dict[str, str] = {}
+    cli_commands: list[list[str]] = []
+
+    def fake_run(command, **kwargs):  # type: ignore[no-untyped-def]
+        cli_commands.append(command)
+        cli_env.update(kwargs["env"])
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(run_with_redis.subprocess, "run", fake_run)
+    monkeypatch.setattr(run_with_redis, "wait_for_redis_cluster", lambda *args, **kwargs: True)
+    server = run_with_redis.start_rendezvous_server(
+        "127.0.0.1", port, world_size=2, redis_cli_path="/fake/redis-cli", timeout_s=5.0
+    )
+    assert server is not None
+    monkeypatch.setenv("http_proxy", "http://127.0.0.1:1")
+    monkeypatch.setenv("no_proxy", "")
+    monkeypatch.delenv("NO_PROXY", raising=False)
+    connections: list[tuple[str, int]] = []
+    create_connection = socket.create_connection
+
+    def record_connection(address, *args, **kwargs):  # type: ignore[no-untyped-def]
+        connections.append(address)
+        return create_connection(address, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "create_connection", record_connection)
+
+    try:
+        # Without the password, or with a wrong one, a node is rejected and not registered.
+        with pytest.raises(HTTPError) as exc_info:
+            _post_register(port, "intruder")
+        assert exc_info.value.code == 403
+        monkeypatch.setenv(REDIS_PASSWORD_ENV, "wrong")
+        assert (
+            run_with_redis.register_redis_node(
+                head_addr="127.0.0.1", rendezvous_port=port, node_host="intruder", ports=[7000], timeout_s=3
+            )
+            is None
+        )
+
+        monkeypatch.setenv(REDIS_PASSWORD_ENV, password)
+        results: list[object] = []
+        threads = [
+            threading.Thread(
+                target=lambda host=host: results.append(
+                    run_with_redis.register_redis_node(
+                        head_addr="127.0.0.1", rendezvous_port=port, node_host=host, ports=[7000], timeout_s=5
+                    )
+                ),
+            )
+            for host in ("node-a", "node-b")
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=10)
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    assert set(connections) == {("127.0.0.1", port)}
+    assert len(results) == 2
+    assert all(result is not None and result[0] in {"node-a", "node-b"} for result in results)
+    [command] = cli_commands
+    assert sorted(arg for arg in command if arg.endswith(":7000")) == ["node-a:7000", "node-b:7000"]
+    assert password not in command
+    assert cli_env["REDISCLI_AUTH"] == password
 
 
 @pytest.mark.parametrize("child_exit_code", [0, 7])

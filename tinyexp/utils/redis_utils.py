@@ -9,12 +9,18 @@
 
 Managers only stop the processes they started; a port already served by another process makes startup fail
 (``RedisClusterStartupError``) instead of being taken over.
+
+Authentication: when env ``TINYEXP_REDIS_PASSWORD`` is set (same value on every node), started servers require it
+(``requirepass``) and every client here, ``redis-cli`` and the ``tinyexp-run-with-redis`` rendezvous send it.
+Unset or empty keeps Redis without a password.
 """
 
 from __future__ import annotations
 
 import contextlib
 import ipaddress
+import json
+import os
 import shutil
 import socket
 import subprocess
@@ -32,6 +38,12 @@ import redis
 from ray.util.scheduling_strategies import NodeAffinitySchedulingStrategy
 
 _REDIS_CLUSTER_EXCEPTION = getattr(redis.exceptions, "RedisClusterException", redis.exceptions.RedisError)
+REDIS_PASSWORD_ENV = "TINYEXP_REDIS_PASSWORD"  # noqa: S105  (env var name, not a password)
+
+
+def redis_password() -> str | None:
+    """Return the shared Redis password from ``TINYEXP_REDIS_PASSWORD``; ``None`` (no auth) when unset or empty."""
+    return os.environ.get(REDIS_PASSWORD_ENV) or None
 
 
 class RedisClusterConfigError(ValueError):
@@ -59,6 +71,7 @@ class RedisClientManager:
     ``redis_world_size <= 1`` connects to one standalone Redis per port and shards keys across them;
     ``> 1`` connects to a Redis Cluster. Build it from ``redis_cfg`` (``redis_cluster_host``,
     ``list(redis_cluster_ports)``, ``redis_rendezvous_world_size``). Keys and values are ``bytes``/``str``.
+    The password, if any, comes from env ``TINYEXP_REDIS_PASSWORD``.
 
     Nothing here raises: a failed connection is printed and leaves the manager without clients, after which
     ``safe_get(key)`` returns ``None`` and ``safe_set(key, value)`` returns ``False``. Treat ``None`` as a
@@ -78,12 +91,14 @@ class RedisClientManager:
         self._init_redis_connection(redis_host, redis_ports, redis_world_size=redis_world_size)
 
     def _init_redis_connection(self, redis_host: str, redis_ports: list[int], *, redis_world_size: int) -> None:
+        password = redis_password()
         try:
             if redis_world_size <= 1:
                 self.redis_clients = [
                     redis.Redis(
                         host=redis_host,
                         port=int(redis_port),
+                        password=password,
                         decode_responses=False,
                         socket_connect_timeout=5,
                         socket_timeout=5,
@@ -96,6 +111,7 @@ class RedisClientManager:
                         startup_nodes=[
                             redis.cluster.ClusterNode(redis_host, int(redis_port)) for redis_port in redis_ports
                         ],
+                        password=password,
                         decode_responses=False,
                         socket_connect_timeout=5,
                         socket_timeout=5,
@@ -163,6 +179,7 @@ def wait_for_redis_cluster(startup_host: str, startup_ports: list[int], timeout_
         try:
             cluster = redis.RedisCluster(
                 startup_nodes=[redis.cluster.ClusterNode(startup_host, int(port)) for port in startup_ports],
+                password=redis_password(),
                 decode_responses=False,
                 socket_connect_timeout=attempt_timeout,
                 socket_timeout=attempt_timeout,
@@ -402,6 +419,7 @@ class RedisClusterManager:
             print("redis-server command not found. Please install it before enabling Redis cache.")
             return False
 
+        password = redis_password()
         try:
             if self.log_dir is not None:
                 self.log_dir.mkdir(parents=True, exist_ok=True)
@@ -416,18 +434,29 @@ class RedisClusterManager:
                     stdout = log_file
                     stderr = log_file
 
+                command = self._build_server_command(redis_server_path, port)
+                if password:
+                    # "-" makes redis-server read extra config from stdin: the password stays out of argv
+                    # (world-readable through ps) and off disk.
+                    command.insert(1, "-")
                 redis_process = subprocess.Popen(
-                    self._build_server_command(redis_server_path, port),
+                    command,
+                    stdin=subprocess.PIPE if password else None,
                     stdout=stdout,
                     stderr=stderr,
                     start_new_session=True,
                 )
                 self.redis_processes.append(redis_process)
+                if password:
+                    # A JSON string is a valid redis.conf quoted string (spaces, quotes, backslashes).
+                    redis_process.stdin.write(f"requirepass {json.dumps(password, ensure_ascii=False)}\n".encode())
+                    redis_process.stdin.close()
 
                 # Create Redis client connection
                 redis_client = redis.StrictRedis(
                     host=self.host,
                     port=port,
+                    password=password,
                     decode_responses=False,
                     socket_connect_timeout=1,
                     socket_timeout=1,
@@ -531,8 +560,14 @@ class _RayRedisNodeActor:
         log_dir: str | None,
         cluster_enabled: bool,
         log_startup: bool,
+        password_required: bool,
     ) -> dict[str, Any]:
         node_ip = _get_node_ip_address()
+        if bool(redis_password()) != password_required:
+            raise RedisClusterStartupError(  # noqa: TRY003
+                f"{REDIS_PASSWORD_ENV} must be set on both the driver and Ray node {node_ip}, "
+                "or unset on both. Configure the node environment before starting Ray."
+            )
         self._node_host = node_ip
         redis_host = node_ip if cluster_enabled else "127.0.0.1"
         self._manager = RedisClusterManager(
@@ -605,6 +640,7 @@ class RayRedisClusterManager:
 
         memory_shard_count = total_redis_shards if cluster_enabled else len(ports)
         max_memory_per_port = float(self.redis_cfg.redis_cache_max_memory) / memory_shard_count
+        password_required = bool(redis_password())
         remote_actor_cls = ray.remote(num_cpus=0)(_RayRedisNodeActor)
         start_refs = []
 
@@ -614,7 +650,7 @@ class RayRedisClusterManager:
                 if not node_id:
                     raise RedisClusterStartupError(f"Ray node is missing NodeID: {node!r}")  # noqa: TRY003, TRY301
                 actor = remote_actor_cls.options(
-                    scheduling_strategy=NodeAffinitySchedulingStrategy(node_id=node_id, soft=False)
+                    scheduling_strategy=NodeAffinitySchedulingStrategy(node_id=node_id, soft=False),
                 ).remote()
                 self._actors.append(actor)
                 start_refs.append(
@@ -624,6 +660,7 @@ class RayRedisClusterManager:
                         str(self.log_dir) if self.log_dir else None,
                         cluster_enabled,
                         False,
+                        password_required,
                     )
                 )
 
@@ -666,6 +703,7 @@ class RayRedisClusterManager:
         timeout_s: float = 30.0,
     ) -> None:
         addresses = [f"{node['host']}:{port}" for node in redis_nodes for port in node["ports"]]
+        password = redis_password()
         try:
             result = subprocess.run(
                 [
@@ -681,6 +719,8 @@ class RayRedisClusterManager:
                 capture_output=True,
                 text=True,
                 timeout=timeout_s,
+                # REDISCLI_AUTH instead of -a keeps the password out of argv.
+                env={**os.environ, "REDISCLI_AUTH": password} if password else None,
             )
         except subprocess.TimeoutExpired as exc:
             raise RedisClusterStartupError(  # noqa: TRY003

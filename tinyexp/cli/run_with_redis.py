@@ -16,11 +16,16 @@ For multi-node jobs, pass ``--node-count``, ``--node-rank``, and ``--head-addr``
 or configure the same settings through ``NODE_RANK`` and
 ``redis_cfg``. Rank 0 hosts the HTTP rendezvous server on ``0.0.0.0``;
 all ranks register through ``--head-addr``.
+
+Set env ``TINYEXP_REDIS_PASSWORD`` to the same value on every node to require it for Redis and for the
+rendezvous (``Authorization: Bearer <password>``); the child command inherits it. Without it, both stay open to
+anyone who can reach the ports.
 """
 
 from __future__ import annotations
 
 import argparse
+import hmac
 import importlib
 import importlib.util
 import inspect
@@ -34,9 +39,8 @@ import subprocess
 import sys
 import threading
 import time
-import urllib.error
-import urllib.request
-from contextlib import suppress
+from contextlib import closing, suppress
+from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, cast
@@ -44,7 +48,7 @@ from typing import Any, cast
 from omegaconf import OmegaConf
 
 from tinyexp.exp_mixins import RedisCfgMixin
-from tinyexp.utils.redis_utils import RedisClusterManager, wait_for_redis_cluster
+from tinyexp.utils.redis_utils import RedisClusterManager, redis_password, wait_for_redis_cluster
 
 REDIS_RENDEZVOUS_PORT = 26379
 REDIS_RENDEZVOUS_TIMEOUT_S = 600
@@ -469,6 +473,8 @@ def start_rendezvous_server(  # noqa: C901
     error = ""
     creation_in_progress = False
     startup_deadline = time.monotonic() + timeout_s
+    password = redis_password()
+    expected_authorization = f"Bearer {password}".encode() if password else b""
 
     def response_locked() -> dict[str, Any]:
         if error:
@@ -486,6 +492,11 @@ def start_rendezvous_server(  # noqa: C901
             nonlocal creation_in_progress, error
             if self.path != "/register":
                 self.send_error(404)
+                return
+            # http.server decodes headers as latin-1; encoding back yields the raw (UTF-8) bytes the client sent.
+            authorization = self.headers.get("Authorization", "").encode("latin-1")
+            if password and not hmac.compare_digest(authorization, expected_authorization):
+                self.send_error(403)
                 return
             try:
                 length = int(self.headers.get("Content-Length", "0"))
@@ -540,6 +551,8 @@ def start_rendezvous_server(  # noqa: C901
                         capture_output=True,
                         text=True,
                         timeout=command_timeout,
+                        # REDISCLI_AUTH instead of -a keeps the password out of argv.
+                        env={**os.environ, "REDISCLI_AUTH": password} if password else None,
                     )
                     if result.returncode != 0:
                         creation_error = f"redis-cli cluster create failed: {result.stderr or result.stdout}"
@@ -615,23 +628,32 @@ def register_redis_node(
     ports: list[int],
     timeout_s: int,
 ) -> tuple[str, list[int]] | None:
-    url = f"http://{head_addr}:{rendezvous_port}/register"
     payload = json.dumps({"host": node_host, "ports": ports}).encode()
+    headers: dict[str, Any] = {"Content-Type": "application/json"}
+    password = redis_password()
+    if password:
+        # bytes: http.client would reject a non-latin-1 str header value.
+        headers["Authorization"] = f"Bearer {password}".encode()
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             break
         try:
-            request = urllib.request.Request(  # noqa: S310
-                url,
-                data=payload,
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            with urllib.request.urlopen(request, timeout=min(5.0, remaining)) as response:  # noqa: S310
-                result = json.loads(response.read())
-        except (OSError, urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+            # Connect directly so proxy settings and redirects cannot forward the Redis password.
+            with closing(HTTPConnection(head_addr, rendezvous_port, timeout=min(5.0, remaining))) as connection:
+                connection.request("POST", "/register", body=payload, headers=headers)
+                with connection.getresponse() as response:
+                    if response.status == 403:
+                        print(
+                            "Redis rendezvous rejected TINYEXP_REDIS_PASSWORD; set the same value on every node",
+                            file=sys.stderr,
+                        )
+                        return None
+                    result = json.loads(response.read()) if response.status == 200 else None
+        except (OSError, HTTPException, json.JSONDecodeError):
+            result = None
+        if result is None:
             time.sleep(min(1.0, max(0.0, deadline - time.monotonic())))
             continue
 
