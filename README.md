@@ -195,8 +195,9 @@ failure coordination. The external launcher or supervisor owns whole-job restart
 
 - MNIST baseline and template for new experiments (CPU or DDP, checkpoints, resume):
   [`tinyexp/examples/mnist_exp.py`](tinyexp/examples/mnist_exp.py)
-- MiniMind-3 Dense single-GPU examples with built-in chat prompts for SFT and RLAIF JSONL for GRPO and PPO.
+- MiniMind-3 Dense single-GPU examples with bundled smoke data for SFT, DPO, GRPO, and PPO.
   [`minimind_sft_exp.py`](tinyexp/examples/minimind/minimind_sft_exp.py),
+  [`minimind_dpo_exp.py`](tinyexp/examples/minimind/minimind_dpo_exp.py),
   [`minimind_grpo_exp.py`](tinyexp/examples/minimind/minimind_grpo_exp.py), and
   [`minimind_ppo_exp.py`](tinyexp/examples/minimind/minimind_ppo_exp.py)
 - Distributed Monte Carlo pi, a non-deep-learning workload (`mode=run`) and the fastest smoke test:

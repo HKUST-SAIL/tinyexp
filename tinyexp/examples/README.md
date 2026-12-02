@@ -12,6 +12,7 @@ python -c "import tinyexp.examples.mnist_exp as m; print(m.__doc__)"
 | --- | --- | --- | --- |
 | Write a new training experiment (template); W&B/Trackio logging | `mnist_exp.py` | auto-download | CPU, or GPUs with DDP |
 | Fine-tune the bundled MiniMind-3 Dense model | [`minimind/minimind_sft_exp.py`](minimind/minimind_sft_exp.py) | four built-in chats or SFT JSONL | one BF16-capable CUDA GPU |
+| Continue MiniMind SFT with DPO | [`minimind/minimind_dpo_exp.py`](minimind/minimind_dpo_exp.py) | four built-in preference pairs or DPO JSONL | one BF16-capable CUDA GPU |
 | Continue MiniMind SFT with GRPO | [`minimind/minimind_grpo_exp.py`](minimind/minimind_grpo_exp.py) | four built-in chats or RLAIF JSONL | one BF16-capable CUDA GPU |
 | Continue MiniMind SFT with PPO | [`minimind/minimind_ppo_exp.py`](minimind/minimind_ppo_exp.py) | four built-in chats or RLAIF JSONL | one BF16-capable CUDA GPU |
 | Run a non-deep-learning distributed job / fastest smoke test | `pi_exp.py` | none | CPU |
