@@ -6,19 +6,18 @@ import torch
 from tinyexp.examples.minimind.minimind_sft_exp import Exp
 
 
-def test_dataloader_uses_the_epoch_permutation() -> None:
-    dataset = torch.arange(35)
-    cfg = Exp.DataloaderCfg(train_batch_size_per_device=16)
+def test_dataloader_preserves_epoch_order_when_resuming() -> None:
+    dataset = range(5)
+    cfg = Exp.DataloaderCfg(train_batch_size_per_device=2)
+    order = torch.randperm(len(dataset), generator=torch.Generator().manual_seed(42)).tolist()
+    expected = [order[:2], order[2:4], order[4:]]
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(42)
-        expected = torch.randperm(len(dataset))
+        batches = list(cfg.build_train_dataloader(dataset).batch_sampler)
         torch.manual_seed(42)
-        batches = list(cfg.build_train_dataloader(dataset))
-        torch.manual_seed(42)
-        resumed_batches = list(cfg.build_train_dataloader(dataset, skip_batches=1))
-    assert [len(batch) for batch in batches] == [16, 16, 3]
-    torch.testing.assert_close(torch.cat(batches), expected)
-    torch.testing.assert_close(torch.cat(resumed_batches), expected[16:])
+        resumed_batches = list(cfg.build_train_dataloader(dataset, skip_batches=1).batch_sampler)
+    assert batches == expected
+    assert resumed_batches == expected[1:]
 
 
 def test_learning_rate_uses_one_based_steps_and_ten_percent_floor() -> None:

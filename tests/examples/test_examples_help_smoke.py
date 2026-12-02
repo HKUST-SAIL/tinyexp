@@ -133,8 +133,8 @@ def _check_command(tokens: list[str]) -> None:
         if token in CLI_TOOLS:
             importlib.import_module(CLI_TOOLS[token]).parse_args(tokens[position + 1 :])
     example, overrides = _example_and_overrides(tokens)
-    if example:
-        _compose(example, overrides)
+    if example and (example not in EXAMPLE_PATHS or overrides != ["mode=help"]):
+        _compose(example, overrides)  # The subprocess test already runs plain help for discovered examples.
 
 
 @pytest.mark.parametrize("module", EXAMPLE_PATHS)
@@ -146,29 +146,19 @@ def test_example_help_succeeds_in_clean_directory(module: str, tmp_path: Path) -
 
 
 @pytest.mark.parametrize("example", EXAMPLE_PATHS)
-def test_example_has_run_header(example: str) -> None:
+def test_example_run_header(example: str) -> None:
     header = _header(example)
-
     assert set(HEADER_KEYS) <= set(header), f"{example} header has {sorted(header)}"
     assert all(header[key] for key in HEADER_KEYS)
     assert any(f"-m tinyexp.examples.{example} mode=help" in line for line in header["Run"])
 
+    for line in header["Run"]:
+        for tokens in _shell_segments(line):
+            assert _example_and_overrides(tokens)[0] == example, f"{example} header runs something else: {tokens}"
+            _check_command(tokens)
 
-@pytest.mark.parametrize("example", EXAMPLE_PATHS)
-def test_example_header_commands_compose(example: str) -> None:
-    commands = [tokens for line in _header(example)["Run"] for tokens in _shell_segments(line)]
-    assert commands
-
-    for tokens in commands:
-        assert _example_and_overrides(tokens)[0] == example, f"{example} header runs something else: {tokens}"
-        _check_command(tokens)
-
-
-@pytest.mark.parametrize("example", EXAMPLE_PATHS)
-def test_example_header_modes_are_handled(example: str) -> None:
     source = EXAMPLE_PATHS[example].read_text()
-    modes = [m.strip() for m in _header(example)["Modes"][0].split("(")[0].split("|")]
-
+    modes = [m.strip() for m in header["Modes"][0].split("(")[0].split("|")]
     assert "help" in modes
     for mode in modes:
         if mode != "help":
@@ -182,7 +172,18 @@ def test_user_docs_contain_checked_commands() -> None:
     assert {"README.md", "SKILL.md", "docs/running-modes.md", "docs/vit_tp.md"} <= locations
 
 
-@pytest.mark.parametrize("location, tokens", _doc_commands(), ids=lambda value: value if isinstance(value, str) else "")
+def _unique_doc_commands() -> list[tuple[str, list[str]]]:
+    commands = {}
+    for location, tokens in _doc_commands():
+        example, overrides = _example_and_overrides(tokens)
+        cli_args = tuple(tuple(tokens[i:]) for i, token in enumerate(tokens) if token in CLI_TOOLS)
+        commands.setdefault((example, tuple(overrides), cli_args), (location, tokens))
+    return list(commands.values())
+
+
+@pytest.mark.parametrize(
+    "location, tokens", _unique_doc_commands(), ids=lambda value: value if isinstance(value, str) else ""
+)
 def test_documented_command_is_valid(location: str, tokens: list[str]) -> None:
     try:
         _check_command(tokens)

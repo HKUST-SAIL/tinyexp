@@ -3,21 +3,15 @@
 Modes : train | help
 Run   :
     python -m tinyexp.examples.minimind.minimind_sft_exp mode=help
-    CUDA_VISIBLE_DEVICES=0 uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 python -m tinyexp.examples.minimind.minimind_sft_exp launcher=mp
-    CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_sft_exp launcher=mp dataloader_cfg.data_path=./sft_t2t_mini.jsonl dataloader_cfg.train_batch_size_per_device=16 train_cfg.epochs=2
-    CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_sft_exp resume_from=./output/minimind_sft_exp/last.ckpt
-Env   : Model, SFT dataset code and tokenizer are bundled in tinyexp.examples.minimind.
-        The default pretrain_768.pth downloads to the Hugging Face cache (HF_HUB_CACHE).
-        Set model_cfg.pretrain_path to use local weights.
-        Use the uv command from an existing TinyExp environment to isolate the MiniMind dependencies from Trackio.
-        Set dataloader_cfg.data_path to a MiniMind SFT JSONL file. The default uses four built-in chats.
-        On resume, reuse the original data and training settings.
-Needs : tinyexp[pytorch], transformers==4.57.6, datasets==3.6.0 and one CUDA GPU with BF16 support
-Out   : <output_root>/<exp_name>/{log.txt,last.ckpt}, plus builtin_chats.jsonl when using built-in chats.
-        last.ckpt is updated every train_cfg.save_interval steps and at the end.
+    CUDA_VISIBLE_DEVICES=0 uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 python -m tinyexp.examples.minimind.minimind_sft_exp launcher=mp output_root=/tmp/tinyexp-sft-smoke
+Env   : Leave dataloader_cfg.data_path unset to smoke-test on assets/minimind/sft_smoke.jsonl (4 chats, 5 epochs).
+        The tokenizer is bundled. The default pretrain_768.pth uses the Hugging Face cache. Once cached, set
+        HF_HUB_OFFLINE=1. For local inputs, set model_cfg.pretrain_path or dataloader_cfg.data_path (SFT JSONL).
+        To resume, set resume_from to last.ckpt and reuse the original data and training settings.
+Needs : tinyexp[pytorch], transformers==4.57.6, datasets==3.6.0 and one BF16 CUDA GPU
+Out   : <output_root>/<exp_name>/{log.txt,last.ckpt}. Saves every train_cfg.save_interval steps and at the end.
 """
 
-import json
 import math
 import random
 from dataclasses import dataclass, field
@@ -35,13 +29,6 @@ from tinyexp.tiny_engine.accelerator import DDPAccelerator
 
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
-
-CONVERSATIONS = (
-    (("user", "2+2?"), ("assistant", "4")),
-    (("system", "Be brief."), ("user", "Name a color."), ("assistant", "Blue.")),
-    (("user", "Say hello."), ("assistant", "Hello!"), ("user", "Now say bye."), ("assistant", "Bye!")),
-    (("user", "打个招呼"), ("assistant", "你好")),
-)
 
 
 @dataclass(repr=False)
@@ -92,18 +79,11 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         data_path: str = ""
         max_seq_len: int = 768
 
-        def build_train_dataset(self, tokenizer: "PreTrainedTokenizerBase", run_dir: str) -> Dataset:
+        def build_train_dataset(self, tokenizer: "PreTrainedTokenizerBase") -> Dataset:
             from tinyexp.examples.minimind.dataset import SFTDataset
 
-            data_path = Path(self.data_path) if self.data_path else Path(run_dir) / "builtin_chats.jsonl"
-            if not self.data_path:
-                with data_path.open("w", encoding="utf-8") as file:
-                    for chat in CONVERSATIONS:
-                        json.dump(
-                            {"conversations": [{"role": role, "content": content} for role, content in chat]}, file
-                        )
-                        file.write("\n")
-            return SFTDataset(str(data_path), tokenizer, max_length=self.max_seq_len)
+            data_path = self.data_path or str(files("tinyexp.examples") / "assets" / "minimind" / "sft_smoke.jsonl")
+            return SFTDataset(data_path, tokenizer, max_length=self.max_seq_len)
 
         def build_train_dataloader(self, dataset: Dataset, skip_batches: int = 0) -> DataLoader:
             # Recreate the epoch permutation without reprocessing skipped examples on resume.
@@ -157,7 +137,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         torch.manual_seed(self.train_cfg.seed)
 
         tokenizer = self.model_cfg.build_tokenizer()
-        dataset = self.dataloader_cfg.build_train_dataset(tokenizer, run_dir)
+        dataset = self.dataloader_cfg.build_train_dataset(tokenizer)
         model = self.model_cfg.build_model().to(accelerator.device)
         parameter_count = sum(param.numel() for param in model.parameters())
         logger.info(f"MiniMind-3 Dense: {parameter_count:,} parameters on {torch.cuda.get_device_name()}")
