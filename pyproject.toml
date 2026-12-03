@@ -45,7 +45,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-swanlab = ["swanlab>=0.10.6"]
+# pysocks: SOCKS proxy support for swanlab's requests, e.g. socks5h:// through an ssh tunnel on machines
+# without direct internet.
+swanlab = ["swanlab>=0.10.6", "pysocks"]
 pytorch = [
     "accelerate",
     # Python 3.14 requires releases that publish cp314 wheels. The CPU/CUDA/
