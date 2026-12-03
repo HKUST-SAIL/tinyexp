@@ -376,8 +376,8 @@ when an experiment needs the W&B, Trackio and SwanLab configs. Each tracker can 
   Use `swanlab sync <run_dir>` to upload an offline run later. For a local dashboard, install
   `swanlab[dashboard]` (`uv pip install --prerelease allow 'swanlab[dashboard]'`), set `swanlab_cfg.mode=local`,
   and run `swanlab watch <output_root>/swanlab/<project>`. Set `swanlab_cfg.mode=online` to upload during training
-  with SwanLab credentials. Custom experiments can add `SwanlabCfgMixin` and pass `output_root=self.output_root`
-  to `build_swanlab`.
+  with SwanLab credentials; the extra includes `pysocks`, so a `socks5h://` proxy in `https_proxy` also works.
+  Custom experiments can add `SwanlabCfgMixin` and pass `output_root=self.output_root` to `build_swanlab`.
 
 ### Redis helper lifecycle in multi-node jobs
 
