@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="900" height="276" viewBox="0 0 900 276" role="img" aria-labelledby="title desc">
+  <title id="title">TinyExp task gallery</title>
+  <desc id="desc">Image classification: an illustrated digit 7 and a labeled triangle from the ResNet shape dataset.
+    Language models: a supervised training chat and a preference pair from MiniMind's bundled data.</desc>
+  <style>
+    text { font-family: 'DejaVu Sans', Arial, sans-serif; fill: #203244; }
+    .category { font-size: 22px; font-weight: bold; }
+    .recipe { font-size: 19px; font-weight: bold; }
+    .caption { font-size: 15px; fill: #465e70; }
+    .sample { font-size: 22px; }
+  </style>
+  <rect x="1" y="1" width="898" height="274" rx="16" fill="#f5f8fa" stroke="#cad6dd"/>
+
+  <g aria-label="Image classification">
+    <rect x="18" y="18" width="186" height="112" rx="10" fill="#d9eee5"/>
+    <text class="category" x="34" y="69">Image</text>
+    <text class="category" x="34" y="96">classification</text>
+
+    <rect x="216" y="18" width="318" height="112" rx="10" fill="#fff" stroke="#cad6dd"/>
+    <text class="recipe" x="234" y="47">MNIST</text>
+    <rect x="234" y="58" width="54" height="54" rx="7" fill="#202b38"/>
+    <path d="M246 71 Q258 67 276 71 Q265 84 257 101" fill="none" stroke="#fff" stroke-width="4.5"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="caption" x="305" y="80">Illustrated digit</text>
+    <text class="sample" x="305" y="107">→ 7</text>
+
+    <rect x="546" y="18" width="336" height="112" rx="10" fill="#fff" stroke="#cad6dd"/>
+    <text class="recipe" x="564" y="47">ResNet-50</text>
+    <!-- Original 32 px imagenet_smoke/train/triangle/triangle.jpg, embedded for standalone rendering. -->
+    <image x="564" y="58" width="54" height="54" xlink:href="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAAgACADASIAAhEBAxEB/8QAGQAAAwADAAAAAAAAAAAAAAAABQcIBAYJ/8QAKhAAAQMEAQMBCQEAAAAAAAAAAQIEEQMFBiEAEhMxFAcIGCIjQlWT0zL/xAAXAQADAQAAAAAAAAAAAAAAAAADBAUG/8QAKxEAAQIEAwcEAwAAAAAAAAAAAQIFAAMEMREhkQYSE0JRYXFBcrHhgaHB/9oADAMBAAIRAxEAPwDprwPmGTN8Oxi43lynrptKRWKckdxZMIRIBjqUUiY1MnXDHJs957NvXXdpjDdX0WUOXWvNZSfkTtP2oVMgkHub2nkF8cg1UK6jmsn3G2lz2EV2qhLhVok8tz4F9beTFF264N7tb2r5rU7rVzSTWpVII6kKAKTB2JBHnmRxG+7Dm3rrQ7xhwr6zKXLXXmipXzp0n7VqmSST3NaTx5cYaq9DnRy6pHMMx0IuNbds4C4UaqCpXTq9Ldx6HT9wHzDJm+HYxcby5T102lIrFOSO4smEIkAx1KKRMamTrkNXG4OLtcHT51U7rpzVVWq1IA6lqJKjA0JJPjlq5/7PWPtGt7ZjcXjxu1oVe8KbRVNPWuCASVIUdAq8R/ozOo0X4W8U/IXn91L+XMZtO0ObxPQmQBw0DLE4Yk3PwB+esadhcqBtlKVOJ31HpYCw/unSJ1w/JnGHZPbry2T11GlULNOQO4giFokgx1JKhMamRvlyW64N7tb2r5rU7rVzSTWpVII6kKAKTB2JBHnil+FvFPyF5/dS/lxjYXiLfB7BSs7N05dNKKlKpeqKCpAUeopBSlMiSTuTs7iAGNl2tyaDMk1IHDVmMDjgr7F/AgL/AF9C4hEyQTvjLMXH0fkx/9k="/>
+    <text class="caption" x="635" y="80">Training label</text>
+    <text class="sample" x="635" y="107">→ triangle</text>
+  </g>
+
+  <g aria-label="Language model fine-tuning and alignment">
+    <rect x="18" y="144" width="186" height="114" rx="10" fill="#e2e7fa"/>
+    <text class="category" x="34" y="195">Language</text>
+    <text class="category" x="34" y="222">models</text>
+
+    <rect x="216" y="144" width="318" height="114" rx="10" fill="#fff" stroke="#cad6dd"/>
+    <text class="recipe" x="234" y="173">MiniMind · SFT</text>
+    <text class="sample" x="234" y="211">Name a color. → Blue.</text>
+    <text class="caption" x="234" y="240">Example training chat</text>
+
+    <rect x="546" y="144" width="336" height="114" rx="10" fill="#fff" stroke="#cad6dd"/>
+    <text class="recipe" x="564" y="173">MiniMind · DPO</text>
+    <text class="sample" x="564" y="208">What is 2 + 2?</text>
+    <rect x="564" y="218" width="112" height="28" rx="6" fill="#d9eee5"/>
+    <text x="620" y="238" text-anchor="middle" font-size="16">Chosen: 4</text>
+    <rect x="684" y="218" width="126" height="28" rx="6" fill="#f8e6db"/>
+    <text x="747" y="238" text-anchor="middle" font-size="16">Rejected: 5</text>
+  </g>
+</svg>

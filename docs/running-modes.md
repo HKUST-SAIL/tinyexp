@@ -12,14 +12,15 @@ The command alone does not select all three. Check the experiment defaults with 
 
 | Run style | Typical command | Required TinyExp launcher | Process owner | Main use |
 | --- | --- | --- | --- | --- |
-| Plain Python | `python -m pkg.exp` | `mp` for one direct process, or `ray` for Ray workers | Current Python process or TinyExp's Ray driver | Local debug and local Ray runs |
+| Plain Python, one process | `python -m pkg.exp launcher=mp` | `mp` | Current Python process | Local debug |
+| Plain Python, local Ray workers | `python -m pkg.exp launcher=ray` | `ray` | TinyExp's driver asks Ray to create workers | Local Ray runs |
 | TorchRun | `torchrun ... exp.py launcher=mp` | `mp` | PyTorch `torchrun` | Explicit PyTorch distributed launch |
 | Accelerate launch | `accelerate launch ... exp.py launcher=mp` | `mp` | Hugging Face Accelerate CLI | External process launch using Accelerate configuration |
-| Static Ray cluster | `tinyexp-run-with-ray-cluster ... -- python -m pkg.exp launcher=ray` | `ray` | Ray head plus Ray workers | Multi-node Ray scheduling |
+| Static Ray cluster | `tinyexp-run-with-ray-cluster ... -- python -m pkg.exp launcher=ray` | `ray` | `tinyexp-run-with-ray-cluster` starts the cluster; Ray creates the experiment workers | Multi-node Ray scheduling |
 
 `torchrun` and `accelerate launch` are not valid values for TinyExp's `launcher` field. They create processes externally, so each process must enter TinyExp with `launcher=mp`. Conversely, `launcher=ray` makes the driver call `ray.init()` and create Ray actors according to `ray_cfg`.
 
-The base `TinyExp` class defaults to `launcher=mp`. The bundled MNIST, ResNet, and pi examples override it to `launcher=ray`.
+The base `TinyExp` class defaults to `launcher=mp`. The bundled MNIST, ResNet, pi, and DeiT-S examples override it to `launcher=ray`.
 
 ## Common Requirements
 
@@ -127,6 +128,12 @@ installed (`pip`, `uv sync`) does not matter; only a `uv run` ancestor does. If 
 disable the integration before Ray is imported:
 
 ```bash
+RAY_ENABLE_UV_RUN_RUNTIME_ENV=0 uv run python -m tinyexp.examples.mnist_exp
+```
+
+You can also set the worker count and the CPUs/GPUs reserved per worker on the command line:
+
+```bash
 RAY_ENABLE_UV_RUN_RUNTIME_ENV=0 uv run python -m tinyexp.examples.pi_exp \
   launcher=ray \
   ray_cfg.ray_num_worker=2 \
@@ -177,6 +184,13 @@ python -m tinyexp.examples.mnist_exp \
 Always override bundled examples with `launcher=mp` so each `torchrun` process executes the experiment directly:
 
 ```bash
+torchrun --standalone --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp
+```
+
+The MNIST command uses its default CPU accelerator. This two-process Monte Carlo example sets the rendezvous
+address and port explicitly:
+
+```bash
 uv run torchrun \
   --nnodes=1 \
   --node-rank=0 \
@@ -215,6 +229,10 @@ For multi-node TorchRun, every node needs the same environment, source code, and
 ## Accelerate Launch
 
 `accelerate launch` is another external process owner. Use `launcher=mp` for the same reason as TorchRun.
+
+```bash
+accelerate launch --cpu --num-processes=1 -m tinyexp.examples.pi_exp launcher=mp
+```
 
 The following portable smoke test verifies the Accelerate entry path with one CPU process:
 
@@ -282,7 +300,15 @@ The plain `tinyexp-run-with-ray-cluster` and `python` commands below are intenti
 through `uv run` would also make `uv run` an ancestor of the Ray driver and can enable Ray's automatic `uv` runtime
 environment. Activate the prepared environment on every node before invoking the helper.
 
-On every node, provide the same node count and head address, with a unique node rank. For example, on the head:
+On every node, provide the same node count and head address, with a unique node rank. On the head, to use the
+experiment’s default resource requests:
+
+```bash
+tinyexp-run-with-ray-cluster --node-count 2 --node-rank 0 --head-addr 10.0.0.1 --ray-port 6380 -- \
+  python -m tinyexp.examples.pi_exp launcher=ray
+```
+
+To request two CPU workers with one CPU each, use the following head command instead:
 
 ```bash
 tinyexp-run-with-ray-cluster \
@@ -380,6 +406,19 @@ when an experiment needs the W&B, Trackio and SwanLab configs. Each tracker can 
   Custom experiments can add `SwanlabCfgMixin` and pass `output_root=self.output_root` to `build_swanlab`.
 
 ### Redis helper lifecycle in multi-node jobs
+
+For example, let the wrapper manage Redis for a ResNet-50 TorchRun job:
+
+```bash
+export IMAGENET_HOME=/path/to/imagenet
+tinyexp-run-with-redis -- \
+  torchrun --nproc-per-node=8 -m tinyexp.examples.resnet_exp \
+  launcher=mp redis_cfg.redis_cache_enabled=true
+```
+
+The wrapper owns and stops only the Redis processes it starts. If another Redis server already serves a configured
+port, startup fails without taking over or stopping that server. Connect to externally managed Redis through
+`redis_cfg` directly instead of wrapping the command.
 
 `tinyexp-run-with-redis` is a per-process wrapper, not a long-lived Redis service manager. It starts Redis resources
 for the command it launches and stops the resources owned by that wrapper as soon as the child command exits, whether

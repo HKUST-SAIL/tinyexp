@@ -8,6 +8,9 @@ your configured experiment is your entrypoint.
 Instead of splitting config, launcher, and execution across many files, TinyExp keeps them together in one experiment
 definition so iteration stays fast and predictable.
 
+The goal is to keep experiment code readable, configuration structured and easy to override, and the execution path
+consistent as experiments grow.
+
 ## What You Get
 
 - Experiment-centered configuration with Hydra/OmegaConf
@@ -16,6 +19,9 @@ definition so iteration stays fast and predictable.
 - The same experiment definition from local debug to distributed launch
 
 ## Running Experiments
+
+Start with the [hands-on guide](getting-started.md) to train a digit classifier on CPU, fine-tune MiniMind on one
+GPU, and inspect or change the experiment settings.
 
 TinyExp supports plain Python, TorchRun, Accelerate launch, and static Ray cluster workflows. These commands use
 different process owners and must be paired with the correct TinyExp `launcher` setting and accelerator. See
@@ -62,6 +68,18 @@ Known gaps, deliberately left open:
   entry (`AGENTS.md` plus the `tinyexp` module docstring) is about 7.5k, a task spanning several features needs
   interface docs beyond the rest, and most of their sentences close a gap an earlier trial hit. Trial-to-trial
   noise is large: the same accelerator task read 20.7k in one trial and 12.4k in the next.
+
+### Install the Codex skill
+
+From the repository root, copy the skill into your local skills directory:
+
+```bash
+mkdir -p ~/.agents/skills/tinyexp
+cp SKILL.md ~/.agents/skills/tinyexp/SKILL.md
+```
+
+Start a new Codex session. Codex can then discover the TinyExp workflow automatically for experiment tasks, or
+you can invoke it explicitly with `$tinyexp`.
 
 ## Design Philosophy
 
