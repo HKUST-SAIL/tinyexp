@@ -2,7 +2,9 @@
 
 # TinyExp — Self-contained examples you can learn from and run with one command.
 
-Each recipe has one `*_exp.py` entry point. Open the [MNIST example](tinyexp/examples/mnist_exp.py) to find the run commands, configuration, and PyTorch training loop together. Start on a CPU or a single GPU.
+Each `*_exp.py` file keeps the run commands, configuration, and training loop together, as in the [MNIST example](tinyexp/examples/mnist_exp.py).
+Start on a CPU or a single GPU, then scale your research experiments to [multi-node training](docs/running-modes.md#static-ray-cluster).
+For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 accuracy on ImageNet after training from scratch for 17h 56m on a single node with eight H200 GPUs.
 
 ![Task gallery: a digit labeled 7 and a shape labeled triangle; a MiniMind training chat and a pair of preferred and rejected replies.](docs/assets/task-gallery.svg)
 
