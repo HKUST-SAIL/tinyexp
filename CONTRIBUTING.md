@@ -62,13 +62,27 @@ git clone git@github.com:YOUR_NAME/TinyExp.git
 cd TinyExp
 ```
 
-Then, install and activate the environment with:
+Install the core environment and pre-commit hooks:
+
+```bash
+make install
+```
+
+`make install` preserves any optional accelerator packages already selected for the machine. For the default PyPI
+stack, install the PyTorch dependencies before running the tests:
 
 ```bash
 make install-pytorch
+source .venv/bin/activate
 ```
 
-4. Install pre-commit to run linters/formatters at commit time:
+For a preselected CUDA, ROCm, or vendor build, use `make install` (or `make install-without-pytorch`) and install
+`torch`, `torchvision`, and `accelerate` together for that backend. Ordinary `uv run` keeps these optional packages;
+you do not need to repeat `--no-sync`. Avoid `uv sync` without `--inexact` in that environment. For Ray, launch with
+the active environment’s `python`; see [backend setup](docs/running-modes.md#common-requirements) and
+[Ray’s interaction with `uv run`](docs/running-modes.md#local-ray-workers).
+
+4. If you set up the environment without `make install`, install the pre-commit hooks separately:
 
 ```bash
 uv run pre-commit install
@@ -90,7 +104,15 @@ Now you can make your changes locally.
 make check
 ```
 
-Now, validate that all unit tests are passing:
+8. Run the full suite without coverage during development:
+
+```bash
+make test-fast
+```
+
+This runs example help and documentation checks, Ray integration tests, and the remaining tests in three parallel
+pytest sessions. The GPU DDP test skips when fewer than two CUDA GPUs are available. For coverage, run the same
+groups and combine their results into `coverage.xml` with:
 
 ```bash
 make test
@@ -115,6 +137,21 @@ git push origin name-of-your-bugfix-or-feature
 ```
 
 11. Submit a pull request through the GitHub website.
+
+## Build and release
+
+Build the documentation strictly and build the package:
+
+```bash
+make docs-test
+make build
+```
+
+Maintainers can cut a release by setting `VERSION` to the version being released, for example:
+
+```bash
+make release VERSION=0.0.4
+```
 
 # Pull Request Guidelines
 
