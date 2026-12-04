@@ -9,7 +9,7 @@ Download and training time depend on your machine.
 
 ```bash
 pip install "tinyexp[pytorch]"
-python -m tinyexp.examples.mnist_exp launcher=mp
+python -m tinyexp.examples.mnist_exp
 ```
 
 MNIST downloads on the first run. The experiment trains on CPU for three epochs, logs test accuracy as `eval_metric`,

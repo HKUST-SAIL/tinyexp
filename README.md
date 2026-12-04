@@ -1,8 +1,8 @@
-# TinyExp
+<a name="tinyexp"></a>
 
-**Each example is one readable, runnable `*_exp.py` file.**
-Open the [MNIST recipe](tinyexp/examples/mnist_exp.py): the run commands are at the top, followed by the configuration
-and PyTorch training loop you can adapt. Start on a CPU or a single GPU.
+# TinyExp — Self-contained examples you can learn from and run with one command.
+
+Each recipe has one `*_exp.py` entry point. Open the [MNIST example](tinyexp/examples/mnist_exp.py) to find the run commands, configuration, and PyTorch training loop together. Start on a CPU or a single GPU.
 
 ![Task gallery: a digit labeled 7 and a shape labeled triangle; a MiniMind training chat and a pair of preferred and rejected replies.](docs/assets/task-gallery.svg)
 
@@ -33,7 +33,7 @@ and PyTorch training loop you can adapt. Start on a CPU or a single GPU.
 
 ```bash
 pip install "tinyexp[pytorch]"
-python -m tinyexp.examples.mnist_exp launcher=mp
+python -m tinyexp.examples.mnist_exp
 ```
 
 MNIST downloads on the first run. After three epochs, `./output/mnist_exp/log.txt` shows the test accuracy and
