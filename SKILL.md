@@ -5,6 +5,9 @@ description: Write, configure, debug and launch TinyExp experiments (`Exp(TinyEx
 
 # TinyExp experiments
 
+Coding agents can load this guide as the `tinyexp` skill or read it directly from a checkout. Start with the
+example's run header and use `mode=help` to check configuration overrides before launching.
+
 An experiment is one file: `@dataclass(repr=False) class Exp(TinyExp, <mixins>)` with nested `XXXCfg` dataclasses, a
 `run()` that dispatches on `self.mode`, and `store_and_run_exp(Exp)` under `if __name__ == "__main__":`. Every field
 is a CLI override by dotted path (`train_cfg.lr=0.01`).

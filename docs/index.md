@@ -30,8 +30,7 @@ command patterns.
 
 ## Documentation for Coding Agents
 
-Work that is done by a coding agent reads the docs instead of the source. Three entry points are kept accurate for
-that use:
+Coding agents can look up TinyExp's experiment workflow and commands in three places:
 
 - `AGENTS.md` at the repository root: a task-to-file index for work inside a checkout;
 - `SKILL.md`: an index of the same contracts for an installed package, where `AGENTS.md` and `docs/` are absent;
@@ -69,17 +68,22 @@ Known gaps, deliberately left open:
   interface docs beyond the rest, and most of their sentences close a gap an earlier trial hit. Trial-to-trial
   noise is large: the same accelerator task read 20.7k in one trial and 12.4k in the next.
 
-### Install the Codex skill
+<a name="install-the-codex-skill"></a>
 
-From the repository root, copy the skill into your local skills directory:
+### Use the TinyExp agent skill
+
+In a checkout, ask your coding agent to read the root `SKILL.md`. For example: “Use `SKILL.md` to help me run the
+MNIST example on CPU.” No skill installation is needed for this workflow.
+
+To reuse the skill across projects, copy `SKILL.md` to `tinyexp/SKILL.md` under your agent's configured skills
+directory. For example, if your agent uses `~/.agents/skills/`, run this from the repository root:
 
 ```bash
 mkdir -p ~/.agents/skills/tinyexp
 cp SKILL.md ~/.agents/skills/tinyexp/SKILL.md
 ```
 
-Start a new Codex session. Codex can then discover the TinyExp workflow automatically for experiment tasks, or
-you can invoke it explicitly with `$tinyexp`.
+Reload skills or start a new session if your agent requires it, then ask it to use the `tinyexp` skill.
 
 ## Design Philosophy
 
