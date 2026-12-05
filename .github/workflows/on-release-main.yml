@@ -75,6 +75,8 @@ jobs:
           path: site
 
   deploy-docs:
+    # Manual runs skip PyPI jobs, so use the docs build result as the gate.
+    if: ${{ !cancelled() && needs.build-docs.result == 'success' }}
     needs: build-docs
     runs-on: self-hosted
     permissions:
