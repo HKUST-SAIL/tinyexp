@@ -6,6 +6,16 @@ Each `*_exp.py` file keeps the run commands, configuration, and training loop to
 Start on a CPU or a single GPU, then scale your research experiments to [multi-node training](docs/running-modes.md#static-ray-cluster).
 For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 accuracy on ImageNet after training from scratch for 17h 56m on a single node with eight H200 GPUs.
 
+![Task gallery showing a digit and a labeled shape, MiniMind chat and preference examples, and three frames from the Wan training demo.](docs/assets/task-gallery.svg)
+
+<details>
+
+<summary>Preview a bundled Wan training clip</summary>
+
+![A mint-green disc slides from left to right across a dark navy background.](docs/assets/wan-demo-training-clip.gif)
+
+</details>
+
 <a name="pick-a-task"></a><a name="example-experiments"></a>
 
 ## Run a recipe
@@ -22,21 +32,11 @@ For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 ac
 
 ## Which recipe should I try?
 
-![Task gallery showing a digit and a labeled shape, MiniMind chat and preference examples, and three frames from the Wan training demo.](docs/assets/task-gallery.svg)
-
 <a name="image-classification"></a>**Image classification.** Use the ten bundled shapes to check a full training run without a dataset download. Choose MNIST to measure accuracy on held-out digits, or DeiT-S to compare tensor and data parallelism on ImageNet.
 
 <a name="language-model-fine-tuning-and-alignment"></a>**Language models.** Start with SFT to fine-tune on four example chats and save a checkpoint. Choose LoRA to train and merge a small adapter, DPO if you have preferred and rejected replies, or GRPO/PPO to train with a reward model.
 
 <a name="video-generation"></a>**Video generation.** Fine-tune Wan 2.1 with LoRA on four synthetic clips, or supply your own clips and captions in a `video,prompt` CSV. Sample the base model and the adapter with the same prompt and seed to compare their MP4 outputs.
-
-<details>
-
-<summary>Preview a bundled Wan training clip</summary>
-
-![A mint-green disc slides from left to right across a dark navy background.](docs/assets/wan-demo-training-clip.gif)
-
-</details>
 
 **Planned recipes:** image generation and image editing, with small runs for consumer GPUs.
 
