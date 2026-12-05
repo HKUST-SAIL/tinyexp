@@ -68,11 +68,11 @@ Install the core environment and pre-commit hooks:
 make install
 ```
 
-`make install` preserves any optional accelerator packages already selected for the machine. For the default PyPI
-stack, install the PyTorch dependencies before running the tests:
+`make install` preserves any optional accelerator packages already selected for the machine. For a fresh test
+environment, install the `vit` and `video` extras with automatic PyTorch backend selection.
 
 ```bash
-make install-pytorch
+make install-pytorch EXTRAS=vit,video
 source .venv/bin/activate
 ```
 
@@ -81,6 +81,9 @@ For a preselected CUDA, ROCm, or vendor build, use `make install` (or `make inst
 you do not need to repeat `--no-sync`. Avoid `uv sync` without `--inexact` in that environment. For Ray, launch with
 the active environment’s `python`; see [backend setup](docs/running-modes.md#common-requirements) and
 [Ray’s interaction with `uv run`](docs/running-modes.md#local-ray-workers).
+
+If the project environment already has a compatible PyTorch stack, add the example extras for the test suite with
+`uv pip install --python .venv -e '.[vit,video]'`. This keeps compatible installed builds.
 
 4. If you set up the environment without `make install`, install the pre-commit hooks separately:
 

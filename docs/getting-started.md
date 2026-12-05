@@ -27,7 +27,7 @@ make install-pytorch
 source .venv/bin/activate
 ```
 
-`make install-pytorch` selects the default PyPI builds. If your GPU needs a particular CUDA, ROCm, or vendor build,
+`make install-pytorch` uses automatic backend selection. If your GPU needs a particular CUDA, ROCm, or vendor build,
 follow the [backend-specific installation instructions](running-modes.md#common-requirements) instead.
 Once the environment is active, [run MNIST with its defaults](#run-and-inspect-an-experiment) or
 [fine-tune MiniMind](#fine-tune-minimind-on-one-gpu).

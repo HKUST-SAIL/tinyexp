@@ -1,3 +1,5 @@
+EXTRAS ?= pytorch
+
 .PHONY: install
 install: ## Install core dependencies while preserving machine-selected optional packages
 	@echo "🚀 Creating virtual environment using uv"
@@ -5,8 +7,8 @@ install: ## Install core dependencies while preserving machine-selected optional
 	@uv run pre-commit install
 
 .PHONY: install-pytorch
-install-pytorch: ## Install the default PyPI PyTorch, TorchVision, and Accelerate builds
-	@uv sync --locked --extra pytorch
+install-pytorch: install-without-pytorch ## Install PyTorch for this machine, with optional EXTRAS=video,vit
+	@uv pip install --python "$${UV_PROJECT_ENVIRONMENT:-.venv}" --torch-backend auto -e '.[$(EXTRAS)]'
 
 .PHONY: install-without-pytorch
 install-without-pytorch: ## Install core dependencies while preserving machine-selected accelerator packages

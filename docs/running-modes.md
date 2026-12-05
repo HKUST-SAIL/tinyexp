@@ -26,56 +26,38 @@ The base `TinyExp` class defaults to `launcher=mp`. The bundled MNIST, ResNet, p
 
 All modes require:
 
-- Python `>=3.9,<4.0`.
+- Python `>=3.9,<4.0`. For the project lockfile, use Python 3.9–3.14. Set `UV_PYTHON` if you need to select a different interpreter.
 - TinyExp and the experiment's Python dependencies installed in the active environment.
-- A PyTorch build compatible with the host operating system and, for GPU jobs, the installed NVIDIA driver and CUDA runtime.
+- A PyTorch build compatible with the host operating system and, for GPU jobs, the installed GPU driver.
 - Read access to experiment code and datasets, and write access to `output_root`.
 - Consistent code, configuration, and package versions in every process or cluster node participating in a job.
 
-Install the source development environment with:
-
-```bash
-make install
-```
-
-Or install the published package with:
-
-```bash
-pip install "tinyexp[pytorch]"
-```
-
-TinyExp keeps Ray and its Python-level dependencies in the core installation. PyTorch, TorchVision, and Accelerate are provided by the optional `pytorch` extra. This avoids pretending that Python package metadata can choose a compatible CPU, CUDA, ROCm, or vendor-specific build for every machine. The universal `uv.lock` records Python- and operating-system-aware resolutions for the extra; accelerator runtime selection remains machine-specific.
-
-For the default PyPI PyTorch build, use:
+In a source checkout, `make install-pytorch` installs the `pytorch` extra with automatic backend selection.
+Use `EXTRAS` for the extra listed in the example's run header, as in `make install-pytorch EXTRAS=video`.
+Separate multiple extras with commas.
 
 ```bash
 make install-pytorch
-# or: pip install "tinyexp[pytorch]"
 ```
 
-This convenience extra resolves the default PyPI builds recorded in `uv.lock`; it is not a universal CUDA/driver compatibility choice. For a machine that needs a machine-specific CUDA, ROCm, or vendor build, install the base project without the extra, then install all accelerator packages together using the target machine's instructions:
+For the published package, run `uv pip install --torch-backend auto 'tinyexp[pytorch]'` in your active virtual
+environment. Substitute the extra listed in the example's run header as needed. Plain `pip` uses its configured indexes.
+
+For a specific CUDA, ROCm, or vendor build, set up the core environment, then follow the provider's installation
+instructions. These commands install the accelerator packages together when the build comes from a separate index.
 
 ```bash
 make install-without-pytorch
-# Install torch/torchvision from the machine-specific index/build, while
-# keeping PyPI available for accelerate and other regular packages.
 uv pip install --python .venv/bin/python torch torchvision accelerate \
   --index <pytorch-index-url> --default-index https://pypi.org/simple
-# Or use uv's PyTorch backend selector where supported, e.g.:
-# uv pip install --python .venv/bin/python torch torchvision accelerate --torch-backend cu126
-.venv/bin/python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ```
 
-Python 3.14 requires PyTorch/TorchVision builds that publish compatible `cp314` wheels; this is an ABI requirement, not a CUDA-version requirement. The PyTorch packages are optional, so ordinary `uv run` keeps a machine-selected accelerator build in place and does not require a repeated `--no-sync` flag. Use `make install` (which is intentionally non-exact) on such a machine, and avoid exact `uv sync` without `--inexact` afterward. The Ray-specific interaction with `uv run` is described below.
+With a compatible PyTorch build already installed, add example extras directly, for example with
+`uv pip install --python .venv -e '.[video]'`. `make install`, ordinary `uv run`, and `uv sync --inexact`
+preserve optional packages when syncing the core environment. Selecting an accelerator extra with `uv run`
+or `uv sync` uses the locked PyPI build. On Apple Silicon with Python 3.10–3.14, that build requires macOS 14 or newer.
 
-After a source installation, either activate the environment once:
-
-```bash
-source .venv/bin/activate
-```
-
-or replace `python` in the examples with `.venv/bin/python`. A published-package installation should use the Python
-environment in which `pip install "tinyexp[pytorch]"` was run.
+After a source installation, run `source .venv/bin/activate` or use `.venv/bin/python` for the commands below.
 
 Check the active environment before launching:
 
