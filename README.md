@@ -64,7 +64,7 @@ MNIST downloads on the first run. After three epochs, `./output/mnist_exp/log.tx
   <a name="codex-skill"></a>[TinyExp agent skill](SKILL.md) ([setup](docs/index.md#use-the-tinyexp-agent-skill)).
 - <a name="development"></a>**Develop TinyExp:** [environment setup, checks, and tests](CONTRIBUTING.md#get-started) and [building the docs, package, and releases](CONTRIBUTING.md#build-and-release).
 
-[Documentation site](https://zengarden.github.io/TinyExp/) ·
+[Documentation site](https://hkust-sail.github.io/tinyexp/) ·
 <a name="contributing"></a>[Contributing: issues and PRs welcome](CONTRIBUTING.md) · <a name="license"></a>[MIT License](LICENSE)
 
 [![Main](https://github.com/zengarden/tinyexp/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/zengarden/tinyexp/actions/workflows/main.yml)

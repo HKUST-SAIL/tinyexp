@@ -81,9 +81,9 @@ video = [
 ]
 
 [project.urls]
-Homepage = "https://zengarden.github.io/TinyExp/"
-Repository = "https://github.com/zengarden/TinyExp"
-Documentation = "https://zengarden.github.io/TinyExp/"
+Homepage = "https://hkust-sail.github.io/tinyexp/"
+Repository = "https://github.com/HKUST-SAIL/tinyexp"
+Documentation = "https://hkust-sail.github.io/tinyexp/"
 
 [project.scripts]
 tinyexp-run-with-redis = "tinyexp.cli.run_with_redis:cli"
