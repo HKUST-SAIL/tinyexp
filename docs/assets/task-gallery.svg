@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     width="900" height="276" viewBox="0 0 900 276" role="img" aria-labelledby="title desc">
+     width="900" height="402" viewBox="0 0 900 402" role="img" aria-labelledby="title desc">
   <title id="title">TinyExp task gallery</title>
-  <desc id="desc">Image classification: an illustrated digit 7 and a labeled triangle from the ResNet shape dataset.
-    Language models: a supervised training chat and a preference pair from MiniMind's bundled data.</desc>
+  <desc id="desc">Image classification shows a digit 7 and a labeled triangle from the ResNet shape dataset.
+    Language models show a MiniMind training chat and a preference pair.
+    Video generation shows a Wan training caption and three illustrated frames of a sliding disc.</desc>
   <style>
     text { font-family: 'DejaVu Sans', Arial, sans-serif; fill: #203244; }
     .category { font-size: 22px; font-weight: bold; }
@@ -10,7 +11,7 @@
     .caption { font-size: 15px; fill: #465e70; }
     .sample { font-size: 22px; }
   </style>
-  <rect x="1" y="1" width="898" height="274" rx="16" fill="#f5f8fa" stroke="#cad6dd"/>
+  <rect x="1" y="1" width="898" height="400" rx="16" fill="#f5f8fa" stroke="#cad6dd"/>
 
   <g aria-label="Image classification">
     <rect x="18" y="18" width="186" height="112" rx="10" fill="#d9eee5"/>
@@ -50,5 +51,25 @@
     <text x="620" y="238" text-anchor="middle" font-size="16">Chosen: 4</text>
     <rect x="684" y="218" width="126" height="28" rx="6" fill="#f8e6db"/>
     <text x="747" y="238" text-anchor="middle" font-size="16">Rejected: 5</text>
+  </g>
+
+  <g aria-label="Video generation">
+    <rect x="18" y="272" width="186" height="112" rx="10" fill="#f8e6db"/>
+    <text class="category" x="34" y="323">Video</text>
+    <text class="category" x="34" y="350">generation</text>
+
+    <rect x="216" y="272" width="318" height="112" rx="10" fill="#fff" stroke="#cad6dd"/>
+    <text class="recipe" x="234" y="301">Wan 2.1 · LoRA</text>
+    <text class="sample" x="234" y="339">A mint disc slides right.</text>
+    <text class="caption" x="234" y="366">Example clip caption</text>
+
+    <rect x="546" y="272" width="336" height="112" rx="10" fill="#fff" stroke="#cad6dd"/>
+    <text class="recipe" x="564" y="301">Demo training clip</text>
+    <rect x="564" y="314" width="92" height="52" rx="7" fill="#091125"/>
+    <rect x="659" y="314" width="92" height="52" rx="7" fill="#091125"/>
+    <rect x="754" y="314" width="92" height="52" rx="7" fill="#091125"/>
+    <circle cx="582" cy="332" r="5" fill="#85ffbe"/>
+    <circle cx="705" cy="332" r="5" fill="#85ffbe"/>
+    <circle cx="828" cy="332" r="5" fill="#85ffbe"/>
   </g>
 </svg>
