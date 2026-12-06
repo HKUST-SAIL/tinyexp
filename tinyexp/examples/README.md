@@ -15,6 +15,7 @@ For help installing the dependencies listed under `Needs`, see [environment setu
 | --- | --- | --- | --- |
 | Train an MNIST baseline or use it as a template; checkpoints, resume, W&B/Trackio logging | [`mnist_exp.py`](mnist_exp.py) | auto-download | CPU, or GPUs with DDP |
 | Train a class-conditional DDPM from scratch and sample images from an EMA checkpoint | [`ddpm_exp.py`](ddpm_exp.py) ([upstream comparison](../../docs/ddpm.md)) | five bundled shape images or 32×32 CIFAR-10 | CPU smoke or one CUDA GPU |
+| Learn a class-conditional velocity field and generate images with fixed-step Euler integration | [`flow_matching_exp.py`](flow_matching_exp.py) ([upstream comparison](../../docs/flow_matching.md#upstream-numerical-comparison)) | five bundled shape images or 32×32 CIFAR-10 | CPU smoke or one CUDA GPU |
 | Fine-tune the bundled MiniMind-3 Dense model | [`minimind/minimind_sft_exp.py`](minimind/minimind_sft_exp.py) | four built-in chats or SFT JSONL | one BF16-capable CUDA GPU |
 | Fine-tune MiniMind with LoRA and merge the adapter | [`minimind/minimind_lora_exp.py`](minimind/minimind_lora_exp.py) | four built-in chats or SFT JSONL | one BF16-capable CUDA GPU for training, CPU for merge |
 | Continue MiniMind SFT with DPO | [`minimind/minimind_dpo_exp.py`](minimind/minimind_dpo_exp.py) | four built-in preference pairs or DPO JSONL | one BF16-capable CUDA GPU |

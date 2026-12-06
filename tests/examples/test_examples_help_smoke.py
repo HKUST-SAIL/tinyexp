@@ -10,6 +10,7 @@
 
 import ast
 import importlib
+import inspect
 import os
 import re
 import shlex
@@ -158,6 +159,9 @@ def test_example_run_header(example: str) -> None:
             _check_command(tokens)
 
     source = EXAMPLE_PATHS[example].read_text()
+    exp_class = _exp_class(example)
+    if "run" not in exp_class.__dict__:
+        source = inspect.getsource(exp_class.run)
     modes = [m.strip() for m in header["Modes"][0].split("(")[0].split("|")]
     assert "help" in modes
     for mode in modes:
