@@ -200,11 +200,14 @@ class ImageGenerationExp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         ema_decay: float = 0.995
         save_every: int = 5
         seed: int = 42
+        grad_clip: float = 0.0
 
         def build_optimizer(self, model: UNet) -> torch.optim.Optimizer:
             return torch.optim.AdamW(model.parameters(), lr=self.lr)
 
         def validate(self) -> None:
+            if not math.isfinite(self.grad_clip) or self.grad_clip < 0:
+                raise ValueError("grad_clip must be finite and nonnegative")  # noqa: TRY003
             if min(self.epochs, self.save_every) < 1:
                 raise ValueError("train_cfg.epochs and train_cfg.save_every must be positive")  # noqa: TRY003
             if not 0 <= self.class_dropout <= 1 or not 0 <= self.ema_decay < 1:
@@ -254,6 +257,23 @@ class ImageGenerationExp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         training_batch: Callable[[torch.Tensor], tuple[torch.Tensor, torch.Tensor, torch.Tensor]],
         **method_cfg,
     ) -> None:
+        def prediction_loss(model, images, labels):
+            inputs, timesteps, targets = training_batch(images)
+            drop = torch.rand(labels.shape, device=device) < self.train_cfg.class_dropout
+            labels = labels.masked_fill(drop, model.null_class)
+            return F.mse_loss(model(inputs, timesteps, labels), targets)
+
+        self.train_with_loss(device, run_dir, logger, prediction_loss, "MSE", **method_cfg)
+
+    def train_with_loss(
+        self,
+        device: torch.device,
+        run_dir: Path,
+        logger,
+        batch_loss: Callable[[nn.Module, torch.Tensor, torch.Tensor], torch.Tensor],
+        metric: str,
+        **method_cfg,
+    ) -> None:
         cfg = self.train_cfg
         cfg.validate()
         torch.manual_seed(cfg.seed)
@@ -286,19 +306,18 @@ class ImageGenerationExp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
             epoch_loss = torch.zeros((), device=device)
             for images, labels in loader:
                 images, labels = images.to(device, non_blocking=True), labels.to(device, non_blocking=True)
-                inputs, timesteps, targets = training_batch(images)
-                drop = torch.rand(labels.shape, device=device) < cfg.class_dropout
-                labels = labels.masked_fill(drop, model.null_class)
-                loss = F.mse_loss(model(inputs, timesteps, labels), targets)
+                loss = batch_loss(model, images, labels)
                 optimizer.zero_grad(set_to_none=True)
                 loss.backward()
+                if cfg.grad_clip:
+                    nn.utils.clip_grad_norm_(model.parameters(), cfg.grad_clip)
                 optimizer.step()
                 update_ema(ema, model, cfg.ema_decay)
                 global_step += 1
                 epoch_loss += loss.detach() * len(images)
 
             logger.info(
-                f"Epoch {epoch + 1}/{cfg.epochs}, step {global_step}, MSE {epoch_loss.item() / len(loader.dataset):.5f}"
+                f"Epoch {epoch + 1}/{cfg.epochs}, step {global_step}, {metric} {epoch_loss.item() / len(loader.dataset):.5f}"
             )
             if (epoch + 1) % cfg.save_every == 0 or epoch + 1 == cfg.epochs:
                 self.checkpoint_cfg.save_checkpoint(
@@ -318,6 +337,11 @@ class ImageGenerationExp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
                 )
         logger.info(f"Training finished at step {global_step} in {perf_counter() - started:.2f}s")
 
+    def sample_state(self, run_dir: Path):
+        path = self.resume_from or str(run_dir / self.checkpoint_cfg.last_ckpt_name)
+        extra = self._load_image_checkpoint(path)["extra_state"]
+        return extra[self.method], extra["ema_state_dict"], f"EMA from {path}"
+
     def sample(self, device: torch.device, run_dir: Path, logger) -> None:
         cfg = self.sample_cfg
         if cfg.samples_per_class < 1 or not math.isfinite(cfg.cfg_scale) or cfg.cfg_scale < 0:
@@ -326,10 +350,7 @@ class ImageGenerationExp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         if filename.name != cfg.filename or filename.suffix.lower() != ".png":
             raise ValueError("sample_cfg.filename must be a PNG filename within the run directory")  # noqa: TRY003
 
-        path = self.resume_from or str(run_dir / self.checkpoint_cfg.last_ckpt_name)
-        checkpoint = self._load_image_checkpoint(path)
-        extra = checkpoint["extra_state"]
-        recipe = extra[self.method]
+        recipe, weights, source = self.sample_state(run_dir)
         class_names = recipe["class_names"]
         classes = cfg.classes or class_names
         unknown_classes = set(classes) - set(class_names)
@@ -338,11 +359,11 @@ class ImageGenerationExp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
             raise ValueError(message)
 
         model = self.ModelCfg(**recipe["model_cfg"]).build_model(len(class_names), device).eval()
-        model.load_state_dict(extra["ema_state_dict"])
+        model.load_state_dict(weights)
         labels = torch.tensor([class_names.index(name) for name in classes], device=device)
         labels = labels.repeat_interleave(cfg.samples_per_class)
         generator = torch.Generator(device=device).manual_seed(cfg.seed)
-        logger.info(f"Sampling EMA from {path} at CFG scale {cfg.cfg_scale}")
+        logger.info(f"Sampling {source} at CFG scale {cfg.cfg_scale}")
         if device.type == "cuda":
             torch.cuda.synchronize(device)
         forwards = 0

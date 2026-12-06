@@ -14,6 +14,7 @@ nav = [
     { "Experiments" = [
         { "Image generation with DDPM" = "ddpm.md" },
         { "Image generation with Flow Matching" = "flow_matching.md" },
+        { "Image generation with Improved MeanFlow" = "meanflow.md" },
         { "Image classification with DeiT-S" = "vit_tp.md" },
         { "Language model fine-tuning and alignment with MiniMind" = "minimind.md" },
     ] },
