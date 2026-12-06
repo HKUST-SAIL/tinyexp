@@ -1,6 +1,10 @@
 <a name="tinyexp"></a>
 
-# TinyExp — Self-contained examples you can learn from and run with one command.
+# TinyExp — Small files, complete experiments
+
+English · [简体中文](README.zh-CN.md)
+
+Minimal one-file PyTorch examples you can learn from and run with one command.
 
 Each `*_exp.py` file keeps the run commands, configuration, and training loop together, as in the [MNIST example](tinyexp/examples/mnist_exp.py).
 Start on a CPU or a single GPU, then scale your research experiments to [multi-node training](docs/running-modes.md#static-ray-cluster).
