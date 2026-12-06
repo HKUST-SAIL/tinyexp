@@ -32,6 +32,7 @@ import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from time import perf_counter
+from typing import Callable, ClassVar
 
 import torch
 from torch import nn
@@ -101,6 +102,18 @@ class UNet(nn.Module):
         return self.output(hidden)
 
 
+def guided_prediction(
+    model: UNet, images: torch.Tensor, times: torch.Tensor, labels: torch.Tensor, cfg_scale: float
+) -> torch.Tensor:
+    if cfg_scale == 0:
+        return model(images, times, torch.full_like(labels, model.null_class))
+    prediction = model(images, times, labels)
+    if cfg_scale == 1:
+        return prediction
+    unconditional = model(images, times, torch.full_like(labels, model.null_class))
+    return torch.lerp(unconditional, prediction, cfg_scale)
+
+
 class Diffusion:
     def __init__(self, noise_steps: int, beta_start: float, beta_end: float, device: torch.device) -> None:
         self.beta = torch.linspace(beta_start, beta_end, noise_steps, device=device)
@@ -111,20 +124,18 @@ class Diffusion:
         alpha_bar = self.alpha_bar[timesteps, None, None, None]
         return alpha_bar.sqrt() * images + (1 - alpha_bar).sqrt() * noise
 
+    def training_batch(self, images: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        times = torch.randint(len(self.beta), (len(images),), device=images.device)
+        noise = torch.randn_like(images)
+        return self.add_noise(images, times, noise), times, noise
+
     @torch.no_grad()
     def sample(self, model: UNet, labels: torch.Tensor, cfg_scale: float, generator: torch.Generator) -> torch.Tensor:
         device = labels.device
         images = torch.randn((len(labels), 3, IMAGE_SIZE, IMAGE_SIZE), device=device, generator=generator)
-        null_labels = torch.full_like(labels, model.null_class)
         for step in reversed(range(len(self.beta))):
             timesteps = torch.full_like(labels, step)
-            if cfg_scale == 0:
-                predicted_noise = model(images, timesteps, null_labels)
-            else:
-                predicted_noise = model(images, timesteps, labels)
-                if cfg_scale != 1:
-                    uncond_noise = model(images, timesteps, null_labels)
-                    predicted_noise = torch.lerp(uncond_noise, predicted_noise, cfg_scale)
+            predicted_noise = guided_prediction(model, images, timesteps, labels, cfg_scale)
 
             # DDPM reverse mean in epsilon parameterization, with fixed variance beta_t.
             alpha = self.alpha[step]
@@ -139,7 +150,10 @@ class Diffusion:
 
 
 @dataclass(repr=False)
-class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
+class ImageGenerationExp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
+    """Shared single-device training, checkpointing and EMA image output."""
+
+    method: ClassVar[str]
     device: str = "cpu"
 
     @dataclass
@@ -179,19 +193,6 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
     model_cfg: ModelCfg = field(default_factory=ModelCfg)
 
     @dataclass
-    class DiffusionCfg:
-        noise_steps: int = 1000
-        beta_start: float = 1e-4
-        beta_end: float = 0.02
-
-        def build_diffusion(self, device: torch.device) -> Diffusion:
-            if self.noise_steps < 2 or not 0 < self.beta_start <= self.beta_end < 1:
-                raise ValueError("DDPM requires noise_steps >= 2 and 0 < beta_start <= beta_end < 1")  # noqa: TRY003
-            return Diffusion(self.noise_steps, self.beta_start, self.beta_end, device)
-
-    diffusion_cfg: DiffusionCfg = field(default_factory=DiffusionCfg)
-
-    @dataclass
     class TrainCfg:
         epochs: int = 200
         lr: float = 3e-4
@@ -225,7 +226,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         if self.mode not in {"train", "sample"}:
             raise UnknownExperimentModeError(self.mode, allowed=("train", "sample", "help"))
         if self.launcher != "mp" or int(os.getenv("WORLD_SIZE", "1")) != 1:
-            raise ValueError("DDPM uses one process with launcher=mp")  # noqa: TRY003
+            raise ValueError("Image generation uses one process with launcher=mp")  # noqa: TRY003
         device = torch.device(self.device)
         run_dir = Path(self.get_run_dir())
         logger = self.logger_cfg.build_logger(save_dir=str(run_dir))
@@ -239,33 +240,39 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         if device.type == "cuda":
             logger.info(f"Peak CUDA memory allocated: {torch.cuda.max_memory_allocated(device) / 2**20:.1f} MiB")
 
-    def _load_ddpm_checkpoint(self, path: str) -> dict:
+    def _load_image_checkpoint(self, path: str) -> dict:
         checkpoint = self.checkpoint_cfg.load_checkpoint(path, map_location="cpu")
-        if "ddpm" not in (checkpoint.get("extra_state") or {}):
-            raise ValueError(f"Checkpoint at {path} does not contain DDPM training state")  # noqa: TRY003
+        if self.method not in (checkpoint.get("extra_state") or {}):
+            raise ValueError(f"Checkpoint at {path} does not contain {self.method} training state")  # noqa: TRY003
         return checkpoint
 
-    def train(self, device: torch.device, run_dir: Path, logger) -> None:
+    def train_model(
+        self,
+        device: torch.device,
+        run_dir: Path,
+        logger,
+        training_batch: Callable[[torch.Tensor], tuple[torch.Tensor, torch.Tensor, torch.Tensor]],
+        **method_cfg,
+    ) -> None:
         cfg = self.train_cfg
         cfg.validate()
         torch.manual_seed(cfg.seed)
-        diffusion = self.diffusion_cfg.build_diffusion(device)
         loader = self.dataloader_cfg.build_train_dataloader(device)
         recipe = {
             "dataset": "imagenet_smoke" if self.dataloader_cfg.demo_data else "cifar10",
             "class_names": loader.dataset.classes,
             "model_cfg": asdict(self.model_cfg),
-            "diffusion_cfg": asdict(self.diffusion_cfg),
+            **method_cfg,
         }
         model = self.model_cfg.build_model(len(recipe["class_names"]), device)
         ema = copy.deepcopy(model).eval().requires_grad_(False)
         optimizer = cfg.build_optimizer(model)
         start_epoch, global_step = 0, 0
         if self.resume_from:
-            checkpoint = self._load_ddpm_checkpoint(self.resume_from)
+            checkpoint = self._load_image_checkpoint(self.resume_from)
             extra = checkpoint["extra_state"]
-            if extra["ddpm"] != recipe:
-                message = "Resume requires the checkpoint's dataset, model and diffusion configuration"
+            if extra[self.method] != recipe:
+                message = "Resume requires the checkpoint's dataset, model and training method configuration"
                 raise ValueError(message)
             model.load_state_dict(checkpoint["model_state_dict"])
             optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
@@ -279,12 +286,10 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
             epoch_loss = torch.zeros((), device=device)
             for images, labels in loader:
                 images, labels = images.to(device, non_blocking=True), labels.to(device, non_blocking=True)
-                timesteps = torch.randint(self.diffusion_cfg.noise_steps, labels.shape, device=device)
-                noise = torch.randn_like(images)
-                noisy_images = diffusion.add_noise(images, timesteps, noise)
+                inputs, timesteps, targets = training_batch(images)
                 drop = torch.rand(labels.shape, device=device) < cfg.class_dropout
                 labels = labels.masked_fill(drop, model.null_class)
-                loss = F.mse_loss(model(noisy_images, timesteps, labels), noise)
+                loss = F.mse_loss(model(inputs, timesteps, labels), targets)
                 optimizer.zero_grad(set_to_none=True)
                 loss.backward()
                 optimizer.step()
@@ -306,7 +311,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
                     exp_name=self.exp_name,
                     exp_class=self.exp_class,
                     extra_state={
-                        "ddpm": recipe,
+                        self.method: recipe,
                         "ema_state_dict": ema.state_dict(),
                         "rng_state": self.checkpoint_cfg.capture_rng_state(),
                     },
@@ -322,9 +327,9 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
             raise ValueError("sample_cfg.filename must be a PNG filename within the run directory")  # noqa: TRY003
 
         path = self.resume_from or str(run_dir / self.checkpoint_cfg.last_ckpt_name)
-        checkpoint = self._load_ddpm_checkpoint(path)
+        checkpoint = self._load_image_checkpoint(path)
         extra = checkpoint["extra_state"]
-        recipe = extra["ddpm"]
+        recipe = extra[self.method]
         class_names = recipe["class_names"]
         classes = cfg.classes or class_names
         unknown_classes = set(classes) - set(class_names)
@@ -334,20 +339,53 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
 
         model = self.ModelCfg(**recipe["model_cfg"]).build_model(len(class_names), device).eval()
         model.load_state_dict(extra["ema_state_dict"])
-        diffusion = self.DiffusionCfg(**recipe["diffusion_cfg"]).build_diffusion(device)
         labels = torch.tensor([class_names.index(name) for name in classes], device=device)
         labels = labels.repeat_interleave(cfg.samples_per_class)
         generator = torch.Generator(device=device).manual_seed(cfg.seed)
-        logger.info(
-            f"Sampling EMA from {path} with {len(diffusion.beta)} denoising steps and CFG scale {cfg.cfg_scale}"
-        )
+        logger.info(f"Sampling EMA from {path} at CFG scale {cfg.cfg_scale}")
         if device.type == "cuda":
             torch.cuda.synchronize(device)
+        forwards = 0
+
+        def count_forward(_model, _args, _output):
+            nonlocal forwards
+            forwards += 1
+
         started = perf_counter()
-        images = diffusion.sample(model, labels, cfg.cfg_scale, generator).cpu()
+        with model.register_forward_hook(count_forward):
+            images = self.sample_images(model, labels, generator, recipe, logger).cpu()
         elapsed = perf_counter() - started
         save_image(images, run_dir / filename, nrow=cfg.samples_per_class)
-        logger.info(f"Sampled {len(images)} images for {list(classes)} in {elapsed:.2f}s. Wrote {run_dir / filename}")
+        logger.info(
+            f"Sampled {len(images)} images for {list(classes)} in {elapsed:.2f}s ({forwards} model forwards). Wrote {run_dir / filename}"
+        )
+
+
+@dataclass(repr=False)
+class Exp(ImageGenerationExp):
+    method = "ddpm"
+
+    @dataclass
+    class DiffusionCfg:
+        noise_steps: int = 1000
+        beta_start: float = 1e-4
+        beta_end: float = 0.02
+
+        def build_diffusion(self, device: torch.device) -> Diffusion:
+            if self.noise_steps < 2 or not 0 < self.beta_start <= self.beta_end < 1:
+                raise ValueError("DDPM requires noise_steps >= 2 and 0 < beta_start <= beta_end < 1")  # noqa: TRY003
+            return Diffusion(self.noise_steps, self.beta_start, self.beta_end, device)
+
+    diffusion_cfg: DiffusionCfg = field(default_factory=DiffusionCfg)
+
+    def train(self, device: torch.device, run_dir: Path, logger) -> None:
+        diffusion = self.diffusion_cfg.build_diffusion(device)
+        self.train_model(device, run_dir, logger, diffusion.training_batch, diffusion_cfg=asdict(self.diffusion_cfg))
+
+    def sample_images(self, model, labels, generator, recipe, logger) -> torch.Tensor:
+        diffusion = self.DiffusionCfg(**recipe["diffusion_cfg"]).build_diffusion(labels.device)
+        logger.info(f"Sampling with {len(diffusion.beta)} denoising steps")
+        return diffusion.sample(model, labels, self.sample_cfg.cfg_scale, generator)
 
 
 if __name__ == "__main__":
