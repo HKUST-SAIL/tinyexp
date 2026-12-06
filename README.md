@@ -68,7 +68,7 @@ MNIST downloads on the first run. After three epochs, `./output/mnist_exp/log.tx
   <a name="how-it-works"></a>[how an experiment works](docs/getting-started.md#how-it-works).
 - <a name="choose-how-workers-are-created"></a>**Run experiments:** [launcher choices and environment requirements](docs/running-modes.md#mode-matrix), [Redis and experiment tracking](docs/running-modes.md#optional-services), and [Redis ownership in multi-node jobs](docs/running-modes.md#redis-helper-lifecycle-in-multi-node-jobs).
 - **Write your own:** [example catalog and run instructions](tinyexp/examples/README.md), [API reference](docs/modules.md), and
-  <a name="codex-skill"></a>[TinyExp agent skill](SKILL.md) ([setup](docs/index.md#use-the-tinyexp-agent-skill)).
+  <a name="codex-skill"></a>[TinyExp agent skill](SKILL.md) ([setup](docs/coding-agents.md#use-the-tinyexp-agent-skill)).
 - <a name="development"></a>**Develop TinyExp:** [environment setup, checks, and tests](CONTRIBUTING.md#get-started) and [building the docs, package, and releases](CONTRIBUTING.md#build-and-release).
 
 [Documentation site](https://hkust-sail.github.io/tinyexp/) ·

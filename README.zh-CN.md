@@ -70,7 +70,7 @@ python -m tinyexp.examples.mnist_exp
 
 - <a name="why-tinyexp"></a>**了解 TinyExp** · [项目概览](docs/index.md)、<a name="design-philosophy"></a>[设计理念](docs/philosophy.md)和<a name="how-it-works"></a>[实验如何运行](docs/getting-started.md#how-it-works)。
 - <a name="choose-how-workers-are-created"></a>**运行实验** · [启动方式与环境要求](docs/running-modes.md#mode-matrix)、[Redis 与实验追踪](docs/running-modes.md#optional-services)和[多节点任务中的 Redis 启停](docs/running-modes.md#redis-helper-lifecycle-in-multi-node-jobs)。
-- **编写自己的实验** · [示例目录与运行说明](tinyexp/examples/README.md)、[API 参考](docs/modules.md)和<a name="codex-skill"></a>[TinyExp 智能体技能](SKILL.md)（[配置方法](docs/index.md#use-the-tinyexp-agent-skill)）。
+- **编写自己的实验** · [示例目录与运行说明](tinyexp/examples/README.md)、[API 参考](docs/modules.md)和<a name="codex-skill"></a>[TinyExp 智能体技能](SKILL.md)（[配置方法](docs/coding-agents.md#use-the-tinyexp-agent-skill)）。
 - <a name="development"></a>**参与 TinyExp 开发** · [环境配置、检查和测试](CONTRIBUTING.md#get-started)以及[构建文档、打包和发布](CONTRIBUTING.md#build-and-release)。
 
 [文档站点](https://hkust-sail.github.io/tinyexp/) ·

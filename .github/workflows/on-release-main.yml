@@ -1,6 +1,8 @@
 name: release-main
 
 on:
+  push:
+    branches: [docs]
   release:
     types: [published]
   workflow_dispatch:
@@ -53,8 +55,8 @@ jobs:
           UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}
 
   build-docs:
-    # A manual run only deploys docs. Release runs wait for a successful PyPI upload.
-    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.publish.result == 'success') }}
+    # Releases wait for PyPI. Docs branch pushes and manual runs deploy the site directly.
+    if: ${{ !cancelled() && (github.event_name != 'release' || needs.publish.result == 'success') }}
     needs: publish
     runs-on: self-hosted
     permissions:
@@ -67,7 +69,7 @@ jobs:
         uses: ./.github/actions/setup-python-env
 
       - name: Build documentation
-        run: uv run mkdocs build --strict
+        run: make docs-test
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

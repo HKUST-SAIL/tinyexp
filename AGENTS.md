@@ -37,9 +37,9 @@ Before launching GPU or Ray jobs (anything beyond `mode=help` or CPU tests), con
 ## Development
 - Layout: `tinyexp/` library, `tinyexp/examples/` runnable experiments, `tests/` mirroring the package
   (`tests/utils/`, `tests/tiny_engine/`; the TP accelerator is tested with its example in
-  `tests/examples/test_vit_tp_exp.py`), `docs/` + `mkdocs.yml` for MkDocs. Do not commit large files from `output/`.
+  `tests/examples/test_vit_tp_exp.py`), `docs/` + `zensical.toml` for Zensical. Do not commit large files from `output/`.
 - `uv` manages `.venv/` and `uv.lock`. Prefer `make` targets: `make install` (env + `pre-commit` hooks),
-  `make check` (lockfile + `pre-commit`: ruff/black/isort), `make docs` / `make docs-test` (serve / build MkDocs),
+  `make check` (lockfile + `pre-commit`: ruff/black/isort), `make docs` / `make docs-test` (serve / build Zensical),
   and `make build` (wheel into `dist/`). `tox` runs the supported Python versions. `mypy` is disabled; its dependency
   and configuration are kept for re-enablement.
 - Use `make test-fast` by default for full-suite checks during development. It runs the suite in parallel without
@@ -54,5 +54,5 @@ Before launching GPU or Ray jobs (anything beyond `mode=help` or CPU tests), con
 - Commits follow Conventional Commits and often include an emoji (`feat: 🎸 add new accelerator`). PRs include a
   clear description, linked issue (if any), tests for behavior changes, and `README.md`/`docs/` updates when
   user-facing behavior changes.
-- Changing docstrings, run headers, the docs, or the package layout: first read "Documentation for Coding Agents"
-  in `docs/index.md` (what the tests check, and the invariants the docs rely on).
+- Changing docstrings, run headers, the docs, or the package layout: first read "Documentation checks and invariants"
+  in `docs/coding-agents.md`.
