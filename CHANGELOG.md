@@ -1,5 +1,31 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Added a [Simplified Chinese README](README.zh-CN.md), updated both READMEs with matching taglines and language links, and documented how to keep the two versions in sync.
+
+## [0.2.1] - 2026-12-05
+
+### Added
+
+- Added mixed-precision training across accelerators, FSDP support for the ResNet recipe, and a tensor-parallel DeiT-S recipe (#30).
+- Added MiniMind recipes for SFT, LoRA, DPO, PPO, and GRPO, plus a Wan 2.1 LoRA video training recipe (#36).
+- Added Trackio and SwanLab experiment tracking and SOCKS proxy support for the SwanLab extra (#33).
+- Bundled a synthetic ImageNet dataset for CPU smoke runs.
+- Added Redis authentication and bound the Ray dashboard to the loopback interface by default (#34).
+
+### Changed
+
+- Reorganized the README around training tasks and expanded the experiment, launcher, and accelerator documentation (#35).
+
+### Fixed
+
+- Bound NCCL collectives to rank devices and applied autocast in `prepare_model` for mixed-precision runs.
+- Hardened config, checkpoint, and launcher handling and restored Python 3.9 configuration support for the tensor-parallel ViT example.
+- Logged tracker metrics at `global_step`, named tracker runs after `exp_name`, and flattened nested SwanLab settings for the local dashboard.
+
 ## [0.1.4] - 2026-09-05
 
 

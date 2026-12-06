@@ -141,6 +141,13 @@ git push origin name-of-your-bugfix-or-feature
 
 11. Submit a pull request through the GitHub website.
 
+## README translations
+
+Use the [English README](README.md) as the source for the [Simplified Chinese README](README.zh-CN.md).
+When you update the English README, update the corresponding Chinese sections in the same change. Keep the section
+order, examples, hardware requirements, and commands aligned. Both editions link to the same example files,
+documentation, and images.
+
 ## Build and release
 
 Build the documentation strictly and build the package:
