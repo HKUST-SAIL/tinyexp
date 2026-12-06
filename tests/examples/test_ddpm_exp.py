@@ -17,6 +17,7 @@ from torch.nn import functional as F
 
 from tinyexp.examples.ddpm_exp import IMAGE_SIZE, Exp, UNet
 from tinyexp.examples.flow_matching_exp import Exp as FlowExp
+from tinyexp.examples.meanflow.meanflow_exp import Exp as MeanFlowExp
 
 CPU = torch.device("cpu")
 
@@ -36,7 +37,11 @@ def _geometry_exp(tmp_path: Path, name: str, experiment=Exp):
     exp = experiment(output_root=str(tmp_path), exp_name=name)
     exp.dataloader_cfg.demo_data = True
     exp.dataloader_cfg.num_workers = 0
-    exp.model_cfg.base_channels = 8
+    if experiment is MeanFlowExp:
+        exp.model_cfg.width = 32
+        exp.model_cfg.depth = 2
+    else:
+        exp.model_cfg.base_channels = 8
     if experiment is Exp:
         exp.diffusion_cfg.noise_steps = 8
     return exp
@@ -239,9 +244,15 @@ def test_geometry_training_improves_fixed_noise_prediction(tmp_path: Path) -> No
     assert fitted_loss < permuted_loss
 
 
-@pytest.mark.parametrize("experiment", [Exp, FlowExp], ids=["ddpm", "flow_matching"])
-def test_image_resume_and_sample(tmp_path: Path, experiment) -> None:
+@pytest.mark.parametrize(
+    ("experiment", "reference"),
+    [(Exp, False), (FlowExp, False), (MeanFlowExp, False), (MeanFlowExp, True)],
+    ids=["ddpm", "flow_matching", "meanflow", "meanflow_reference"],
+)
+def test_image_resume_and_sample(tmp_path: Path, experiment, reference) -> None:
     train = _geometry_exp(tmp_path, "resumed", experiment)
+    if reference:
+        train.model_cfg.reference = True
     train.train_cfg.epochs = 1
     train.run()
     checkpoint_path = str(tmp_path / "resumed" / "last.ckpt")
@@ -253,6 +264,8 @@ def test_image_resume_and_sample(tmp_path: Path, experiment) -> None:
     resumed = train.checkpoint_cfg.load_checkpoint(checkpoint_path, map_location=CPU)
 
     baseline = _geometry_exp(tmp_path, "uninterrupted", experiment)
+    if reference:
+        baseline.model_cfg.reference = True
     baseline.train_cfg.epochs = 2
     baseline.run()
     uninterrupted = baseline.checkpoint_cfg.load_checkpoint(
@@ -292,6 +305,8 @@ def test_image_resume_and_sample(tmp_path: Path, experiment) -> None:
         assert result.returncode == 0, result.stderr
         if experiment is FlowExp:
             assert "8 model forwards" in result.stderr
+        elif experiment is MeanFlowExp:
+            assert "1 model forwards" in result.stderr
         else:
             assert "with 8 denoising steps" in result.stderr
 

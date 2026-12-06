@@ -27,7 +27,7 @@
 | 任务 | 可运行示例 | 起步硬件 |
 | :--- | :--- | :--- |
 | 图像分类 | [MNIST](#try-mnist-on-cpu) · [ResNet-50（几何图形）](docs/getting-started.md#try-resnet-50-without-imagenet) · [ResNet-50（ImageNet）](tinyexp/examples/resnet_exp.py) · [DeiT-S](docs/vit_tp.md#usage) | MNIST 和几何图形示例可用 CPU，完整 ImageNet 实验需要 GPU |
-| 图像生成 | [类别条件 DDPM（CIFAR-10）](docs/ddpm.md#full-cifar-10-experiment) | 内置几何图形示例可用 CPU，CIFAR-10 实验需要一张支持 CUDA 的 GPU |
+| 图像生成 | [类别条件 DDPM](docs/ddpm.md#full-cifar-10-experiment) · [Conditional Flow Matching](docs/flow_matching.md) · [Improved MeanFlow](docs/meanflow.md) | 内置几何图形示例可用 CPU，CIFAR-10 实验需要一张支持 CUDA 的 GPU |
 | 语言模型微调与对齐 | [MiniMind-3 Dense（64M）](docs/minimind.md) 提供 [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | 一张支持 BF16 的 CUDA GPU |
 | 视频生成 | [Wan 2.1 T2V 1.3B（LoRA）](tinyexp/examples/wan21_lora_exp.py) | 一张支持 BF16 的 CUDA GPU |
 
@@ -41,13 +41,13 @@
 
 <a name="image-classification"></a>**图像分类。** 用十张内置几何图就能验证完整的训练流程，省去下载数据集的步骤。想在留出的手写数字上测准确率，可以选 MNIST。想在 ImageNet 上比较张量并行和数据并行，可以选 DeiT-S。
 
-<a name="image-generation"></a>**图像生成。** 从 DDPM 开始，看看如何从噪声生成指定类别的图像。可以在 CPU 上试跑内置几何图形示例，也可以用单张 GPU 在 CIFAR-10 上训练。
+<a name="image-generation"></a>**图像生成。** 用 DDPM 学习逐步去噪，用 Flow Matching 做 32 步速度场积分，或用 Improved MeanFlow 通过 1 步和 5 步采样生成指定类别的图像。
 
 <a name="language-model-fine-tuning-and-alignment"></a>**语言模型。** 可以先用 SFT 在四条示例对话上微调并保存检查点。LoRA 用于训练和合并小型适配器。如果手头有成对的回复和偏好标注，可以选 DPO。如果要用奖励模型训练，可以选 GRPO 或 PPO。
 
 <a name="video-generation"></a>**视频生成。** 用四段合成视频对 Wan 2.1 做 LoRA 微调，也可以通过带 `video,prompt` 两列的 CSV 提供自己的视频和描述。用相同的提示词和随机种子，分别从基础模型和加载了适配器的模型采样，再比较生成的 MP4 视频。
 
-**计划中的示例**包括 Flow Matching、MeanFlow 和图像编辑，将提供适合消费级 GPU 的小规模实验。
+**计划中的示例**包括适合消费级 GPU 的小规模图像编辑实验。
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="try-mnist-on-cpu"></a>
 
