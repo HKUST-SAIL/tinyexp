@@ -28,7 +28,7 @@ For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 ac
 | :--- | :--- | :--- |
 | Image classification | [MNIST](#try-mnist-on-cpu) · [ResNet-50 (shapes)](docs/getting-started.md#try-resnet-50-without-imagenet) · [ResNet-50 (ImageNet)](tinyexp/examples/resnet_exp.py) · [DeiT-S](docs/vit_tp.md#usage) | CPU for MNIST and shapes; GPUs for the full ImageNet recipes |
 | Image generation | [Class-conditional DDPM](docs/ddpm.md#full-cifar-10-experiment) · [Conditional Flow Matching](docs/flow_matching.md) | CPU for bundled shapes or one CUDA GPU for CIFAR-10 |
-| Language model fine-tuning & alignment | MiniMind-3 Dense (64M): [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | One BF16-capable CUDA GPU |
+| Language model fine-tuning & alignment | [MiniMind-3 Dense (64M)](docs/minimind.md): [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | One BF16-capable CUDA GPU |
 | Video generation | [Wan 2.1 T2V 1.3B (LoRA)](tinyexp/examples/wan21_lora_exp.py) | One BF16-capable CUDA GPU |
 
 **Read a minimal trainer:** [MNIST](tinyexp/examples/mnist_exp.py) shows training, evaluation, and checkpoint resume in one file; [MiniMind SFT](tinyexp/examples/minimind/minimind_sft_exp.py) shows the loop for supervised fine-tuning on chat data.
@@ -68,7 +68,7 @@ MNIST downloads on the first run. After three epochs, `./output/mnist_exp/log.tx
   <a name="how-it-works"></a>[how an experiment works](docs/getting-started.md#how-it-works).
 - <a name="choose-how-workers-are-created"></a>**Run experiments:** [launcher choices and environment requirements](docs/running-modes.md#mode-matrix), [Redis and experiment tracking](docs/running-modes.md#optional-services), and [Redis ownership in multi-node jobs](docs/running-modes.md#redis-helper-lifecycle-in-multi-node-jobs).
 - **Write your own:** [example catalog and run instructions](tinyexp/examples/README.md), [API reference](docs/modules.md), and
-  <a name="codex-skill"></a>[TinyExp agent skill](SKILL.md) ([setup](docs/index.md#use-the-tinyexp-agent-skill)).
+  <a name="codex-skill"></a>[TinyExp agent skill](SKILL.md) ([setup](docs/coding-agents.md#use-the-tinyexp-agent-skill)).
 - <a name="development"></a>**Develop TinyExp:** [environment setup, checks, and tests](CONTRIBUTING.md#get-started) and [building the docs, package, and releases](CONTRIBUTING.md#build-and-release).
 
 [Documentation site](https://hkust-sail.github.io/tinyexp/) ·

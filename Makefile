@@ -88,11 +88,11 @@ release: ## Release with checks, tests, build, publish, commit, tag, and push. U
 
 .PHONY: docs-test
 docs-test: ## Test if documentation can be built without warnings or errors
-	@uv run mkdocs build -s
+	@uv run --locked --group docs zensical build --clean --strict
 
 .PHONY: docs
 docs: ## Build and serve the documentation
-	@uv run mkdocs serve
+	@uv run --locked --group docs zensical serve
 
 .PHONY: help
 help:
