@@ -6,7 +6,7 @@ Each `*_exp.py` file keeps the run commands, configuration, and training loop to
 Start on a CPU or a single GPU, then scale your research experiments to [multi-node training](docs/running-modes.md#static-ray-cluster).
 For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 accuracy on ImageNet after training from scratch for 17h 56m on a single node with eight H200 GPUs.
 
-![Task gallery showing a digit and a labeled shape, MiniMind chat and preference examples, and three frames from the Wan training demo.](docs/assets/task-gallery.svg)
+![Task gallery showing a digit and a labeled shape, DDPM-generated airplanes, MiniMind chat and preference examples, and three frames from the Wan training demo.](docs/assets/task-gallery.svg)
 
 <details>
 
@@ -23,6 +23,7 @@ For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 ac
 | Task | Runnable examples | Hardware to start with |
 | :--- | :--- | :--- |
 | Image classification | [MNIST](#try-mnist-on-cpu) · [ResNet-50 (shapes)](docs/getting-started.md#try-resnet-50-without-imagenet) · [ResNet-50 (ImageNet)](tinyexp/examples/resnet_exp.py) · [DeiT-S](docs/vit_tp.md#usage) | CPU for MNIST and shapes; GPUs for the full ImageNet recipes |
+| Image generation | [Class-conditional DDPM (CIFAR-10)](docs/ddpm.md#full-cifar-10-experiment) | CPU for bundled shapes or one CUDA GPU for CIFAR-10 |
 | Language model fine-tuning & alignment | MiniMind-3 Dense (64M): [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | One BF16-capable CUDA GPU |
 | Video generation | [Wan 2.1 T2V 1.3B (LoRA)](tinyexp/examples/wan21_lora_exp.py) | One BF16-capable CUDA GPU |
 
@@ -34,11 +35,13 @@ For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 ac
 
 <a name="image-classification"></a>**Image classification.** Use the ten bundled shapes to check a full training run without a dataset download. Choose MNIST to measure accuracy on held-out digits, or DeiT-S to compare tensor and data parallelism on ImageNet.
 
+<a name="image-generation"></a>**Image generation.** Start with DDPM to turn noise into images of a chosen class. Try the bundled shapes on CPU or train on CIFAR-10 on one GPU.
+
 <a name="language-model-fine-tuning-and-alignment"></a>**Language models.** Start with SFT to fine-tune on four example chats and save a checkpoint. Choose LoRA to train and merge a small adapter, DPO if you have preferred and rejected replies, or GRPO/PPO to train with a reward model.
 
 <a name="video-generation"></a>**Video generation.** Fine-tune Wan 2.1 with LoRA on four synthetic clips, or supply your own clips and captions in a `video,prompt` CSV. Sample the base model and the adapter with the same prompt and seed to compare their MP4 outputs.
 
-**Planned recipes:** image generation and image editing, with small runs for consumer GPUs.
+**Planned recipes:** Flow Matching, MeanFlow, and image editing, with small runs for consumer GPUs.
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a>
 
