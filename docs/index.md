@@ -5,7 +5,7 @@
 | What do you want to do? | Start here |
 | --- | --- |
 | Train on CPU | [Classify MNIST digits](getting-started.md#install-and-run-mnist) or [try ResNet-50 on bundled shapes](getting-started.md#try-resnet-50-without-imagenet) |
-| Fine-tune a language model on one GPU | [Train MiniMind on four example chats](getting-started.md#fine-tune-minimind-on-one-gpu) |
+| Fine-tune or align a language model | [Train MiniMind on four chats](getting-started.md#fine-tune-minimind-on-one-gpu) or [choose a recipe for chats, ranked replies or rewards](minimind.md) |
 | Compare image generation methods | [See DDPM samples at two guidance scales](ddpm.md) or [compare Flow Matching and DDPM side by side](flow_matching.md) |
 | Choose a parallel training strategy | [Compare DeiT-S memory use and throughput for TP and DDP](vit_tp.md) |
 | Launch workers locally or across nodes | [Choose a launcher and find its command](running-modes.md#mode-matrix) |
