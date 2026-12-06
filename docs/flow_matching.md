@@ -1,10 +1,15 @@
 # Conditional Flow Matching on CIFAR-10
 
-The TinyExp recipe trains the same class-conditional U-Net as the [DDPM baseline](ddpm.md). Each training example pairs an independent Gaussian draw with an image. At a uniformly sampled time `t` the input is `(1−t) noise + t image` and the velocity target is `image − noise`. At sampling time, 32 forward Euler steps carry noise from time 0 to time 1.
-
 ## CIFAR-10 results
 
-One RTX 4080 trained the U-Net from scratch on all 50,000 training images for 200 epochs (78,200 updates) in 40 min 42 s. Training velocity MSE went from `0.32006` to `0.17748`. Peak CUDA memory allocated was 1,092.8 MiB. The highest process memory reading from `nvidia-smi`, sampled every two seconds, was 1,718 MiB.
+| Method | CFG 1, four samples per class | CFG 3, four samples per class |
+| --- | --- | --- |
+| Flow Matching | ![Flow Matching CFG 1 samples](assets/flow-matching-cifar10-cfg1.png)<br>32 forwards, 0.42 s | ![Flow Matching CFG 3 samples](assets/flow-matching-cifar10-cfg3.png)<br>64 forwards, 0.45 s |
+| DDPM | ![DDPM CFG 1 samples](assets/ddpm-cifar10-cfg1.png)<br>1000 forwards, 3.19 s | ![DDPM CFG 3 samples](assets/ddpm-cifar10-cfg3.png)<br>2000 forwards, 5.53 s |
+
+Each grid uses seed 42 and the final EMA weights, with one row per class from airplane to truck. Times cover one batch of 40 images in a fresh process on the same RTX 4080, excluding checkpoint loading and PNG encoding. In the Flow Matching grids, CFG 3 gives airplanes and horses clearer outlines. Some birds and deer are hard to distinguish from their backgrounds.
+
+### Training and held-out error
 
 | Model and labels | Velocity MSE on all 10,000 test images |
 | --- | ---: |
@@ -13,18 +18,13 @@ One RTX 4080 trained the U-Net from scratch on all 50,000 training images for 20
 | Final EMA, null class | 0.180580 |
 | Final EMA, cycled class | 0.184668 |
 
+One RTX 4080 trained the U-Net from scratch on all 50,000 training images for 200 epochs (78,200 updates) in 40 min 42 s. Training velocity MSE went from `0.32006` to `0.17748`. Peak CUDA memory allocated was 1,092.8 MiB. The highest process memory reading from `nvidia-smi`, sampled every two seconds, was 1,718 MiB.
+
 At matched corruption near unit signal-to-noise ratio, clean-image reconstruction MSE was **0.030982 for Flow Matching** and **0.031130 for DDPM**. Both models saw the same 10,000 images, noise and correct labels. This measures reconstruction at one noise level.
-
-| Method | CFG 1, four samples per class | CFG 3, four samples per class |
-| --- | --- | --- |
-| Flow Matching | ![Flow Matching CFG 1 samples](assets/flow-matching-cifar10-cfg1.png)<br>32 forwards, 0.42 s | ![Flow Matching CFG 3 samples](assets/flow-matching-cifar10-cfg3.png)<br>64 forwards, 0.45 s |
-| DDPM | ![DDPM CFG 1 samples](assets/ddpm-cifar10-cfg1.png)<br>1000 forwards, 3.19 s | ![DDPM CFG 3 samples](assets/ddpm-cifar10-cfg3.png)<br>2000 forwards, 5.53 s |
-
-Each grid uses seed 42 and the final EMA, with one row per CIFAR-10 class in dataset order. In the Flow Matching grids, CFG 3 gives the airplanes and horses clearer outlines than CFG 1. Some birds and deer are hard to distinguish from their backgrounds. Timings cover one fresh-process batch of 40 images on the same GPU and exclude checkpoint loading and PNG encoding. A second Flow Matching process reproduced the CFG 3 PNG byte for byte. The two DDPM grids matched the published baseline byte for byte.
 
 ## Reproduce the full run
 
-Use a fresh output directory and the official CIFAR-10 archive. The default recipe trains on all 50,000 images at 32×32 with 64 base channels, batch size 128, AdamW at `3e-4`, EMA decay `0.995`, and per-image class dropout `0.1`. Seed 42 and 200 epochs give 78,200 updates. Set `DATA_ROOT` to the existing CIFAR-10 directory to reuse the DDPM download.
+Use a fresh output directory. Set `DATA_ROOT` to the existing CIFAR-10 directory to reuse the DDPM download.
 
 ```bash
 export FLOW_ROOT=/tmp/tinyexp-flow-cifar10
@@ -36,7 +36,29 @@ python -m tinyexp.examples.flow_matching_exp mode=sample device=cuda output_root
 python -m tinyexp.examples.flow_matching_exp mode=sample device=cuda output_root="$FLOW_ROOT" sample_cfg.steps=32 sample_cfg.cfg_scale=3 sample_cfg.filename=cifar10-cfg3.png
 ```
 
-### Held-out velocity and image reconstruction MSE
+The default recipe trains on 32×32 images with 64 base channels, batch size 128, AdamW at `3e-4`, EMA decay `0.995` and per-image class dropout `0.1`. Seed 42 and 200 epochs give 78,200 updates.
+
+## Upstream numerical comparison
+
+| CPU FP32 comparison | Observed maximum absolute difference |
+| --- | ---: |
+| Interpolated inputs, time, velocity, loss, gradients and weights after one AdamW update | 0 |
+| Euler trajectory and final image, 32 steps at CFG 1 | 0 |
+| Euler trajectory, 32 steps at CFG 3 | `1.19e-6` |
+| Final float image, CFG 3 | `4.77e-7` |
+
+The CPU test uses `ConditionalFlowMatcher(sigma=0)` from TorchCFM and the fixed-grid Euler solver from `torchdiffeq` 0.2.5. Both sides receive the same noise, times, labels and U-Net initialization. Install the two pinned reference packages to run the optional test. [TorchCFM source](https://github.com/atong01/conditional-flow-matching/blob/df912a8417e345a1aa2a141644963919e37c9a3a/torchcfm/conditional_flow_matching.py)
+
+```bash
+uv pip install 'torchcfm @ git+https://github.com/atong01/conditional-flow-matching@df912a8417e345a1aa2a141644963919e37c9a3a' torchdiffeq==0.2.5
+OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' python -m pytest -q -s tests/examples/test_flow_matching_exp.py::test_upstream_parity
+```
+
+The first comparison exposed a rounding difference between `lerp` and the upstream interpolation expression. A gradient difference of `5.22e-8` yielded a maximum parameter difference of `2.81e-4` after one AdamW update. Matching the upstream operation order removed the difference. The reported run trained from scratch with that change.
+
+## Held-out velocity and image reconstruction MSE
+
+Flow Matching uses the same class-conditional U-Net as the [DDPM baseline](ddpm.md). Each training example pairs independent Gaussian noise with an image. At a uniformly sampled time `t` the input is `(1−t) noise + t image` and the velocity target is `image − noise`. During sampling, 32 forward Euler steps carry noise from time 0 to time 1. A second process reproduced the CFG 3 PNG byte for byte. Both DDPM grids also matched the published baseline byte for byte.
 
 Evaluate the final EMA on all 10,000 test images without augmentation. Each image gets one fixed Gaussian draw and one time at seed 2026. All four conditions use the same draws. Velocity MSE measures the Flow Matching training objective. The DDPM report measures noise-prediction MSE against a different target.
 
@@ -108,21 +130,3 @@ for name, total in totals.items():
     print(f'{name} MSE: {total / elements:.6f}')
 PY
 ```
-
-## Upstream numerical comparison
-
-The CPU test uses the original `ConditionalFlowMatcher(sigma=0)` from TorchCFM and the fixed-grid Euler solver from `torchdiffeq` 0.2.5. It fixes the noise, times, labels, and U-Net initialization on both sides. To reproduce the optional test in the project environment, install the two reference packages from the pinned versions. [TorchCFM source](https://github.com/atong01/conditional-flow-matching/blob/df912a8417e345a1aa2a141644963919e37c9a3a/torchcfm/conditional_flow_matching.py)
-
-```bash
-uv pip install 'torchcfm @ git+https://github.com/atong01/conditional-flow-matching@df912a8417e345a1aa2a141644963919e37c9a3a' torchdiffeq==0.2.5
-OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' python -m pytest -q -s tests/examples/test_flow_matching_exp.py::test_upstream_parity
-```
-
-| CPU FP32 comparison | Observed maximum absolute difference |
-| --- | ---: |
-| Interpolated inputs, time, velocity, loss, gradients and weights after one AdamW update | 0 |
-| Euler trajectory and final image, 32 steps at CFG 1 | 0 |
-| Euler trajectory, 32 steps at CFG 3 | `1.19e-6` |
-| Final float image, CFG 3 | `4.77e-7` |
-
-The first comparison exposed a rounding difference between `lerp` and the upstream interpolation expression. Across one AdamW update, a gradient difference of `5.22e-8` yielded a maximum parameter difference of `2.81e-4`. Using the upstream operation order removed that difference. The reported full run starts from scratch with the aligned implementation.

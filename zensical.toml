@@ -1,0 +1,62 @@
+[project]
+site_name = "TinyExp"
+site_url = "https://hkust-sail.github.io/tinyexp/"
+site_description = "One-file PyTorch experiment recipes, from local training to distributed runs."
+site_author = "Zeming LI"
+repo_url = "https://github.com/HKUST-SAIL/tinyexp"
+repo_name = "HKUST-SAIL/tinyexp"
+edit_uri = "edit/main/docs/"
+copyright = 'Maintained by <a href="https://zengarden.com">zengarden</a>.'
+nav = [
+    { "Home" = "index.md" },
+    { "Getting Started" = "getting-started.md" },
+    { "Running Modes" = "running-modes.md" },
+    { "Experiments" = [
+        { "Image generation with DDPM" = "ddpm.md" },
+        { "Image generation with Flow Matching" = "flow_matching.md" },
+        { "Image classification with DeiT-S" = "vit_tp.md" },
+        { "Language model fine-tuning and alignment with MiniMind" = "minimind.md" },
+    ] },
+    { "Philosophy" = "philosophy.md" },
+    { "Modules" = "modules.md" },
+    { "Coding Agents" = "coding-agents.md" },
+]
+
+[project.theme]
+variant = "modern"
+icon.repo = "fontawesome/brands/github"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "white"
+accent = "deep orange"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "black"
+accent = "deep orange"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/HKUST-SAIL/tinyexp"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/python"
+link = "https://pypi.org/project/TinyExp"
+
+[project.plugins.search]
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["."]
+
+[project.markdown_extensions.toc]
+permalink = true
+
+[project.markdown_extensions.pymdownx.arithmatex]
+generic = true

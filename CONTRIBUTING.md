@@ -150,7 +150,7 @@ documentation, and images.
 
 ## Build and release
 
-Build the documentation strictly and build the package:
+The documentation uses Zensical and requires Python 3.11 or later. Run `make docs` for a live preview. `make docs-test` builds the site into `site/` with strict link checks. Both commands install the locked `docs` dependency group through `uv`.
 
 ```bash
 make docs-test

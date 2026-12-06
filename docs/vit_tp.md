@@ -1,65 +1,25 @@
 # DeiT-S with Tensor Parallelism (`vit_tp_exp`)
 
-`tinyexp/examples/vit_tp_exp.py` trains and evaluates **DeiT-S** with **tensor
-parallelism** (TP), implemented against the official DeiT sources line by line
-(对拍): only formatting-level changes are allowed, and every deviation from upstream is
-listed below and proven numerically equivalent by tests. This page is the complete
-plan-and-record home for the example: ported sources, sanctioned deviations, usage,
-and the four-layer cross-check record (numerics, eval accuracy, full-training
-accuracy, throughput).
+## Measured on 2× RTX 4080 (DeiT-S, 224, AMP)
 
-## Why DeiT-S (and not DeiT-Ti)
+| Parallel strategy | Batch per rank | Step time | Effective images/s | Peak memory per GPU |
+| --- | ---: | ---: | ---: | ---: |
+| Data parallel (DDP=2) | 256 | 294.7 ms | 1,737 | 13.44 GB |
+| Tensor parallel (TP=2) | 256 | 841.0 ms | 304 | 8.61 GB |
+| Tensor parallel (TP=2) | 384 | 1,262.5 ms | 304 | 12.87 GB |
 
-Tensor parallelism shards attention on **head boundaries**, so `num_heads` must be
-divisible by the TP size. DeiT-Ti has 3 heads — structurally unusable at TP=2. DeiT-S has
-6 heads (3 per rank at TP=2), 22,050,664 parameters, and the official 300-epoch recipe
-reaches **79.8% top-1** on ImageNet val, which is the accuracy cross-check target.
+At batch 256 per rank, TP saved 4.83 GB per GPU and delivered 17% of DDP throughput. DDP ranks process distinct images while TP ranks share a batch. On these 16 GB cards, DDP ran out of memory at batch 288 and TP at 512.
 
-## Ported sources (pinned)
+**ImageNet accuracy.** Evaluating the official checkpoint gave 79.82% top-1 at TP=1 and 79.81% at TP=2. A separate 300-epoch run trained from scratch with **DDP on 8× H200** and reached **79.84% top-1 in 17 h 56 min**. [Cross-check record](#cross-check-record)
 
-| Component | Source |
-| --- | --- |
-| Model (`VisionTransformer`/`Block`/`Attention`/`Mlp`/`PatchEmbed`) | timm `vision_transformer` implementation configured for timm 0.3.2 DeiT behavior; `Attention` is adapted locally to split QKV for TP |
-| Factory hyper-parameters, checkpoint URL | facebookresearch/deit `models.py` @ `7e160fe4` |
-| Train/eval loops, recipe defaults, transforms, `RASampler`, `MetricLogger` | deit `engine.py`/`main.py`/`datasets.py`/`samplers.py`/`utils.py` (same commit) |
-| Data/loss/optimizer helpers (`Mixup`, `create_transform`, `NativeScaler`, `create_scheduler`, …) | timm >= 1.0 (same algorithms) |
+## Data preparation
 
-TP itself is `torch.distributed.tensor.parallel` (`ColwiseParallel`/`RowwiseParallel`)
-wrapped by `TPAccelerator`, following the classic Megatron block layout: colwise on
-`attn.q/k/v` + `mlp.fc1`, rowwise on `attn.proj` + `mlp.fc2`, one all-reduce per block
-pass. Attention runs per-head locally with no communication inside, using PyTorch's
-`scaled_dot_product_attention` (FlashAttention backend on supported CUDA devices).
+Point `IMAGENET_HOME` or `dataloader_cfg.data_root` (default `./data/imagenet/`) at an ImageNet-1k directory:
 
-## Sanctioned deviations (each covered by a test)
-
-- **D1** — the official fused `attn.qkv` Linear is split into `q`/`k`/`v` so colwise
-  sharding lands on head boundaries. `convert_fused_qkv_to_split` /
-  `convert_split_qkv_to_fused` translate weights; checkpoints always store the official
-  fused layout and load official DeiT checkpoints directly.
-- **D2** — `Attention.forward` reshapes use `-1` (local-shape aware), as torch's
-  `use_local_output=True` TP pattern requires; at tp=1 the shapes resolve to exactly the
-  official ones.
-- **D3** — `mode=bench` is an added capability (synthetic throughput/memory check); it
-  does not touch the training semantics.
-- **D4** — EMA (official default on) is disabled at tp>1: an EMA copy holds full weights
-  and per-step gathering from DTensors is expensive.
-- **D5/D6** — under TP all ranks consume identical batches and share one RNG seed (TP
-  collectives require identical inputs; the official `seed + rank` is the DDP
-  data-sharding context).
-- **D7** — optional Redis byte cache for the training set
-  (`redis_cfg.redis_cache_enabled`, default **off**; ray-managed Redis, no external
-  wrapper needed): the cache stores raw JPEG bytes verbatim, so samples are
-  bit-identical to `datasets.ImageFolder`; the first epoch fills the cache from disk,
-  later epochs read from memory. `safe_set` failures (e.g. maxmemory full) fall back to
-  disk reads — correctness never depends on the cache.
-- **D8** — the train dataloader raises `ValueError` when it has no batch (per-rank samples
-  < `train_batch_size_per_device` with `drop_last=True`). Upstream would silently train zero
-  steps and then fail on an empty metric average; valid configurations are unaffected.
-- **D9** — optional W&B/Trackio logging publishes the existing epoch statistics and standalone
-  evaluation statistics from rank 0. Trackio writes to `<output_root>/trackio`; trackers are
-  explicitly finished before accelerator cleanup, including on exceptions. Logging is off by
-  default and does not change model, loss, optimizer, or TP computations. Training metrics
-  match the existing JSON log (covered by `test_train_and_eval_log_existing_statistics`).
+```
+<root>/train/<wnid>/*.JPEG    # 1.28M images, 1000 class dirs (full training)
+<root>/val/<wnid>/*.JPEG      # 50k images (eval-only cross-check)
+```
 
 ## Usage
 
@@ -119,34 +79,16 @@ Recipe note (global batch / lr): the official linear rule `lr × global_batch / 
 is applied verbatim — the default 2×256=512 gives lr 5e-4 (the same scaling point as
 the official 1024 @ 1e-3), and the 8×256=2048 H200 run below used lr 2e-3.
 
-## Data preparation
-
-ImageNet-1k in the standard `ImageFolder` layout, located via `IMAGENET_HOME` or
-`dataloader_cfg.data_root` (default `./data/imagenet/`):
-
-```
-<root>/train/<wnid>/*.JPEG    # 1.28M images, 1000 class dirs (full training)
-<root>/val/<wnid>/*.JPEG      # 50k images (eval-only cross-check)
-```
-
 ## Cross-check record
 
-Four layers, each with a hard pass criterion; all hit.
+| Check | Setup | Result |
+| --- | --- | --- |
+| L1. Numerical equivalence | CPU/Gloo, FP32, `tests/examples/test_vit_tp_exp.py` | TP=2 logits and one-step gradients match a single process at `atol=1e-5`. Split and official fused QKV forward outputs match at `atol=1e-6`. |
+| L2. Official checkpoint | 50,000 ImageNet validation images | Top-1 / top-5 was **79.82% / 94.95%** at TP=1 and **79.81% / 94.94%** at TP=2. The reference top-1 was 79.8%. |
+| L3. Train from scratch | 300 epochs, DDP on 8× H200 | **79.84% top-1 / 94.99% top-5** in 17 h 56 min. The paper reports 79.8% / ~95.0%. |
+| L4. Throughput and memory | Bench mode on 2× RTX 4080 | TP used less memory per GPU and DDP processed more images per second. [Benchmark measurements](#measured-on-2-rtx-4080-deit-s-224-amp) |
 
-- **L1 — numerical equivalence** (CI, CPU+gloo): TP=2 forward logits and one-step
-  gradients match the single-process run at fp32 `allclose(atol=1e-5)`
-  (`tests/examples/test_vit_tp_exp.py`), and the split-qkv forward matches the
-  fused official one at `atol=1e-6`.
-- **L2 — eval accuracy** (official checkpoint, full 50k val): **79.82% top-1 /
-  94.95% top-5 at tp=1**, **79.81% / 94.94% at tp=2** (official reference 79.8;
-  tp=1 vs tp=2 differ by 0.01%).
-- **L3 — full-training accuracy** (300-epoch official recipe from scratch, 8×H200
-  DDP, global batch 2048 / lr 2e-3, Redis byte cache on): **best top-1
-  79.84% / top-5 94.99%** in 17h56m (~3.5 min/epoch incl. full-val each epoch) —
-  paper reports 79.8 / ~95.0. Trajectory: ep45 58.6 → ep113 69.7 → ep181 74.1 →
-  ep249 78.4 → ep299 79.84. Artifacts: `<output_root>/<exp_name>/{last,best}.ckpt`
-  (official fused-qkv layout), per-epoch `log.txt`.
-- **L4 — throughput/memory** (bench mode, table below).
+The L3 run used a global batch of 2048, learning rate `2e-3` and the Redis byte cache. Each epoch took about 3.5 minutes including full validation. Top-1 accuracy rose from 58.6% at epoch 45 to 69.7% at 113, 74.1% at 181, 78.4% at 249 and 79.84% at 299. `<output_root>/<exp_name>/` holds the per-epoch `log.txt` and the `last.ckpt` and `best.ckpt` checkpoints in official fused-QKV layout.
 
 Two engine hardenings landed with this example, each held by a regression test:
 `DDPAccelerator.reduce` stages CPU tensors through the device so nccl
@@ -160,17 +102,30 @@ Redis cache behavior measured on the L3 run: `RASampler(num_repeats=3)` visits
 1,281,167-key train set (6 shards × 213,528); once warm, data time drops to
 ~0.6 ms/step and steps run at ~0.25 s.
 
-## Measured on 2× RTX 4080 (DeiT-S, 224, AMP)
+## Why DeiT-S (and not DeiT-Ti)
 
-| Config | batch/rank | step latency | effective img/s | peak mem/rank |
-| --- | --- | --- | --- | --- |
-| DDP=2 | 256 (its ceiling; 288 OOM) | 294.7 ms | 1737 | 13.44 GB |
-| TP=2 | 256 | 841.0 ms | 304 | **8.61 GB** |
-| TP=2 | 384 (its ceiling; 512 OOM) | 1262.5 ms | 304 | 12.87 GB |
+Tensor parallelism shards attention on head boundaries. DeiT-S has 6 heads, so each of two ranks gets 3. DeiT-Ti’s 3 heads cannot split evenly across two ranks. DeiT-S has 22,050,664 parameters and its official 300-epoch recipe reaches 79.8% top-1 on ImageNet validation.
 
-Honest reading: at DeiT-S scale TP is **not** a throughput win (communication dominates;
-~17% of DDP). What TP buys is per-device memory — a 1.5× larger per-rank batch ceiling
-(384 vs 256) on the same 16 GB cards. The correctness gate is met: evaluating the official checkpoint on the full 50k
-ImageNet val yields **79.82% top-1 / 94.95% top-5 at tp=1** and **79.81% / 94.94% at
-tp=2** (official reference: 79.8%); numerical equivalence of TP=2 vs single-rank
-forward/backward is asserted in CI (fp32 `allclose`, `tests/examples/test_vit_tp_exp.py`).
+## Ported sources (pinned)
+
+| Component | Source |
+| --- | --- |
+| Vision transformer blocks, attention, MLP and patch embedding | timm `vision_transformer` configured for timm 0.3.2 DeiT behavior, with a local split-QKV attention implementation |
+| Factory hyperparameters and checkpoint URL | facebookresearch/deit `models.py` at `7e160fe4` |
+| Train/eval loops, transforms, `RASampler` and `MetricLogger` | DeiT `engine.py`, `main.py`, `datasets.py`, `samplers.py` and `utils.py` at the same commit |
+| Mixup, transforms, loss scaling and scheduling | timm >= 1.0 |
+
+`TPAccelerator` wraps PyTorch’s `ColwiseParallel` for `attn.q/k/v` and `mlp.fc1`, and `RowwiseParallel` for `attn.proj` and `mlp.fc2`. Attention runs locally per head with `scaled_dot_product_attention`, using FlashAttention on supported CUDA devices.
+
+## Sanctioned deviations (each covered by a test)
+
+| Change from the official DeiT recipe | Effect |
+| --- | --- |
+| D1. Split `attn.qkv` into `q`, `k` and `v` | Sharding follows head boundaries. `convert_fused_qkv_to_split` and `convert_split_qkv_to_fused` translate weights so saved checkpoints retain the official layout. |
+| D2. Reshape attention with `-1` | Each TP rank uses its local shape. At TP=1 the shapes match the official implementation. |
+| D3. Add `mode=bench` | Measures synthetic throughput and memory independently of training. |
+| D4. Disable EMA at TP>1 | An EMA copy holds full weights and would require expensive per-step gathers. |
+| D5/D6. Share input batches and the RNG seed across TP ranks | TP collectives require identical inputs. The upstream `seed + rank` applies to DDP data sharding. |
+| D7. Optionally cache JPEG bytes in Ray-managed Redis | The cache preserves `ImageFolder` samples byte for byte. Failed cache writes fall back to disk. Off by default. |
+| D8. Reject an empty train dataloader | If `drop_last=True` drops every sample, TinyExp raises `ValueError` before training. |
+| D9. Optionally publish rank-zero epoch and evaluation metrics to W&B or Trackio | Metrics match the JSON log. Trackio writes to `<output_root>/trackio`. Trackers finish before accelerator cleanup, including on exceptions. Off by default. |

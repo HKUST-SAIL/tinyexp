@@ -1,19 +1,18 @@
 # Getting started
 
+![A terminal session shows the MNIST configuration before and after a batch-size override](assets/tinyexp-demo-short.min.gif)
+
 ## Install and run MNIST
 
 ### From PyPI
-
-For the one-minute quick start, install TinyExp and launch MNIST in an active Python environment.
-Download and training time depend on your machine.
 
 ```bash
 pip install "tinyexp[pytorch]"
 python -m tinyexp.examples.mnist_exp
 ```
 
-MNIST downloads on the first run. The experiment trains on CPU for three epochs, logs test accuracy as `eval_metric`,
-and writes `log.txt`, `best.ckpt`, and `last.ckpt` under `./output/mnist_exp/`.
+After three CPU epochs, open `./output/mnist_exp/log.txt` and look for `eval_metric` (test accuracy).
+The same directory holds `best.ckpt` and `last.ckpt`. The first run downloads MNIST.
 
 ### From source
 
@@ -50,29 +49,29 @@ python -m tinyexp.examples.mnist_exp mode=help
 python -m tinyexp.examples.mnist_exp mode=help dataloader_cfg.train_batch_size_per_device=16
 ```
 
-![Preview the MNIST configuration and override its batch size in the terminal](assets/tinyexp-demo-short.min.gif)
-
-Modes are experiment-specific. In the source checkout, MNIST and ResNet provide `train`/`eval`, Monte Carlo π
-provides `run`, and DeiT-S provides `train`/`eval`/`bench`. To evaluate the MNIST checkpoint from your CPU run:
+Evaluate the best checkpoint from your CPU run.
 
 ```bash
 python -m tinyexp.examples.mnist_exp launcher=mp mode=eval resume_from=./output/mnist_exp/best.ckpt
 ```
 
+Modes vary by experiment. MNIST and ResNet provide `train` and `eval`, Monte Carlo π provides `run`, and DeiT-S also provides `bench`.
+
 ## Fine-tune MiniMind on one GPU
 
-Use the [source installation](#from-source) with a BF16-capable CUDA GPU and CUDA-enabled PyTorch. MiniMind-3 Dense
-(64M parameters) comes with a tokenizer and four training chats; the first run downloads pretrained weights from
-Hugging Face. In the activated environment:
+Use a BF16-capable CUDA GPU and CUDA-enabled PyTorch in the [source environment](#from-source).
 
 ```bash
 uv pip install "transformers==4.57.6" "datasets==3.6.0"
 CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_sft_exp launcher=mp
 ```
 
+The first run downloads pretrained MiniMind-3 Dense weights (64M parameters) from Hugging Face. The tokenizer and four training chats are bundled.
 Look for the per-step loss in `./output/minimind_sft_exp/log.txt` and the fine-tuned checkpoint in `last.ckpt`
 alongside it. To use your own conversations, set `dataloader_cfg.data_path` to a JSONL file in the same format as
 `tinyexp/examples/assets/minimind/sft_smoke.jsonl`.
+
+For adapter training, preference pairs or reward-scored replies, see [Language model fine-tuning and alignment with MiniMind](minimind.md).
 
 ## Try ResNet-50 without ImageNet
 

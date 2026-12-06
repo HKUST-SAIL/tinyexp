@@ -1,12 +1,14 @@
 # Class-conditional DDPM on CIFAR-10
 
-`tinyexp.examples.ddpm_exp` trains a small U-Net from scratch on native 32×32 CIFAR-10. The full run provides a TinyExp baseline for image generation. The upstream dome272 example uses 64×64 images and a different U-Net. [Upstream sample recipe](https://github.com/dome272/Diffusion-Models-pytorch#conditional-model)
-
 ## Full CIFAR-10 experiment
 
-### CIFAR-10 results
+| CFG 1 (class conditioning), 3.34 s | CFG 3 (guidance), 6.50 s |
+| --- | --- |
+| ![CIFAR-10 DDPM samples with CFG scale 1](assets/ddpm-cifar10-cfg1.png) | ![CIFAR-10 DDPM samples with CFG scale 3](assets/ddpm-cifar10-cfg3.png) |
 
-One RTX 4080 trained on all 50,000 images for 200 epochs (78,200 AdamW updates) in **40 min 32 s**, excluding the dataset download. Peak CUDA memory allocated was 1,092.3 MiB. Training noise MSE went from `0.09013` in the first epoch to `0.03040` in the last. The run used Python 3.12.10, PyTorch 2.11.0+cu128, and TorchVision 0.26.0+cu128.
+Each row shows four samples from one class, from airplane to truck. Both grids use the final EMA weights, the same starting noise and 1,000 denoising steps. At CFG 3 the airplane and horse silhouettes are clearer, though several samples remain blurry. The times above are for sampling 40 images on one RTX 4080. A fresh process on the same GPU reproduced the CFG 3 PNG byte for byte.
+
+### CIFAR-10 results
 
 | Model and labels | Noise MSE on all 10,000 test images |
 | --- | ---: |
@@ -15,15 +17,11 @@ One RTX 4080 trained on all 50,000 images for 200 epochs (78,200 AdamW updates) 
 | Final EMA, null class | 0.030135 |
 | Final EMA, cycled labels | 0.030507 |
 
-| CFG 1 (class conditioning), 3.34 s | CFG 3 (guidance), 6.50 s |
-| --- | --- |
-| ![CIFAR-10 DDPM samples with CFG scale 1](assets/ddpm-cifar10-cfg1.png) | ![CIFAR-10 DDPM samples with CFG scale 3](assets/ddpm-cifar10-cfg3.png) |
-
-Both grids use the final EMA, the same noise, and 1,000 denoising steps. Each row contains four samples from one class in dataset order, from airplane to truck. CFG 3 gives clearer airplane and horse silhouettes in this draw. Several samples remain blurry. A fresh process on the same GPU reproduced the CFG 3 PNG byte for byte.
+One RTX 4080 trained the U-Net on all 50,000 images for 200 epochs (78,200 AdamW updates) in **40 min 32 s**, excluding the download. Peak CUDA memory allocated was 1,092.3 MiB. Training noise MSE fell from `0.09013` to `0.03040`. The run used Python 3.12.10, PyTorch 2.11.0+cu128, and TorchVision 0.26.0+cu128.
 
 ### Reproduce training and sampling
 
-Use a fresh output directory and select one GPU. The example downloads the official Python archive on first use. The default recipe uses random horizontal flips, pixels scaled to `[-1, 1]`, learning rate `3e-4`, class dropout `0.1`, EMA decay `0.995`, and linearly spaced betas from `1e-4` to `0.02`. [CIFAR-10 dataset](https://cave.cs.toronto.edu/kriz/cifar.html)
+Select one GPU and a fresh output directory. The first run downloads CIFAR-10.
 
 ```bash
 export DDPM_ROOT=/tmp/tinyexp-ddpm-cifar10
@@ -45,20 +43,24 @@ python -m tinyexp.examples.ddpm_exp mode=sample launcher=mp device=cuda output_r
     sample_cfg.cfg_scale=3 sample_cfg.filename=cifar10-cfg3.png
 ```
 
+The default recipe uses random horizontal flips, pixels scaled to `[-1, 1]`, learning rate `3e-4`, class dropout `0.1`, EMA decay `0.995`, and linearly spaced betas from `1e-4` to `0.02`. [CIFAR-10 dataset](https://cave.cs.toronto.edu/kriz/cifar.html)
+
 ## CPU cross-checks
+
+| Check | Observed result |
+| --- | --- |
+| Forward diffusion | All 1,000 betas and cumulative alphas matched exactly, as did the noised tensors at steps 0, 1, 500, 998 and 999. |
+| Nine AdamW updates | Losses, gradients, final weights and optimizer state matched exactly. EMA maximum absolute error was `1.19e-7`. |
+| Reverse diffusion | Timesteps, labels, RNG state, latents and final images matched exactly at 32 steps (CFG 0, 1 and 3) and 1,000 steps (CFG 3). Tolerances are `3e-5` for float tensors and one level for uint8 images. |
+| Geometry learning check | After 240 updates, EMA MSE on 20 fixed-noise inputs from the five training images fell from `1.1460` to `0.6736`. Cycling the labels raised it to `0.6749`. |
+| Resume and standalone sampling | Model weights, EMA weights and optimizer state matched uninterrupted training exactly. Two fresh processes produced byte-identical PNGs. |
+
+The TinyExp recipe trains at CIFAR-10’s native 32×32 resolution. The upstream dome272 example uses 64×64 images and a different U-Net. [Upstream sample recipe](https://github.com/dome272/Diffusion-Models-pytorch#conditional-model)
 
 The offline tests use diffusion and EMA excerpts from dome272 commit `3ed73b9`, bundled with their Apache 2.0 license. Both sides share TinyExp's U-Net architecture and initial weights, batch order, timesteps, noise, and labels. [Upstream diffusion and training](https://github.com/dome272/Diffusion-Models-pytorch/blob/3ed73b91c9542d5e85ef40a4594849553f64bca5/ddpm_conditional.py) · [Upstream EMA](https://github.com/dome272/Diffusion-Models-pytorch/blob/3ed73b91c9542d5e85ef40a4594849553f64bca5/modules.py)
 
 - Training uses TinyExp's zero-based timesteps and per-image condition dropout on both sides. The reference EMA starts averaging on the first update.
 - Sampling prepends a clean state to the reference schedule and shifts its model timesteps by one. The final update skips the noise draw in both loops. The test disables upstream CFG for TinyExp scales 0 and 1, supplying `None` (mapped to the learned null class) and real labels respectively. Scale 3 uses guidance on both sides.
-
-| Check | Observed result |
-| --- | --- |
-| Forward diffusion | All 1,000 betas and cumulative alphas matched exactly, as did the noised tensors at steps 0, 1, 500, 998, and 999. |
-| Nine AdamW updates | Losses, gradients, final weights, and optimizer state matched exactly. EMA maximum absolute error was `1.19e-7`. |
-| Reverse diffusion | Timesteps, labels, RNG state, latents, and final images matched exactly at 32 steps (CFG 0, 1, and 3) and 1,000 steps (CFG 3). The test allows a maximum error of `3e-5` for float tensors and one level for uint8 images. |
-| Geometry learning check | After 240 updates, MSE on 20 fixed-noise inputs from the five training images fell from `1.1460` to `0.6736` with EMA. Cycling the labels raised it to `0.6749`. |
-| Resume and standalone sampling | Model weights, EMA weights, and optimizer state matched uninterrupted training exactly. Two fresh processes produced byte-identical PNGs. |
 
 The 1,000-step check caught rounding differences that accumulated across the reverse updates. TinyExp now evaluates the reverse mean in the same operation order as the reference.
 

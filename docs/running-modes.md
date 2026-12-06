@@ -1,22 +1,18 @@
 # Running Modes and Environment Requirements
 
-TinyExp separates three concerns that are easy to confuse:
-
-- The command that creates processes: plain `python`, `torchrun`, `accelerate launch`, or the Ray cluster helper.
-- The TinyExp `launcher` setting: `mp` or `ray`.
-- The accelerator built by the experiment, such as `CPUAccelerator`, `DDPAccelerator`, or a custom use of `HFAccelerator`.
-
-The command alone does not select all three. Check the experiment defaults with `mode=help` before launching a job.
+<a id="choosing-a-mode"></a>
 
 ## Mode Matrix
 
-| Run style | Typical command | Required TinyExp launcher | Process owner | Main use |
-| --- | --- | --- | --- | --- |
-| Plain Python, one process | `python -m pkg.exp launcher=mp` | `mp` | Current Python process | Local debug |
-| Plain Python, local Ray workers | `python -m pkg.exp launcher=ray` | `ray` | TinyExp's driver asks Ray to create workers | Local Ray runs |
-| TorchRun | `torchrun ... exp.py launcher=mp` | `mp` | PyTorch `torchrun` | Explicit PyTorch distributed launch |
-| Accelerate launch | `accelerate launch ... exp.py launcher=mp` | `mp` | Hugging Face Accelerate CLI | External process launch using Accelerate configuration |
-| Static Ray cluster | `tinyexp-run-with-ray-cluster ... -- python -m pkg.exp launcher=ray` | `ray` | `tinyexp-run-with-ray-cluster` starts the cluster; Ray creates the experiment workers | Multi-node Ray scheduling |
+| When to use it | Command pattern | Who creates the workers? |
+| --- | --- | --- |
+| [Debug in one local process](#direct-single-process) | `python -m pkg.exp launcher=mp` | The current Python process runs the experiment. |
+| [Assign CPUs or GPUs to local Ray workers](#local-ray-workers) | `python -m pkg.exp launcher=ray` | The TinyExp driver asks Ray for workers. |
+| [Run under PyTorch’s distributed launcher](#torchrun) | `torchrun ... exp.py launcher=mp` | `torchrun` starts each process. |
+| [Use an Accelerate machine configuration](#accelerate-launch) | `accelerate launch ... exp.py launcher=mp` | The Accelerate CLI starts each process. |
+| [Schedule Ray workers across machines](#static-ray-cluster) | `tinyexp-run-with-ray-cluster ... -- python -m pkg.exp launcher=ray` | The helper starts the cluster and Ray creates the workers. |
+
+The experiment selects its accelerator separately. Use `mode=help` to check its accelerator and launcher defaults before starting a job.
 
 `torchrun` and `accelerate launch` are not valid values for TinyExp's `launcher` field. They create processes externally, so each process must enter TinyExp with `launcher=mp`. Conversely, `launcher=ray` makes the driver call `ray.init()` and create Ray actors according to `ray_cfg`.
 
@@ -24,13 +20,12 @@ The base `TinyExp` class defaults to `launcher=mp`. The bundled MNIST, ResNet, p
 
 ## Common Requirements
 
-All modes require:
-
-- Python `>=3.9,<4.0`. For the project lockfile, use Python 3.9–3.14. Set `UV_PYTHON` if you need to select a different interpreter.
-- TinyExp and the experiment's Python dependencies installed in the active environment.
-- A PyTorch build compatible with the host operating system and, for GPU jobs, the installed GPU driver.
-- Read access to experiment code and datasets, and write access to `output_root`.
-- Consistent code, configuration, and package versions in every process or cluster node participating in a job.
+| Check before launch | Requirement |
+| --- | --- |
+| Python environment | Python `>=3.9,<4.0` with TinyExp and the experiment dependencies installed. The project lockfile covers 3.9–3.14. Set `UV_PYTHON` to select an interpreter. |
+| PyTorch build | Match the host OS and, for GPU jobs, the installed driver. |
+| Files | Workers need read access to code and datasets and write access to `output_root`. |
+| Multiple nodes | Use consistent code, configuration and package versions on every node. |
 
 In a source checkout, `make install-pytorch` installs the `pytorch` extra with automatic backend selection.
 Use `EXTRAS` for the extra listed in the example's run header, as in `make install-pytorch EXTRAS=video`.
@@ -76,11 +71,7 @@ python -c "import torch; print(torch.cuda.is_available()); print(torch.cuda.devi
 
 ## Plain Python
 
-Plain Python has two behaviors, selected by the experiment configuration.
-
 ### Direct single process
-
-With `launcher=mp`, TinyExp runs `Exp.run()` in the current process. No external launcher creates additional processes:
 
 ```bash
 uv run python -m tinyexp.examples.pi_exp \
@@ -88,11 +79,11 @@ uv run python -m tinyexp.examples.pi_exp \
   pi_cfg.total_samples=100000
 ```
 
-This is the smallest environment for debugging. The experiment's accelerator still controls whether it uses CPU or GPU.
+With `launcher=mp`, `Exp.run()` executes in the current Python process. The experiment’s accelerator selects CPU or GPU.
 
 ### Local Ray workers
 
-With `launcher=ray`, the Python process becomes a Ray driver. TinyExp calls `ray.init()`, creates a placement group, and launches Ray actors. Start the driver as `python -m pkg.exp`, not `python exp.py`, so the experiment class reaches the workers by import path (details in `RayCfgMixin`):
+Run this in the prepared Python environment to request two CPU workers.
 
 ```bash
 python -m tinyexp.examples.pi_exp \
@@ -103,7 +94,7 @@ python -m tinyexp.examples.pi_exp \
   pi_cfg.total_samples=100000
 ```
 
-Use the prepared environment's `python` for this mode, not `uv run`. When Ray finds `uv run` among the driver's
+The module invocation (`python -m`) gives workers an import path for the experiment class. The driver calls `ray.init()`, creates a placement group and launches Ray actors. When Ray finds `uv run` among the driver's
 ancestors, its `uv` integration packages the working directory and starts workers through `uv` instead of the
 environment already installed on each node, which TinyExp's examples and cluster helper expect. How TinyExp was
 installed (`pip`, `uv sync`) does not matter; only a `uv run` ancestor does. If the command must go through `uv run`,
@@ -124,23 +115,14 @@ RAY_ENABLE_UV_RUN_RUNTIME_ENV=0 uv run python -m tinyexp.examples.pi_exp \
   pi_cfg.total_samples=100000
 ```
 
-Requirements:
+| Worker setting | Accepted values or behavior |
+| --- | --- |
+| `ray_cfg.ray_num_worker` | A positive count, or `-1` to size from available CPU/GPU resources at startup. |
+| `ray_cfg.ray_num_cpus_per_worker` | Positive CPU allocation per worker. |
+| `ray_cfg.ray_num_gpus_per_worker` | Zero or more GPUs per worker. GPU workers need visible GPUs and CUDA-enabled PyTorch. |
+| `ray_cfg.ray_placement_timeout_s` | Wait up to 120 seconds by default when capacity exists but is busy. Requests above total capacity fail immediately. Timeouts report total and available resources. |
 
-- The `ray` Python package must import successfully.
-- The machine must have enough resources for every worker bundle.
-- `ray_cfg.ray_num_worker` must be `-1` or a positive integer. `-1` sizes workers from the CPU/GPU resources
-  available when the run starts.
-- `ray_cfg.ray_num_cpus_per_worker` must be positive.
-- `ray_cfg.ray_num_gpus_per_worker` must be non-negative.
-- `ray_cfg.ray_placement_timeout_s` controls how long TinyExp waits for the placement group; the default is 120 seconds.
-- Requests that exceed the cluster's total CPU or GPU capacity fail before placement starts. If the total capacity is
-  sufficient but currently busy, placement waits up to the configured timeout; a timeout reports total and currently
-  available CPU/GPU resources.
-- GPU workers require a CUDA-enabled PyTorch installation and visible GPUs.
-- Ranks are assigned node by node (`RANK` contiguous within a node, `LOCAL_RANK` from 0), so every participating
-  node must host the same number of workers.
-- Multi-worker runs rendezvous through a zero-CPU TCPStore actor in placement-group bundle 0, so the Ray head does not
-  need to host rank 0 or provide a GPU.
+Every node needs an importable `ray` package and enough resources for its assigned bundles. Participating nodes host equal worker counts, with contiguous `RANK` values on each node and `LOCAL_RANK` starting at 0. The zero-CPU TCPStore actor in placement-group bundle 0 handles rendezvous, so the head can be CPU-only and rank 0 can run elsewhere.
 
 If `RAY_ADDRESS` already points to a reachable Ray cluster, `ray.init()` can attach to that cluster. Otherwise, Ray starts a local runtime.
 
@@ -161,16 +143,13 @@ python -m tinyexp.examples.mnist_exp \
 
 ## TorchRun
 
-`torchrun` is installed with PyTorch. It creates worker processes and supplies the distributed environment variables consumed by TinyExp accelerators, including `RANK`, `WORLD_SIZE`, `LOCAL_RANK`, `MASTER_ADDR`, and `MASTER_PORT`.
-
-Always override bundled examples with `launcher=mp` so each `torchrun` process executes the experiment directly:
-
 ```bash
 torchrun --standalone --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp
 ```
 
-The MNIST command uses its default CPU accelerator. This two-process Monte Carlo example sets the rendezvous
-address and port explicitly:
+This launches two MNIST processes on CPU. PyTorch’s `torchrun` supplies `RANK`, `WORLD_SIZE`, `LOCAL_RANK`, `MASTER_ADDR` and `MASTER_PORT`. With `launcher=mp`, each process executes the experiment directly.
+
+For explicit rendezvous settings, run the two-process Monte Carlo example below.
 
 ```bash
 uv run torchrun \
@@ -249,18 +228,11 @@ TorchRun CPU recipe when explicit local CPU process counts are required.
 
 Accelerate settings can come from explicit CLI arguments or a file created by `accelerate config`. Prefer explicit arguments in reproducible scripts so machine-local defaults do not silently change the topology.
 
-There are two distinct Accelerate integrations:
-
-1. `accelerate launch` can create processes for an experiment that still builds TinyExp's `CPUAccelerator` or `DDPAccelerator`.
-2. `HFAccelerator` adapts `accelerate.Accelerator` to TinyExp's accelerator protocol, but an experiment must construct it explicitly.
-
-The bundled MNIST example accepts `accelerator_cfg.accelerator=cpu` and `accelerator_cfg.accelerator=ddp`.
-The ResNet example additionally accepts `accelerator_cfg.accelerator=fsdp` (PyTorch FSDP sharding of
-parameters, gradients, and optimizer state — a correctness and integration smoke test as ResNet-50 itself
-fits on a modern GPU) and `accelerator_cfg.accelerator=hf` (the `HFAccelerator` adapter over
-`accelerate.Accelerator`, including its native mixed precision via `accelerator_cfg.mixed_precision`).
-Using `accelerate launch` does not automatically select `HFAccelerator`; the experiment must request it
-through `accelerator_cfg.accelerator=hf`.
+| Accelerator inside the experiment | Available recipes | What it selects |
+| --- | --- | --- |
+| `cpu` or `ddp` | MNIST, ResNet | TinyExp’s CPU or DDP accelerator. `accelerate launch` creates the processes. |
+| `fsdp` | ResNet | PyTorch FSDP shards parameters, gradients and optimizer state. ResNet-50 fits on a modern GPU and serves as an integration check. |
+| `hf` | ResNet | `HFAccelerator` wraps `accelerate.Accelerator` and supports `accelerator_cfg.mixed_precision`. Select it explicitly with `accelerator_cfg.accelerator=hf`. |
 
 For multi-machine Accelerate launches, all machines need matching code and environments, and the main process IP and port must be reachable. Supply `--num-machines`, `--machine-rank`, `--main-process-ip`, and `--main-process-port`, or provide equivalent Accelerate configuration.
 
@@ -276,14 +248,14 @@ clipping under it, see `tinyexp.tiny_engine.accelerator.base_accelerator`.
 
 ## Static Ray Cluster
 
-`tinyexp-run-with-ray-cluster` starts a Ray head on node rank 0, joins Ray workers from the remaining nodes, and runs the command only on the head after the requested nodes are alive. The command should use `launcher=ray` so the TinyExp driver attaches to the cluster through the injected `RAY_ADDRESS`.
+| Where to run the helper | What happens |
+| --- | --- |
+| Head (`--node-rank=0`) | Starts the Ray head and waits for the requested nodes. It then runs the command after `--` with `RAY_ADDRESS` set. |
+| Other nodes (one unique rank each) | Join the same head. Supply the same node count, head address, port and command on every node. |
 
-The plain `tinyexp-run-with-ray-cluster` and `python` commands below are intentional. Starting this command tree
-through `uv run` would also make `uv run` an ancestor of the Ray driver and can enable Ray's automatic `uv` runtime
-environment. Activate the prepared environment on every node before invoking the helper.
+Activate the prepared environment on each node and invoke the helper directly. For multi-node jobs it runs `ray stop --force` at startup and cleanup, so use nodes dedicated to this runtime. Calling the helper through `uv run` can activate Ray’s automatic `uv` environment for the driver.
 
-On every node, provide the same node count and head address, with a unique node rank. On the head, to use the
-experiment’s default resource requests:
+On the head, use the experiment’s default resources with the following command.
 
 ```bash
 tinyexp-run-with-ray-cluster --node-count 2 --node-rank 0 --head-addr 10.0.0.1 --ray-port 6380 -- \
@@ -324,7 +296,6 @@ The command after `--` is required on every node for a uniform invocation, but o
 Multi-node requirements:
 
 - `ray` and Python executables must be available on every node. Use `--ray-bin` and `--python-bin` when they are not on `PATH`.
-- The helper owns the Ray runtime on each participating node: it runs `ray stop --force` before startup and during cleanup. Do not use it on a node whose existing Ray runtime must remain active.
 - In multi-node mode, `--node-rank` must be in `[0, --node-count)`, `--ray-port` must be a fixed port in `1..65535`, and `--wait-timeout` bounds Ray head/node readiness.
 - Each node must use compatible Python, TinyExp, PyTorch, Ray, and experiment dependency versions.
 - Custom experiment modules must be importable on every node. The helper does not distribute source code or create environments.
@@ -346,8 +317,14 @@ python -c "import tinyexp, torch, ray; print(tinyexp.__file__); print(torch.__ve
 
 ## Optional Services
 
-Redis and experiment tracking requirements are independent of the four launch styles. Add `GeneralTrackCfgMixin`
-when an experiment needs the W&B, Trackio and SwanLab configs. Each tracker can be enabled independently.
+| To use | What you need |
+| --- | --- |
+| Redis cache | Ray manages Redis for `launcher=ray`. For `launcher=mp`, use the [Redis wrapper](#redis-helper-lifecycle-in-multi-node-jobs) or connect to an existing service. |
+| W&B | Credentials and network access, or offline mode. |
+| Trackio | Python 3.10+ for local runs in `<output_root>/trackio`. |
+| SwanLab | The `tinyexp[swanlab]` extra. Offline runs go to `<output_root>/swanlab/<project>`. |
+
+### Redis setup
 
 - Enabling Redis cache requires a reachable Redis service. Its owner depends on the launcher: `launcher=ray` starts
   and stops Redis itself; launches without Ray (`launcher=mp` under `python`, `torchrun` or `accelerate launch`)
@@ -368,10 +345,13 @@ when an experiment needs the W&B, Trackio and SwanLab configs. Each tracker can 
   default). The `tinyexp-run-with-redis` wrapper uses its `--wait-timeout` option for the multi-node registration,
   cluster creation, and readiness deadline.
 - The ResNet example enables Redis cache by default. Set `redis_cfg.redis_cache_enabled=false` when Redis is not installed or desired.
+### Experiment tracking
+
+Add `GeneralTrackCfgMixin` to expose all three trackers. Each can be enabled independently.
+
 - MNIST and ResNet trackers log `loss`, `lr`, and `epoch` from rank 0 every 20 training steps and at the end of each
   epoch. ResNet also logs the last step when a run reaches `max_train_steps`. Validation logs `val_metric` at the
   training or checkpoint step.
-- Enabling W&B requires suitable credentials and network access, or an explicitly configured offline mode.
 - Enabling Trackio needs no account or network: MNIST, ResNet and ViT write runs below `<output_root>/trackio`
   (default `./output/trackio`). View MNIST/ResNet runs with
   `TRACKIO_DIR=./output/trackio trackio show --project Baselines` (ViT uses `--project TinyExp`),
@@ -419,7 +399,3 @@ Check Redis system commands when cache management is enabled:
 command -v redis-server
 command -v redis-cli
 ```
-
-## Choosing a Mode
-
-Use direct `python` with `launcher=mp` for the smallest local debug loop. Use local `launcher=ray` when the experiment should exercise TinyExp's Ray resource orchestration. Use TorchRun when PyTorch's distributed launcher is the deployment contract. Use Accelerate launch when its machine configuration or launch integrations are required. Use the static Ray cluster helper when workers must be scheduled across an existing set of reachable machines.

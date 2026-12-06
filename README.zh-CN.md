@@ -28,7 +28,7 @@
 | :--- | :--- | :--- |
 | 图像分类 | [MNIST](#try-mnist-on-cpu) · [ResNet-50（几何图形）](docs/getting-started.md#try-resnet-50-without-imagenet) · [ResNet-50（ImageNet）](tinyexp/examples/resnet_exp.py) · [DeiT-S](docs/vit_tp.md#usage) | MNIST 和几何图形示例可用 CPU，完整 ImageNet 实验需要 GPU |
 | 图像生成 | [类别条件 DDPM（CIFAR-10）](docs/ddpm.md#full-cifar-10-experiment) | 内置几何图形示例可用 CPU，CIFAR-10 实验需要一张支持 CUDA 的 GPU |
-| 语言模型微调与对齐 | MiniMind-3 Dense（64M）提供 [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | 一张支持 BF16 的 CUDA GPU |
+| 语言模型微调与对齐 | [MiniMind-3 Dense（64M）](docs/minimind.md) 提供 [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | 一张支持 BF16 的 CUDA GPU |
 | 视频生成 | [Wan 2.1 T2V 1.3B（LoRA）](tinyexp/examples/wan21_lora_exp.py) | 一张支持 BF16 的 CUDA GPU |
 
 **读一个精简的训练示例。** [MNIST](tinyexp/examples/mnist_exp.py) 在同一个文件里展示了训练、评估和从检查点恢复训练。[MiniMind SFT](tinyexp/examples/minimind/minimind_sft_exp.py) 展示了用对话数据做监督微调的训练循环。
@@ -70,7 +70,7 @@ python -m tinyexp.examples.mnist_exp
 
 - <a name="why-tinyexp"></a>**了解 TinyExp** · [项目概览](docs/index.md)、<a name="design-philosophy"></a>[设计理念](docs/philosophy.md)和<a name="how-it-works"></a>[实验如何运行](docs/getting-started.md#how-it-works)。
 - <a name="choose-how-workers-are-created"></a>**运行实验** · [启动方式与环境要求](docs/running-modes.md#mode-matrix)、[Redis 与实验追踪](docs/running-modes.md#optional-services)和[多节点任务中的 Redis 启停](docs/running-modes.md#redis-helper-lifecycle-in-multi-node-jobs)。
-- **编写自己的实验** · [示例目录与运行说明](tinyexp/examples/README.md)、[API 参考](docs/modules.md)和<a name="codex-skill"></a>[TinyExp 智能体技能](SKILL.md)（[配置方法](docs/index.md#use-the-tinyexp-agent-skill)）。
+- **编写自己的实验** · [示例目录与运行说明](tinyexp/examples/README.md)、[API 参考](docs/modules.md)和<a name="codex-skill"></a>[TinyExp 智能体技能](SKILL.md)（[配置方法](docs/coding-agents.md#use-the-tinyexp-agent-skill)）。
 - <a name="development"></a>**参与 TinyExp 开发** · [环境配置、检查和测试](CONTRIBUTING.md#get-started)以及[构建文档、打包和发布](CONTRIBUTING.md#build-and-release)。
 
 [文档站点](https://hkust-sail.github.io/tinyexp/) ·
