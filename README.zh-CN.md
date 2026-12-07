@@ -10,7 +10,7 @@
 你可以从 CPU 或单张 GPU 起步，再把研究实验扩展到[多节点训练](docs/running-modes.md#static-ray-cluster)。
 例如，[DeiT-S](docs/vit_tp.md#cross-check-record) 用单节点上的 8 张 H200 GPU 从零训练 17 小时 56 分钟，取得了 79.84% 的 ImageNet Top-1 准确率。
 
-![任务图集包含手写数字、带标签的几何图形、DDPM 生成的飞机、MiniMind 的对话和偏好样例，以及 Wan 训练演示的三帧画面。](docs/assets/task-gallery.svg)
+![任务图集展示数字与几何图形分类、DDPM 生成的飞机、MiniMind 对话、Wan 视频帧，以及从多个视角拟合的奶牛网格。](docs/assets/task-gallery.svg)
 
 <details>
 
@@ -30,6 +30,7 @@
 | 图像生成 | [类别条件 DDPM](docs/ddpm.md#full-cifar-10-experiment) · [Conditional Flow Matching](docs/flow_matching.md) · [Improved MeanFlow](docs/meanflow.md) | 内置几何图形示例可用 CPU，CIFAR-10 实验需要一张支持 CUDA 的 GPU |
 | 语言模型微调与对齐 | [MiniMind-3 Dense（64M）](docs/minimind.md) 提供 [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | 一张支持 BF16 的 CUDA GPU |
 | 视频生成 | [Wan 2.1 T2V 1.3B（LoRA）](tinyexp/examples/wan21_lora_exp.py) | 一张支持 BF16 的 CUDA GPU |
+| 3D 重建 | [用 PyTorch3D 从多视角图像拟合网格](docs/mesh_fit.md) | CPU 或一张 CUDA GPU，需安装匹配的 PyTorch3D |
 
 **读一个精简的训练示例。** [MNIST](tinyexp/examples/mnist_exp.py) 在同一个文件里展示了训练、评估和从检查点恢复训练。[MiniMind SFT](tinyexp/examples/minimind/minimind_sft_exp.py) 展示了用对话数据做监督微调的训练循环。
 
@@ -46,6 +47,8 @@
 <a name="language-model-fine-tuning-and-alignment"></a>**语言模型。** 可以先用 SFT 在四条示例对话上微调并保存检查点。LoRA 用于训练和合并小型适配器。如果手头有成对的回复和偏好标注，可以选 DPO。如果要用奖励模型训练，可以选 GRPO 或 PPO。
 
 <a name="video-generation"></a>**视频生成。** 用四段合成视频对 Wan 2.1 做 LoRA 微调，也可以通过带 `video,prompt` 两列的 CSV 提供自己的视频和描述。用相同的提示词和随机种子，分别从基础模型和加载了适配器的模型采样，再比较生成的 MP4 视频。
+
+<a name="3d-reconstruction"></a>**3D 重建。** 在 CPU 上从球面开始，用 12 个视角的奶牛图像拟合形状和顶点颜色，再换个角度查看网格。首页图集从左到右展示目标奶牛、CPU 版结果和 [20 视角全量版结果](docs/mesh_fit.md#full-tutorial-comparison)。
 
 **计划中的示例**包括适合消费级 GPU 的小规模图像编辑实验。
 

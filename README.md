@@ -10,7 +10,7 @@ Each `*_exp.py` file keeps the run commands, configuration, and training loop to
 Start on a CPU or a single GPU, then scale your research experiments to [multi-node training](docs/running-modes.md#static-ray-cluster).
 For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 accuracy on ImageNet after training from scratch for 17h 56m on a single node with eight H200 GPUs.
 
-![Task gallery showing a digit and a labeled shape, DDPM-generated airplanes, MiniMind chat and preference examples, and three frames from the Wan training demo.](docs/assets/task-gallery.svg)
+![Task gallery showing digit and shape classification, DDPM airplanes, MiniMind chats, Wan video frames, and a cow mesh fitted from multiple views.](docs/assets/task-gallery.svg)
 
 <details>
 
@@ -30,6 +30,7 @@ For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 ac
 | Image generation | [Class-conditional DDPM](docs/ddpm.md#full-cifar-10-experiment) · [Conditional Flow Matching](docs/flow_matching.md) · [Improved MeanFlow](docs/meanflow.md) | CPU for bundled shapes or one CUDA GPU for CIFAR-10 |
 | Language model fine-tuning & alignment | [MiniMind-3 Dense (64M)](docs/minimind.md): [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | One BF16-capable CUDA GPU |
 | Video generation | [Wan 2.1 T2V 1.3B (LoRA)](tinyexp/examples/wan21_lora_exp.py) | One BF16-capable CUDA GPU |
+| 3D reconstruction | [Multi-view mesh fitting with PyTorch3D](docs/mesh_fit.md) | CPU or one CUDA GPU with a matching PyTorch3D build |
 
 **Read a minimal trainer:** [MNIST](tinyexp/examples/mnist_exp.py) shows training, evaluation, and checkpoint resume in one file; [MiniMind SFT](tinyexp/examples/minimind/minimind_sft_exp.py) shows the loop for supervised fine-tuning on chat data.
 
@@ -44,6 +45,8 @@ For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 ac
 <a name="language-model-fine-tuning-and-alignment"></a>**Language models.** Start with SFT to fine-tune on four example chats and save a checkpoint. Choose LoRA to train and merge a small adapter, DPO if you have preferred and rejected replies, or GRPO/PPO to train with a reward model.
 
 <a name="video-generation"></a>**Video generation.** Fine-tune Wan 2.1 with LoRA on four synthetic clips, or supply your own clips and captions in a `video,prompt` CSV. Sample the base model and the adapter with the same prompt and seed to compare their MP4 outputs.
+
+<a name="3d-reconstruction"></a>**3D reconstruction.** Fit a sphere to a cow from 12 viewpoints on CPU, then inspect its shape and vertex colors from a new angle. The gallery compares the target, the CPU result and the [full 20-view fit](docs/mesh_fit.md#full-tutorial-comparison).
 
 **Planned recipes:** image editing, with small runs for consumer GPUs.
 

@@ -23,6 +23,7 @@ For help installing the dependencies listed under `Needs`, see [environment setu
 | Continue MiniMind SFT with GRPO | [`minimind/minimind_grpo_exp.py`](minimind/minimind_grpo_exp.py) | four built-in chats or RLAIF JSONL | one BF16-capable CUDA GPU |
 | Continue MiniMind SFT with PPO | [`minimind/minimind_ppo_exp.py`](minimind/minimind_ppo_exp.py) | four built-in chats or RLAIF JSONL | one BF16-capable CUDA GPU |
 | Fine-tune Wan 2.1 T2V 1.3B with LoRA and compare generated videos | [`wan21_lora_exp.py`](wan21_lora_exp.py) | four generated clips or a `video,prompt` CSV | one BF16-capable CUDA GPU |
+| Fit a sphere to multi-view silhouettes and RGB images, then export the colored mesh | [`mesh_fit_exp.py`](mesh_fit_exp.py) ([results and commands](../../docs/mesh_fit.md)) | tutorial cow, auto-download or local files | CPU or one CUDA GPU with PyTorch3D |
 | Estimate π with distributed Monte Carlo (`mode=run`); fastest smoke test, no neural network | [`pi_exp.py`](pi_exp.py) | none | CPU |
 | Train ResNet-50 on ImageNet (about 76% top-1 after 90 epochs with DDP); FSDP, HF Accelerate, Redis byte cache, W&B/Trackio logging | [`resnet_exp.py`](resnet_exp.py) | `IMAGENET_HOME` | GPUs (CPU smoke available) |
 | Use tensor parallelism; reproduce DeiT-S; benchmark TP vs DDP; W&B/Trackio logging | [`vit_tp_exp.py`](vit_tp_exp.py) ([results and commands](../../docs/vit_tp.md)) | `IMAGENET_HOME` | 2+ GPUs (CPU smoke available) |
