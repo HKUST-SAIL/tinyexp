@@ -17,6 +17,7 @@ nav = [
         { "Image generation with Improved MeanFlow" = "meanflow.md" },
         { "Image classification with DeiT-S" = "vit_tp.md" },
         { "Language model fine-tuning and alignment with MiniMind" = "minimind.md" },
+        { "3D reconstruction with PyTorch3D" = "mesh_fit.md" },
     ] },
     { "Philosophy" = "philosophy.md" },
     { "Modules" = "modules.md" },
