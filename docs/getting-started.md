@@ -30,8 +30,8 @@ source .venv/bin/activate
 
 `make install-pytorch` uses automatic backend selection. If your GPU needs a particular CUDA, ROCm, or vendor build,
 follow the [backend-specific installation instructions](running-modes.md#common-requirements) instead.
-Once the environment is active, [run MNIST with its defaults](#run-and-inspect-an-experiment) or
-[fine-tune MiniMind](#fine-tune-minimind-on-one-gpu).
+Once the environment is active, [run MNIST with its defaults](#run-and-inspect-an-experiment),
+[try pix2pix on four offline facade pairs](pix2pix.md#run-on-cpu-without-downloads), or [fine-tune MiniMind](#fine-tune-minimind-on-one-gpu).
 
 ## Run and inspect an experiment
 
