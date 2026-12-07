@@ -42,7 +42,7 @@
 
 <a name="image-classification"></a>**图像分类。** 用十张内置几何图就能验证完整的训练流程，省去下载数据集的步骤。想在留出的手写数字上测准确率，可以选 MNIST。想在 ImageNet 上比较张量并行和数据并行，可以选 DeiT-S。
 
-<a name="image-generation"></a>**图像生成。** 用 DDPM 学习逐步去噪，用 Flow Matching 做 32 步速度场积分，或用 Improved MeanFlow 通过 1 步和 5 步采样生成指定类别的图像。
+<a name="image-generation"></a>**图像生成。** [对比 DDPM 和 Flow Matching 在 CIFAR-10 上的采样](docs/flow_matching.md#cifar-10-results)：看两种方法各自生成的全部 40 张图，再对照 1,000 步去噪和 32 步欧拉积分的代码。也可以用 Improved MeanFlow 通过 1 步和 5 步采样生成指定类别的图像。
 
 <a name="language-model-fine-tuning-and-alignment"></a>**语言模型。** 可以先用 SFT 在四条示例对话上微调并保存检查点。LoRA 用于训练和合并小型适配器。如果手头有成对的回复和偏好标注，可以选 DPO。如果要用奖励模型训练，可以选 GRPO 或 PPO。
 
