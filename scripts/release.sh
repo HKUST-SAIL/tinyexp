@@ -225,6 +225,7 @@ make test
 
 echo "Building package"
 make build
+bash scripts/check_release_wheel.sh dist/*.whl
 
 echo "Committing release changes"
 git add CHANGELOG.md pyproject.toml uv.lock
