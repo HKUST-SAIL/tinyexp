@@ -10,7 +10,7 @@ Each `*_exp.py` file keeps the run commands, configuration, and training loop to
 Start on a CPU or a single GPU, then scale your research experiments to [multi-node training](docs/running-modes.md#static-ray-cluster).
 For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 accuracy on ImageNet after training from scratch for 17h 56m on a single node with eight H200 GPUs.
 
-![Task gallery: digit and shape classification, DDPM airplanes, a facade label map and its pix2pix output, MiniMind chats, Wan video frames, and a reconstructed cow mesh.](docs/assets/task-gallery.svg)
+![Task gallery: digit and shape classification, DDPM airplanes, pix2pix facades, a coffee photo edited with InstructPix2Pix, MiniMind chats, Wan video frames, and a reconstructed cow mesh.](docs/assets/task-gallery.svg)
 
 <details>
 
@@ -28,7 +28,7 @@ For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 ac
 | :--- | :--- | :--- |
 | Image classification | [MNIST](#try-mnist-on-cpu) · [ResNet-50 (shapes)](docs/getting-started.md#try-resnet-50-without-imagenet) · [ResNet-50 (ImageNet)](tinyexp/examples/resnet_exp.py) · [DeiT-S](docs/vit_tp.md#usage) | CPU for MNIST and shapes; GPUs for the full ImageNet recipes |
 | Image generation | [Class-conditional DDPM](docs/ddpm.md#full-cifar-10-experiment) · [Conditional Flow Matching](docs/flow_matching.md) · [Improved MeanFlow](docs/meanflow.md) | CPU for bundled shapes or one CUDA GPU for CIFAR-10 |
-| Image editing | [Facade labels to photos with pix2pix](docs/pix2pix.md) | CPU for the demo and pretrained editing; one GPU recommended for full Facades training |
+| Image editing | [Facade labels to photos with pix2pix](docs/pix2pix.md) · [Instruction editing with InstructPix2Pix LoRA](docs/instruct_pix2pix.md) | CPU for the pix2pix demo; one CUDA GPU for LoRA |
 | Language model fine-tuning & alignment | [MiniMind-3 Dense (64M)](docs/minimind.md): [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | One BF16-capable CUDA GPU |
 | Video generation | [Wan 2.1 T2V 1.3B (LoRA)](tinyexp/examples/wan21_lora_exp.py) | One BF16-capable CUDA GPU |
 | 3D reconstruction | [Multi-view mesh fitting with PyTorch3D](docs/mesh_fit.md) | CPU or one CUDA GPU with a matching PyTorch3D build |
@@ -43,7 +43,7 @@ For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 ac
 
 <a name="image-generation"></a>**Image generation.** [Compare DDPM and Flow Matching on CIFAR-10](docs/flow_matching.md#cifar-10-results): see all 40 samples from each method and the code for 1,000 denoising steps vs. 32 Euler steps. Try Improved MeanFlow to generate a class in one or five steps.
 
-<a name="image-editing"></a>**Image editing.** Train pix2pix on four synthetic label/photo pairs to try paired image translation on CPU. To reproduce the gallery result, [turn a Facades label map into a photograph with the published weights](docs/pix2pix.md#reproduce-the-published-generator-output).
+<a name="image-editing"></a>**Image editing.** [Turn a Facades label map into a photograph](docs/pix2pix.md#reproduce-the-published-generator-output) to reproduce the gallery result. For edits such as “Give the photo a warm sepia tone,” [compare InstructPix2Pix before and after LoRA fine-tuning](docs/instruct_pix2pix.md).
 
 <a name="language-model-fine-tuning-and-alignment"></a>**Language models.** Start with SFT to fine-tune on four example chats and save a checkpoint. Choose LoRA to train and merge a small adapter, DPO if you have preferred and rejected replies, or GRPO/PPO to train with a reward model.
 

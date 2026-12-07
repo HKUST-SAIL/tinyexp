@@ -1,6 +1,6 @@
 # TinyExp
 
-![Task gallery: digit and shape classification, DDPM airplanes, a facade label map and its pix2pix output, MiniMind chats, Wan video frames, and a reconstructed cow mesh.](assets/task-gallery.svg)
+![Task gallery: digit and shape classification, DDPM airplanes, pix2pix facades, a coffee photo edited with InstructPix2Pix, MiniMind chats, Wan video frames, and a reconstructed cow mesh.](assets/task-gallery.svg)
 
 | What do you want to do? | Start here |
 | --- | --- |
@@ -8,6 +8,7 @@
 | Fine-tune or align a language model | [Train MiniMind on four chats](getting-started.md#fine-tune-minimind-on-one-gpu) or [choose a recipe for chats, ranked replies or rewards](minimind.md) |
 | Compare image generation methods | [Vary DDPM guidance](ddpm.md), [compare Flow Matching with DDPM](flow_matching.md), or [compare one- and five-step Improved MeanFlow samples](meanflow.md#cifar-10-results) |
 | Turn a facade label map into a photograph | [Train pix2pix offline on CPU](pix2pix.md#run-on-cpu-without-downloads) or [reproduce the gallery output with published weights](pix2pix.md#reproduce-the-published-generator-output) |
+| Edit an image with a sentence | [Try grayscale and sepia edits with InstructPix2Pix LoRA](instruct_pix2pix.md) |
 | Reconstruct a 3D mesh from images | [Fit shape and vertex colors from multiple views](mesh_fit.md) |
 | Choose a parallel training strategy | [Compare DeiT-S memory use and throughput for TP and DDP](vit_tp.md) |
 | Launch workers locally or across nodes | [Choose a launcher and find its command](running-modes.md#mode-matrix) |
