@@ -2,12 +2,19 @@
 
 ## CIFAR-10 results
 
+What changes when the same U-Net architecture learns a velocity instead of predicting noise? Both models trained from scratch for 78,200 updates.
+Compare the [DDPM target and reverse sampler](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.2/tinyexp/examples/ddpm_exp.py#L127-L149) with the [Flow Matching target and Euler sampler](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.2/tinyexp/examples/flow_matching_exp.py#L33-L52).
+The times below compare these two sampling recipes at their stated step counts; they do not establish equal image quality.
+
 | Method | CFG 1, four samples per class | CFG 3, four samples per class |
 | --- | --- | --- |
 | Flow Matching | ![Flow Matching CFG 1 samples](assets/flow-matching-cifar10-cfg1.png)<br>32 forwards, 0.42 s | ![Flow Matching CFG 3 samples](assets/flow-matching-cifar10-cfg3.png)<br>64 forwards, 0.45 s |
 | DDPM | ![DDPM CFG 1 samples](assets/ddpm-cifar10-cfg1.png)<br>1000 forwards, 3.19 s | ![DDPM CFG 3 samples](assets/ddpm-cifar10-cfg3.png)<br>2000 forwards, 5.53 s |
 
 Each grid uses seed 42 and the final EMA weights, with one row per class from airplane to truck. Times cover one batch of 40 images in a fresh process on the same RTX 4080, excluding checkpoint loading and PNG encoding. In the Flow Matching grids, CFG 3 gives airplanes and horses clearer outlines. Some birds and deer are hard to distinguish from their backgrounds.
+
+- **Try the workflow on CPU:** the [DDPM quickstart](https://pypi.org/project/TinyExp/0.2.2/#description) and [Flow Matching demo commands](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.2/tinyexp/examples/flow_matching_exp.py#L3-L18) train and sample using five bundled shapes, without downloading CIFAR-10.
+- **Reproduce these grids on a GPU:** follow the [DDPM](ddpm.md#reproduce-training-and-sampling) and [Flow Matching](#reproduce-the-full-run) recipes. Each model took about 41 minutes to train on one RTX 4080 before sampling.
 
 ### Training and held-out error
 

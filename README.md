@@ -40,7 +40,7 @@ For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 ac
 
 <a name="image-classification"></a>**Image classification.** Use the ten bundled shapes to check a full training run without a dataset download. Choose MNIST to measure accuracy on held-out digits, or DeiT-S to compare tensor and data parallelism on ImageNet.
 
-<a name="image-generation"></a>**Image generation.** Start with DDPM for stepwise denoising, Flow Matching for a 32-step velocity field sampler, or Improved MeanFlow to generate a class in one or five steps.
+<a name="image-generation"></a>**Image generation.** [Compare DDPM and Flow Matching on CIFAR-10](docs/flow_matching.md#cifar-10-results): see all 40 samples from each method and the code for 1,000 denoising steps vs. 32 Euler steps. Try Improved MeanFlow to generate a class in one or five steps.
 
 <a name="language-model-fine-tuning-and-alignment"></a>**Language models.** Start with SFT to fine-tune on four example chats and save a checkpoint. Choose LoRA to train and merge a small adapter, DPO if you have preferred and rejected replies, or GRPO/PPO to train with a reward model.
 
