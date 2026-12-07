@@ -10,7 +10,7 @@
 你可以从 CPU 或单张 GPU 起步，再把研究实验扩展到[多节点训练](docs/running-modes.md#static-ray-cluster)。
 例如，[DeiT-S](docs/vit_tp.md#cross-check-record) 用单节点上的 8 张 H200 GPU 从零训练 17 小时 56 分钟，取得了 79.84% 的 ImageNet Top-1 准确率。
 
-![任务图集：数字与几何图形分类、DDPM 生成的飞机、立面标签图与 pix2pix 生成的照片、MiniMind 对话、Wan 视频帧，以及重建的奶牛网格。](docs/assets/task-gallery.svg)
+![任务图集：数字与几何图形分类、DDPM 生成的飞机、pix2pix 立面照片、用文字指令编辑的咖啡照片、MiniMind 对话、Wan 视频帧，以及重建的奶牛网格。](docs/assets/task-gallery.svg)
 
 <details>
 
@@ -28,7 +28,7 @@
 | :--- | :--- | :--- |
 | 图像分类 | [MNIST](#try-mnist-on-cpu) · [ResNet-50（几何图形）](docs/getting-started.md#try-resnet-50-without-imagenet) · [ResNet-50（ImageNet）](tinyexp/examples/resnet_exp.py) · [DeiT-S](docs/vit_tp.md#usage) | MNIST 和几何图形示例可用 CPU，完整 ImageNet 实验需要 GPU |
 | 图像生成 | [类别条件 DDPM](docs/ddpm.md#full-cifar-10-experiment) · [Conditional Flow Matching](docs/flow_matching.md) · [Improved MeanFlow](docs/meanflow.md) | 内置几何图形示例可用 CPU，CIFAR-10 实验需要一张支持 CUDA 的 GPU |
-| 图像编辑 | [pix2pix：从立面标签图生成照片](docs/pix2pix.md) | CPU 可试跑训练和预训练权重推理；完整 Facades 训练推荐单卡 GPU |
+| 图像编辑 | [pix2pix：从立面标签图生成照片](docs/pix2pix.md) · [InstructPix2Pix LoRA：按指令改图](docs/instruct_pix2pix.md) | pix2pix 演示可用 CPU；LoRA 微调用一张 CUDA GPU |
 | 语言模型微调与对齐 | [MiniMind-3 Dense（64M）](docs/minimind.md) 提供 [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | 一张支持 BF16 的 CUDA GPU |
 | 视频生成 | [Wan 2.1 T2V 1.3B（LoRA）](tinyexp/examples/wan21_lora_exp.py) | 一张支持 BF16 的 CUDA GPU |
 | 3D 重建 | [用 PyTorch3D 从多视角图像拟合网格](docs/mesh_fit.md) | CPU 或一张 CUDA GPU，需安装匹配的 PyTorch3D |
@@ -45,7 +45,7 @@
 
 <a name="image-generation"></a>**图像生成。** [对比 DDPM 和 Flow Matching 在 CIFAR-10 上的采样](docs/flow_matching.md#cifar-10-results)：看两种方法各自生成的全部 40 张图，再对照 1,000 步去噪和 32 步欧拉积分的代码。也可以用 Improved MeanFlow 通过 1 步和 5 步采样生成指定类别的图像。
 
-<a name="image-editing"></a>**图像编辑。** 用四对合成立面标签图和目标图，就能在 CPU 上试跑 pix2pix 训练。要复现首页图集里的照片，可以[用官方权重编辑一张 Facades 立面标签图](docs/pix2pix.md#reproduce-the-published-generator-output)。
+<a name="image-editing"></a>**图像编辑。** 要复现首页图集里的立面照片，可以[把 Facades 标签图转换成照片](docs/pix2pix.md#reproduce-the-published-generator-output)。要用“把照片调成暖棕色”这样的指令编辑原图，可以[比较 InstructPix2Pix 在 LoRA 微调前后的结果](docs/instruct_pix2pix.md)。
 
 <a name="language-model-fine-tuning-and-alignment"></a>**语言模型。** 可以先用 SFT 在四条示例对话上微调并保存检查点。LoRA 用于训练和合并小型适配器。如果手头有成对的回复和偏好标注，可以选 DPO。如果要用奖励模型训练，可以选 GRPO 或 PPO。
 

@@ -1,0 +1,5 @@
+original_image,edit_prompt,edited_image
+coffee.png,Make the photo black and white.,coffee-gray.png
+coffee.png,Give the photo a warm sepia tone.,coffee-sepia.png
+chelsea.png,Make the photo black and white.,chelsea-gray.png
+chelsea.png,Give the photo a warm sepia tone.,chelsea-sepia.png

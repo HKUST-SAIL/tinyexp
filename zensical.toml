@@ -16,6 +16,7 @@ nav = [
         { "Image generation with Flow Matching" = "flow_matching.md" },
         { "Image generation with Improved MeanFlow" = "meanflow.md" },
         { "Facade labels to photos with pix2pix" = "pix2pix.md" },
+        { "Instruction editing with InstructPix2Pix LoRA" = "instruct_pix2pix.md" },
         { "Image classification with DeiT-S" = "vit_tp.md" },
         { "Language model fine-tuning and alignment with MiniMind" = "minimind.md" },
         { "3D reconstruction with PyTorch3D" = "mesh_fit.md" },
