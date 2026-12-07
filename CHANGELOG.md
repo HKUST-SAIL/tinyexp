@@ -1,10 +1,21 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.2] - 2026-12-07
+
+### Added
+
+- Train and sample class-conditional DDPM, Flow Matching and Improved MeanFlow models on CIFAR-10, or run the bundled shapes examples on CPU.
+- Fit a mesh to multiple views with PyTorch3D and compare the reconstructed geometry and vertex colors with the reference.
 
 ### Changed
 
 - Added a [Simplified Chinese README](README.zh-CN.md), updated both READMEs with matching taglines and language links, and documented how to keep the two versions in sync.
+- Migrated the documentation to Zensical and grouped experiment guides by task, including a guide to MiniMind fine-tuning and alignment (#38).
+
+### Fixed
+
+- Updated the PyPI project and documentation links, added an installable CPU example to the package description, and checked both DDPM and Flow Matching from the built wheel before upload (#39).
+- Enabled GitHub Pages deployments from the `docs` branch and after successful releases.
 
 ## [0.2.1] - 2026-12-05
 
