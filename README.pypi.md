@@ -1,6 +1,6 @@
 # TinyExp
 
-![TinyExp examples for image classification, generation, language model fine-tuning, video and 3D reconstruction](https://hkust-sail.github.io/tinyexp/assets/task-gallery.svg)
+![TinyExp examples for image classification, generation and editing (pix2pix facade labels to photos), language model fine-tuning, video generation, and 3D reconstruction](https://hkust-sail.github.io/tinyexp/assets/task-gallery.svg)
 
 Run a PyTorch experiment from the same file that defines its model, data and training loop. Install the training dependencies in an active Python environment and preview an image generation recipe on CPU.
 
@@ -18,5 +18,7 @@ OMP_NUM_THREADS=1 python -m tinyexp.examples.ddpm_exp device=cpu mode=sample 'sa
 ```
 
 Open `output/ddpm_exp/samples.png` to inspect the output. This small run checks the training and sampling workflow. For samples from models trained on 50,000 images, see the [DDPM results](https://hkust-sail.github.io/tinyexp/ddpm/) and the [Flow Matching comparison](https://hkust-sail.github.io/tinyexp/flow_matching/).
+
+To edit an image on CPU, [reproduce the pix2pix gallery result](https://hkust-sail.github.io/tinyexp/pix2pix/#reproduce-the-published-generator-output) using a facade label map and the published generator weights.
 
 [Getting started](https://hkust-sail.github.io/tinyexp/getting-started/) · [Documentation](https://hkust-sail.github.io/tinyexp/) · [Source and runnable examples](https://github.com/HKUST-SAIL/tinyexp)
