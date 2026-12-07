@@ -49,6 +49,9 @@ jobs:
       - name: Build package
         run: uv build
 
+      - name: Check the installed wheel
+        run: bash scripts/check_release_wheel.sh dist/*.whl
+
       - name: Publish package
         run: uv publish
         env:

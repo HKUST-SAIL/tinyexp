@@ -14,6 +14,8 @@ python -m tinyexp.examples.mnist_exp
 After three CPU epochs, open `./output/mnist_exp/log.txt` and look for `eval_metric` (test accuracy).
 The same directory holds `best.ckpt` and `last.ckpt`. The first run downloads MNIST.
 
+If you installed TinyExp **0.2.1**, use the [source installation](#from-source) for DDPM and Flow Matching. Those two modules were added after that release.
+
 ### From source
 
 For the recipes in this checkout, including MiniMind, use the `dev` branch. With Git, `uv`, and `make` installed:
