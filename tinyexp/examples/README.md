@@ -26,6 +26,7 @@ For help installing the dependencies listed under `Needs`, see [environment setu
 | Continue MiniMind SFT with GRPO | [`minimind/minimind_grpo_exp.py`](minimind/minimind_grpo_exp.py) | four built-in chats or RLAIF JSONL | one BF16-capable CUDA GPU |
 | Continue MiniMind SFT with PPO | [`minimind/minimind_ppo_exp.py`](minimind/minimind_ppo_exp.py) | four built-in chats or RLAIF JSONL | one BF16-capable CUDA GPU |
 | Fine-tune Wan 2.1 T2V 1.3B with LoRA and compare generated videos | [`wan21_lora_exp.py`](wan21_lora_exp.py) | four generated clips or a `video,prompt` CSV | one BF16-capable CUDA GPU |
+| Train 3D Gaussian splats from scratch, render new views and export a splat PLY | [`gaussian_splat_exp.py`](gaussian_splat_exp.py) ([results and gsplat comparison](../../docs/gaussian_splat.md)) | bundled 48px duck, offline-generated 256px duck, or local NeRF Synthetic scene | CPU smoke or one CUDA GPU; no native renderer |
 | Fit a sphere to multi-view silhouettes and RGB images, then export the colored mesh | [`mesh_fit_exp.py`](mesh_fit_exp.py) ([results and commands](../../docs/mesh_fit.md)) | tutorial cow, auto-download or local files | CPU or one CUDA GPU with PyTorch3D |
 | Estimate π with distributed Monte Carlo (`mode=run`); fastest smoke test, no neural network | [`pi_exp.py`](pi_exp.py) | none | CPU |
 | Train ResNet-50 on ImageNet (about 76% top-1 after 90 epochs with DDP); FSDP, HF Accelerate, Redis byte cache, W&B/Trackio logging | [`resnet_exp.py`](resnet_exp.py) | `IMAGENET_HOME` | GPUs (CPU smoke available) |

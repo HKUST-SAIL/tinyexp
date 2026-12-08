@@ -10,7 +10,7 @@
 你可以从 CPU 或单张 GPU 起步，再把研究实验扩展到[多节点训练](docs/running-modes.md#static-ray-cluster)。
 例如，[DeiT-S](docs/vit_tp.md#cross-check-record) 用单节点上的 8 张 H200 GPU 从零训练 17 小时 56 分钟，取得了 79.84% 的 ImageNet Top-1 准确率。
 
-![任务图集：数字与几何图形分类、DINOv1 的无标签裁剪、DDPM 生成的飞机、pix2pix 立面照片、用文字指令编辑的咖啡照片、MiniMind 对话、Wan 视频帧，以及重建的奶牛网格。](docs/assets/task-gallery.svg)
+![任务图集：数字与几何图形分类、DINOv1 的无标签裁剪、DDPM 生成的飞机、pix2pix 立面照片、用文字指令编辑的咖啡照片、MiniMind 对话、Wan 视频帧、用三维高斯渲染的四个玩具鸭新视角，以及重建的奶牛网格。](docs/assets/task-gallery.svg)
 
 <details>
 
@@ -32,7 +32,7 @@
 | 图像编辑 | [pix2pix：从立面标签图生成照片](docs/pix2pix.md) · [InstructPix2Pix LoRA：按指令改图](docs/instruct_pix2pix.md) | pix2pix 演示可用 CPU；LoRA 微调用一张 CUDA GPU |
 | 语言模型微调与对齐 | [MiniMind-3 Dense（64M）](docs/minimind.md) 提供 [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | 一张支持 BF16 的 CUDA GPU |
 | 视频生成 | [Wan 2.1 T2V 1.3B（LoRA）](tinyexp/examples/wan21_lora_exp.py) | 一张支持 BF16 的 CUDA GPU |
-| 3D 重建 | [用 PyTorch3D 从多视角图像拟合网格](docs/mesh_fit.md) | CPU 或一张 CUDA GPU，需安装匹配的 PyTorch3D |
+| 3D 重建 | [从多视角图像训练 3D Gaussian Splatting](docs/gaussian_splat.md) · [用 PyTorch3D 拟合网格](docs/mesh_fit.md) | CPU 跑小例子，单卡训练高分辨率高斯；只有网格示例需要 PyTorch3D |
 
 **读一个精简的训练示例。** [MNIST](tinyexp/examples/mnist_exp.py) 在同一个文件里展示了训练、评估和从检查点恢复训练。[MiniMind SFT](tinyexp/examples/minimind/minimind_sft_exp.py) 展示了用对话数据做监督微调的训练循环。
 
@@ -54,7 +54,7 @@
 
 <a name="video-generation"></a>**视频生成。** 用四段合成视频对 Wan 2.1 做 LoRA 微调，也可以通过带 `video,prompt` 两列的 CSV 提供自己的视频和描述。用相同的提示词和随机种子，分别从基础模型和加载了适配器的模型采样，再比较生成的 MP4 视频。
 
-<a name="3d-reconstruction"></a>**3D 重建。** 在 CPU 上从球面开始，用 12 个视角的奶牛图像拟合形状和顶点颜色，再换个角度查看网格。首页图集从左到右展示目标奶牛、CPU 版结果和 [20 视角全量版结果](docs/mesh_fit.md#full-tutorial-comparison)。
+<a name="3d-reconstruction"></a>**3D 重建。** 首页图集左侧是[单卡 3DGS](docs/gaussian_splat.md#higher-quality-on-one-gpu) 的四个留出视角，训练使用 96 张原生 256×256 图像。想快速试跑，可以选[内置的 48px CPU 版](docs/gaussian_splat.md#run-offline-on-cpu)。右侧的网格示例对比了目标奶牛、CPU 拟合结果和 [20 视角全量版结果](docs/mesh_fit.md#full-tutorial-comparison)。
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="try-mnist-on-cpu"></a>
 

@@ -1,0 +1,85 @@
+# Train 3D Gaussian splats from posed images
+
+Train Gaussian splats from posed images, then render the same four unseen cameras in two settings: a fast offline CPU example and a higher-resolution single-GPU fit. Both use the [same PyTorch trainer](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/gaussian_splat_exp.py) and see only composited RGB images and poses. The toy duck is a ray-traced arrangement of textured ellipsoids; the [small images and cameras](https://github.com/HKUST-SAIL/tinyexp/tree/dev/tinyexp/examples/assets/gaussian_duck) ship with TinyExp.
+
+## Higher quality on one GPU
+
+From the source checkout, generate native **256×256** images (2× supersampling) from 96 training cameras at four elevations. The four test cameras are exactly the ones in the 48px CPU fixture. The first command takes a new output directory; if it already contains a generated scene, skip this command. No downloads or native rasterizer builds are needed.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python scripts/render_gaussian_duck.py output/duck256
+python -m tinyexp.examples.gaussian_splat_exp device=cuda exp_name=duck256_detail \
+    scene_cfg.data_root=output/duck256 scene_cfg.image_size=256 \
+    train_cfg.num_gaussians=1536 train_cfg.steps=12000 train_cfg.pixels_per_step=1024
+python -m tinyexp.examples.gaussian_splat_exp mode=render device=cuda exp_name=duck256_detail
+```
+
+The high-resolution photos are generated from the scene, not enlarged from the CPU inputs. `scene_cfg.image_size` is a downsampling limit; changing it alone on the bundled dataset cannot add detail. Open `output/duck256_detail/comparison.png` for target, nearest training photo and fitted views, or load `scene.ply` in a splat viewer.
+
+![Four 256px held-out views of the duck: targets, the original CPU fit re-rendered at 256px, and the single-GPU fit.](assets/gaussian-splat-duck-gpu.png)
+
+The middle row re-renders the original 96-Gaussian CPU checkpoint at 256px. It is not an enlarged PNG. All rows share the same cameras. The foreground column below scores target pixels with alpha above 0.5, so matching the white background cannot hide missing detail on the duck.
+
+| Fit (seed 42) | Input views | Gaussians / updates | RGB PSNR at 256px | Foreground PSNR | Run time |
+| --- | --- | --- | ---: | ---: | ---: |
+| CPU smoke | 24 × 48px | 96 / 720 | 22.41 dB | 16.57 dB | — |
+| Single H100, short run | 96 × 256px | 768 / 4,400 | 28.24 dB | 23.64 dB | 30 s |
+| **Single H100, gallery** | **96 × 256px** | **1,536 / 12,000** | **29.65 dB** | **24.94 dB** | **68 s** |
+
+Times include training, checkpoint and PLY export, and held-out evaluation, excluding input generation and job startup. Peak CUDA tensor allocation was 183 MiB and 231 MiB respectively (PyTorch 2.7.1+cu126). Copying the nearest of the 96 training photos gives 22.51 dB. On the gallery checkpoint, the CUDA renderer differed from the pinned gsplat CPU reference below by at most `9.54e-7` in RGB on 192 seeded pixels (40 foreground and 8 background per test view). The GPU-exported PLY had the same header and at most `4.77e-7` difference per float versus the gsplat CPU exporter.
+
+## Run offline on CPU
+
+From the [TinyExp source environment](getting-started.md#from-source) with the `pytorch` extra installed:
+
+```bash
+OMP_NUM_THREADS=1 python -m tinyexp.examples.gaussian_splat_exp
+OMP_NUM_THREADS=1 python -m tinyexp.examples.gaussian_splat_exp mode=render
+```
+
+![Four held-out duck views; rows show target images, nearest training images, and the fitted Gaussian scene.](assets/gaussian-splat-duck.png)
+
+Each column shows the same camera. From top to bottom: the **target**, the training photo taken from the **nearest camera center**, and the **trained splats**. On the four 48×48 held-out views, the default seed-42 CPU run reached **22.46 dB RGB PSNR**, versus **18.64 dB** for the nearest photo. This is a single small synthetic scene, not a geometry benchmark.
+
+In `output/gaussian_splat_exp/`:
+
+- `comparison.png` shows the three rows above. `log.txt` records PSNR over all test pixels and views.
+- `last.ckpt` stores the splats, optimizer, sampler state and held-out cameras. `mode=render` writes `render.png` in a fresh process without the original photos. To continue training, set `resume_from` to the checkpoint and increase `train_cfg.steps` (total updates).
+- `scene.ply` contains positions, degree-zero spherical-harmonic colors, opacity logits, log-scales and quaternions. Open it in a Gaussian viewer such as [SuperSplat](https://superspl.at/editor). It has no triangle faces; use the [mesh-fitting example](mesh_fit.md) if you need a triangle mesh.
+
+## Your own cameras or images
+
+For a different render trajectory, set `render_cfg.camera_path` to a NeRF Synthetic camera JSON. It needs `camera_angle_x` and a `frames` list with a `transform_matrix` per frame. Render uses the test image dimensions stored in the checkpoint; `file_path` is unnecessary. For an example of a different trajectory, render the bundled **training** camera poses from the saved splats:
+
+```bash
+python -m tinyexp.examples.gaussian_splat_exp mode=render render_cfg.camera_path=tinyexp/examples/assets/gaussian_duck/transforms_train.json
+```
+
+To train from your own images, set `scene_cfg.data_root` to a local directory with `transforms_train.json` and `transforms_test.json` in the same format. Each frame also needs a `file_path` relative to that directory (extensionless paths use `.png`). Use disjoint train/test photos and poses. Cameras are centered, square-pixel pinholes: horizontal FOV in radians, rigid OpenGL **camera-to-world** matrices, +X right, +Y up, −Z forward. Use consistent image dimensions within a split. RGBA inputs are composited over white; `scene_cfg.image_size` limits the longest edge. Center the object near the world origin at roughly unit scale: initialization is uniform in `[-0.6, 0.6]³`. Uncalibrated phone photos need poses first.
+
+## What matches upstream?
+
+This is a fixed-count, view-independent version of [3D Gaussian Splatting](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/): it learns centers, anisotropic scales, rotations, RGB and opacity from sampled pixels. It does not implement densification, high-order spherical harmonics, or the tiled CUDA renderer. The comparison below checks the numerical building blocks, not the full original training recipe.
+
+The [CPU test](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tests/examples/test_gaussian_splat_exp.py) runs the same seven anisotropic Gaussians, three cameras, RGB targets and three Adam updates on both sides. It uses the unmodified [gsplat v1.5.3 projection functions](https://github.com/nerfstudio-project/gsplat/blob/937e29912570c372bed6747a5c9bf85fed877bae/gsplat/cuda/_torch_impl.py) and [gsplat v0.1.11 scalar rasterizer](https://github.com/nerfstudio-project/gsplat/blob/2ddee2a7d62d079dc2e169b5aca86c795db9753e/gsplat/_torch_impl.py). The latter runs entirely on CPU; its centers are shifted by half a pixel to match the newer coordinate convention. No TinyExp rendering code is used to compute the reference image.
+
+| Compared across the three steps (float32) | Maximum absolute difference observed |
+| --- | ---: |
+| Projected center / inverse covariance | `4.77e-7` / `3.58e-7` |
+| Rendered RGB / L1 loss | `2.98e-7` / `5.96e-8` |
+| Gradient over all five parameter tensors / parameter after Adam | `2.98e-8` / `1.19e-7` |
+
+As a separate end-to-end check, we loaded the **trained 96-Gaussian checkpoint** and rendered all four 48×48 held-out cameras through both implementations. The largest absolute RGB difference over all pixels and channels was **`1.67e-6`** on a `[0, 1]` scale.
+
+The default offline test uses recorded **upstream** tensors. To rerun the comparison against upstream source, fetch these three files; the test verifies their SHA-256 hashes before running the functions. The trained duck PLY also matched the [gsplat v1.5.3 exporter](https://github.com/nerfstudio-project/gsplat/blob/937e29912570c372bed6747a5c9bf85fed877bae/gsplat/exporter.py) byte for byte, and PlayCanvas SplatTransform 3.13.1 imported all 96 splats.
+
+```bash
+export GSPLAT_REFERENCE_DIR="$(mktemp -d)"
+base=https://raw.githubusercontent.com/nerfstudio-project/gsplat
+v153=937e29912570c372bed6747a5c9bf85fed877bae
+v0111=2ddee2a7d62d079dc2e169b5aca86c795db9753e
+curl -fsSL "$base/$v153/gsplat/cuda/_torch_impl.py" -o "$GSPLAT_REFERENCE_DIR/projection.py"
+curl -fsSL "$base/$v0111/gsplat/_torch_impl.py" -o "$GSPLAT_REFERENCE_DIR/legacy_raster.py"
+curl -fsSL "$base/$v153/gsplat/exporter.py" -o "$GSPLAT_REFERENCE_DIR/exporter.py"
+OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' python -m pytest -q -rP tests/examples/test_gaussian_splat_exp.py
+```

@@ -10,7 +10,7 @@ Each `*_exp.py` file keeps the run commands, configuration, and training loop to
 Start on a CPU or a single GPU, then scale your research experiments to [multi-node training](docs/running-modes.md#static-ray-cluster).
 For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 accuracy on ImageNet after training from scratch for 17h 56m on a single node with eight H200 GPUs.
 
-![Task gallery: digit and shape classification, two unlabeled crops for DINOv1, DDPM airplanes, pix2pix facades, a coffee photo edited with InstructPix2Pix, MiniMind chats, Wan video frames, and a reconstructed cow mesh.](docs/assets/task-gallery.svg)
+![Task gallery: digit and shape classification, two unlabeled crops for DINOv1, DDPM airplanes, pix2pix facades, a coffee photo edited with InstructPix2Pix, MiniMind chats, Wan video frames, four new views of a duck rendered with Gaussian splats, and a reconstructed cow mesh.](docs/assets/task-gallery.svg)
 
 <details>
 
@@ -32,7 +32,7 @@ For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 ac
 | Image editing | [Facade labels to photos with pix2pix](docs/pix2pix.md) · [Instruction editing with InstructPix2Pix LoRA](docs/instruct_pix2pix.md) | CPU for the pix2pix demo; one CUDA GPU for LoRA |
 | Language model fine-tuning & alignment | [MiniMind-3 Dense (64M)](docs/minimind.md): [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | One BF16-capable CUDA GPU |
 | Video generation | [Wan 2.1 T2V 1.3B (LoRA)](tinyexp/examples/wan21_lora_exp.py) | One BF16-capable CUDA GPU |
-| 3D reconstruction | [Multi-view mesh fitting with PyTorch3D](docs/mesh_fit.md) | CPU or one CUDA GPU with a matching PyTorch3D build |
+| 3D reconstruction | [3D Gaussian splatting from posed images](docs/gaussian_splat.md) · [Mesh fitting with PyTorch3D](docs/mesh_fit.md) | CPU smoke or one GPU for higher-resolution splats; only mesh fitting needs PyTorch3D |
 
 **Read a minimal trainer:** [MNIST](tinyexp/examples/mnist_exp.py) shows training, evaluation, and checkpoint resume in one file; [MiniMind SFT](tinyexp/examples/minimind/minimind_sft_exp.py) shows the loop for supervised fine-tuning on chat data.
 
@@ -52,7 +52,7 @@ For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 ac
 
 <a name="video-generation"></a>**Video generation.** Fine-tune Wan 2.1 with LoRA on four synthetic clips, or supply your own clips and captions in a `video,prompt` CSV. Sample the base model and the adapter with the same prompt and seed to compare their MP4 outputs.
 
-<a name="3d-reconstruction"></a>**3D reconstruction.** Fit a sphere to a cow from 12 viewpoints on CPU, then inspect its shape and vertex colors from a new angle. The gallery compares the target, the CPU result and the [full 20-view fit](docs/mesh_fit.md#full-tutorial-comparison).
+<a name="3d-reconstruction"></a>**3D reconstruction.** The gallery shows four held-out views from the [single-GPU Gaussian splatting recipe](docs/gaussian_splat.md#higher-quality-on-one-gpu), trained on 96 native 256×256 images. Try the [48px CPU version](docs/gaussian_splat.md#run-offline-on-cpu) for a quick offline run. The adjacent mesh-fitting example compares the target cow, the CPU result and the [full 20-view fit](docs/mesh_fit.md#full-tutorial-comparison).
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a>
 

@@ -1,6 +1,6 @@
 # TinyExp
 
-![TinyExp examples for image classification, generation and editing (facade labels to photos and instruction-based photo editing), language model fine-tuning, video generation, and 3D reconstruction](https://hkust-sail.github.io/tinyexp/assets/task-gallery.svg)
+![TinyExp examples for image classification, generation and editing, language model fine-tuning, video generation, and 3D reconstruction: Gaussian splat views of a toy duck and mesh fits of a cow.](https://hkust-sail.github.io/tinyexp/assets/task-gallery.svg)
 
 Run a PyTorch experiment from the same file that defines its model, data and training loop. Install the training dependencies in an active Python environment and preview an image generation recipe on CPU.
 
