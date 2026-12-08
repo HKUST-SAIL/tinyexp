@@ -10,7 +10,7 @@
 你可以从 CPU 或单张 GPU 起步，再把研究实验扩展到[多节点训练](docs/running-modes.md#static-ray-cluster)。
 例如，[DeiT-S](docs/vit_tp.md#cross-check-record) 用单节点上的 8 张 H200 GPU 从零训练 17 小时 56 分钟，取得了 79.84% 的 ImageNet Top-1 准确率。
 
-![任务图集：数字与几何图形分类、DINOv1 的无标签裁剪、DDPM 生成的飞机、pix2pix 立面照片、用文字指令编辑的咖啡照片、MiniMind 对话、Wan 视频帧、用三维高斯渲染的四个玩具鸭新视角，以及重建的奶牛网格。](docs/assets/task-gallery.svg)
+![任务图集：数字与几何图形分类、DINOv1 的无标签裁剪、DDPM 和 Flow Matching 生成的汽车、pix2pix 立面照片、用文字指令编辑的咖啡照片、MiniMind 对话、Wan 视频帧、用三维高斯渲染的四个玩具鸭新视角，以及重建的奶牛网格。](docs/assets/task-gallery.svg)
 
 <details>
 
@@ -46,7 +46,7 @@
 
 <a name="self-supervised-learning"></a>**自监督学习。** 只有图像、没有标签时，可以用 DINOv1 学习视觉特征：学生网络从同一张图的不同裁剪预测教师网络的输出，教师权重随学生权重滑动平均。预训练结束后，冻结教师骨干，用有标签的数据训练一个线性分类器，衡量特征的分类能力。
 
-<a name="image-generation"></a>**图像生成。** [对比 DDPM 和 Flow Matching 在 CIFAR-10 上的采样](docs/flow_matching.md#cifar-10-results)：看两种方法各自生成的全部 40 张图，再对照 1,000 步去噪和 32 步欧拉积分的代码。也可以用 Improved MeanFlow 通过 1 步和 5 步采样生成指定类别的图像。
+<a name="image-generation"></a>**图像生成。** 首页并排展示两种模型生成的 CIFAR-10 汽车。两者都在单张 RTX 4080 上训练；采样时固定随机种子 42 和引导强度 CFG 3，DDPM 用 1,000 步去噪，Flow Matching 用 32 步欧拉积分。[查看每种方法的全部 40 张样本和复现命令](docs/flow_matching.md#cifar-10-results)。也可以用 Improved MeanFlow 通过 1 步或 5 步采样生成指定类别的图像。
 
 <a name="image-editing"></a>**图像编辑。** 要复现首页图集里的立面照片，可以[把 Facades 标签图转换成照片](docs/pix2pix.md#reproduce-the-published-generator-output)。要用“把照片调成暖棕色”这样的指令编辑原图，可以[比较 InstructPix2Pix 在 LoRA 微调前后的结果](docs/instruct_pix2pix.md)。
 

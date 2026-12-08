@@ -2,6 +2,10 @@
 
 pix2pix takes an RGB label map and generates a 256×256 facade photo. Run these examples from the [TinyExp source environment](getting-started.md#from-source).
 
+![Facade label map, photo generated with the published pix2pix weights, and real target photo.](assets/pix2pix-label-to-photo.jpg)
+
+**Left to right:** input labels, generated facade, real photo. This is the first Facades test pair, edited with the published weights. [Reproduce it on CPU](#reproduce-the-published-generator-output) or [train your own model on one GPU](#train-on-facades-one-gpu).
+
 ## Run on CPU, without downloads
 
 Train on four synthetic pairs, then use the saved model to edit one label map:
@@ -11,7 +15,7 @@ export OMP_NUM_THREADS=1
 python -m tinyexp.examples.pix2pix_exp && python -m tinyexp.examples.pix2pix_exp mode=edit
 ```
 
-Open `output/pix2pix_exp/comparison.png` to see **input labels | generated image | target**. This small run demonstrates the workflow. For the photo shown below, use the pretrained model.
+Open `output/pix2pix_exp/comparison.png` to see **input labels | generated image | target** for a synthetic pair.
 
 ## Reproduce the published generator output
 
@@ -25,8 +29,6 @@ curl -fL https://efrosgans.eecs.berkeley.edu/pix2pix/models-pytorch/facades_labe
 OMP_NUM_THREADS=1 python -m tinyexp.examples.pix2pix_exp mode=edit exp_name=facades_pretrained \
     dataloader_cfg.data_root="$work/facades" edit_cfg.generator_path="$work/generator.pth"
 ```
-
-![Input facade labels, the generated photo and the real photo, from left to right.](assets/pix2pix-label-to-photo.jpg)
 
 The generated photo is `output/facades_pretrained/edited.png`. To edit **your own label map**, add `edit_cfg.label_path=/path/to/label.png` to the same command.
 
