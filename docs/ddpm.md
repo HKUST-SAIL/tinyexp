@@ -6,7 +6,9 @@
 | --- | --- |
 | ![CIFAR-10 DDPM samples with CFG scale 1](assets/ddpm-cifar10-cfg1.png) | ![CIFAR-10 DDPM samples with CFG scale 3](assets/ddpm-cifar10-cfg3.png) |
 
-Each row shows four samples from one class, from airplane to truck. Both grids use the final EMA weights, the same starting noise and 1,000 denoising steps. At CFG 3 the airplane and horse silhouettes are clearer, though several samples remain blurry. The times above are for sampling 40 images on one RTX 4080. A fresh process on the same GPU reproduced the CFG 3 PNG byte for byte.
+Each row shows four samples from one class, from airplane to truck. The **second row of the CFG 3 grid** is the automobile strip in the task gallery. [Compare it side by side with 32-step Flow Matching.](flow_matching.md#cifar-10-results)
+
+Both grids use the final EMA weights, the same starting noise and 1,000 denoising steps. At CFG 3 the airplane and horse silhouettes are clearer, though several samples remain blurry. The times above are for sampling 40 images on one RTX 4080. A fresh process on the same GPU reproduced the CFG 3 PNG byte for byte.
 
 ### CIFAR-10 results
 
