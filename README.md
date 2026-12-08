@@ -10,7 +10,7 @@ Each `*_exp.py` file keeps the run commands, configuration, and training loop to
 Start on a CPU or a single GPU, then scale your research experiments to [multi-node training](docs/running-modes.md#static-ray-cluster).
 For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 accuracy on ImageNet after training from scratch for 17h 56m on a single node with eight H200 GPUs.
 
-![Task gallery: digit and shape classification, DDPM airplanes, pix2pix facades, a coffee photo edited with InstructPix2Pix, MiniMind chats, Wan video frames, and a reconstructed cow mesh.](docs/assets/task-gallery.svg)
+![Task gallery: digit and shape classification, two unlabeled crops for DINOv1, DDPM airplanes, pix2pix facades, a coffee photo edited with InstructPix2Pix, MiniMind chats, Wan video frames, and a reconstructed cow mesh.](docs/assets/task-gallery.svg)
 
 <details>
 
@@ -27,6 +27,7 @@ For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 ac
 | Task | Runnable examples | Hardware to start with |
 | :--- | :--- | :--- |
 | Image classification | [MNIST](#try-mnist-on-cpu) · [ResNet-50 (shapes)](docs/getting-started.md#try-resnet-50-without-imagenet) · [ResNet-50 (ImageNet)](tinyexp/examples/resnet_exp.py) · [DeiT-S](docs/vit_tp.md#usage) | CPU for MNIST and shapes; GPUs for the full ImageNet recipes |
+| Self-supervised learning | [DINOv1: pretrain a ViT and evaluate its frozen features](docs/dinov1.md) | CPU for bundled shapes; CUDA GPUs for ImageNet |
 | Image generation | [Class-conditional DDPM](docs/ddpm.md#full-cifar-10-experiment) · [Conditional Flow Matching](docs/flow_matching.md) · [Improved MeanFlow](docs/meanflow.md) | CPU for bundled shapes or one CUDA GPU for CIFAR-10 |
 | Image editing | [Facade labels to photos with pix2pix](docs/pix2pix.md) · [Instruction editing with InstructPix2Pix LoRA](docs/instruct_pix2pix.md) | CPU for the pix2pix demo; one CUDA GPU for LoRA |
 | Language model fine-tuning & alignment | [MiniMind-3 Dense (64M)](docs/minimind.md): [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | One BF16-capable CUDA GPU |
@@ -40,6 +41,8 @@ For example, [DeiT-S](docs/vit_tp.md#cross-check-record) reached 79.84% top-1 ac
 ## Which recipe should I try?
 
 <a name="image-classification"></a>**Image classification.** Use the ten bundled shapes to check a full training run without a dataset download. Choose MNIST to measure accuracy on held-out digits, or DeiT-S to compare tensor and data parallelism on ImageNet.
+
+<a name="self-supervised-learning"></a>**Self-supervised learning.** Use DINOv1 when you have images without labels. The student learns to match its moving-average teacher across crops of the same image. A separate linear probe measures how well the frozen features distinguish labeled classes.
 
 <a name="image-generation"></a>**Image generation.** [Compare DDPM and Flow Matching on CIFAR-10](docs/flow_matching.md#cifar-10-results): see all 40 samples from each method and the code for 1,000 denoising steps vs. 32 Euler steps. Try Improved MeanFlow to generate a class in one or five steps.
 
