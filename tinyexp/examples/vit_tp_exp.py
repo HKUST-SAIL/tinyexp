@@ -52,7 +52,7 @@ slow shared filesystems; samples stay bit-identical to ``datasets.ImageFolder``.
 Cross-check results (full record in ``docs/vit_tp.md``): TP=2 is numerically
 equivalent to single-rank (CI); the official checkpoint evaluates to 79.82/79.81
 top-1 at tp=1/tp=2 (official 79.8); the full 300-epoch recipe trained from scratch
-(8xH200 DDP via rjob, Redis cache on) reached **79.84% top-1 / 94.99% top-5**
+(8xH200 DDP, Redis cache on) reached **79.84% top-1 / 94.99% top-5**
 (paper: 79.8 / ~95.0).
 
 Not ported: ``HybridEmbed``, distilled models, distillation, ``--cosub``,

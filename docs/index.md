@@ -1,10 +1,11 @@
 # TinyExp
 
-![Task gallery: digit and shape classification, DDPM airplanes, pix2pix facades, a coffee photo edited with InstructPix2Pix, MiniMind chats, Wan video frames, and a reconstructed cow mesh.](assets/task-gallery.svg)
+![Task gallery: digit and shape classification, two unlabeled crops for DINOv1, DDPM airplanes, pix2pix facades, a coffee photo edited with InstructPix2Pix, MiniMind chats, Wan video frames, and a reconstructed cow mesh.](assets/task-gallery.svg)
 
 | What do you want to do? | Start here |
 | --- | --- |
 | Train on CPU | [Classify MNIST digits](getting-started.md#install-and-run-mnist) or [try ResNet-50 on bundled shapes](getting-started.md#try-resnet-50-without-imagenet) |
+| Learn features from unlabeled images | [Pretrain DINOv1 and evaluate the frozen teacher with a linear probe](dinov1.md) |
 | Fine-tune or align a language model | [Train MiniMind on four chats](getting-started.md#fine-tune-minimind-on-one-gpu) or [choose a recipe for chats, ranked replies or rewards](minimind.md) |
 | Compare image generation methods | [Vary DDPM guidance](ddpm.md), [compare Flow Matching with DDPM](flow_matching.md), or [compare one- and five-step Improved MeanFlow samples](meanflow.md#cifar-10-results) |
 | Turn a facade label map into a photograph | [Train pix2pix offline on CPU](pix2pix.md#run-on-cpu-without-downloads) or [reproduce the gallery output with published weights](pix2pix.md#reproduce-the-published-generator-output) |

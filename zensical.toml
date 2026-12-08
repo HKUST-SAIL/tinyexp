@@ -18,6 +18,7 @@ nav = [
         { "Facade labels to photos with pix2pix" = "pix2pix.md" },
         { "Instruction editing with InstructPix2Pix LoRA" = "instruct_pix2pix.md" },
         { "Image classification with DeiT-S" = "vit_tp.md" },
+        { "Self-supervised learning with DINOv1" = "dinov1.md" },
         { "Language model fine-tuning and alignment with MiniMind" = "minimind.md" },
         { "3D reconstruction with PyTorch3D" = "mesh_fit.md" },
     ] },

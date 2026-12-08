@@ -88,7 +88,7 @@ the official 1024 @ 1e-3), and the 8×256=2048 H200 run below used lr 2e-3.
 | L3. Train from scratch | 300 epochs, DDP on 8× H200 | **79.84% top-1 / 94.99% top-5** in 17 h 56 min. The paper reports 79.8% / ~95.0%. |
 | L4. Throughput and memory | Bench mode on 2× RTX 4080 | TP used less memory per GPU and DDP processed more images per second. [Benchmark measurements](#measured-on-2-rtx-4080-deit-s-224-amp) |
 
-The L3 run used rjob, global batch 2048, learning rate `2e-3` and the Redis byte cache. Each epoch took about 3.5 minutes including full validation. Top-1 accuracy rose from 58.6% at epoch 45 to 69.7% at 113, 74.1% at 181, 78.4% at 249 and 79.84% at 299. `output/vit_tp_l3_h200/` holds the per-epoch `log.txt` and the `last.ckpt` and `best.ckpt` checkpoints in official fused-QKV layout.
+The L3 run, global batch 2048, learning rate `2e-3` and the Redis byte cache. Each epoch took about 3.5 minutes including full validation. Top-1 accuracy rose from 58.6% at epoch 45 to 69.7% at 113, 74.1% at 181, 78.4% at 249 and 79.84% at 299. `output/vit_tp_l3_h200/` holds the per-epoch `log.txt` and the `last.ckpt` and `best.ckpt` checkpoints in official fused-QKV layout.
 
 Two engine hardenings landed with this example, each held by a regression test:
 `DDPAccelerator.reduce` stages CPU tensors through the device so nccl

@@ -14,6 +14,7 @@ For help installing the dependencies listed under `Needs`, see [environment setu
 | You want to... | Start from | Data | Hardware |
 | --- | --- | --- | --- |
 | Train an MNIST baseline or use it as a template; checkpoints, resume, W&B/Trackio logging | [`mnist_exp.py`](mnist_exp.py) | auto-download | CPU, or GPUs with DDP |
+| Start a self-supervised learning experiment: DINOv1 pretraining and frozen-teacher linear evaluation | [`self_supervised/dinov1_exp.py`](self_supervised/dinov1_exp.py) ([recipe](../../docs/dinov1.md)) | unlabeled images for pretraining; labeled splits for the probe; bundled shapes for both | CPU smoke or CUDA DDP |
 | Train a class-conditional DDPM from scratch and sample images from an EMA checkpoint | [`ddpm_exp.py`](ddpm_exp.py) ([upstream comparison](../../docs/ddpm.md)) | five bundled shape images or 32×32 CIFAR-10 | CPU smoke or one CUDA GPU |
 | Learn a class-conditional velocity field and generate images with fixed-step Euler integration | [`flow_matching_exp.py`](flow_matching_exp.py) ([upstream comparison](../../docs/flow_matching.md#upstream-numerical-comparison)) | five bundled shape images or 32×32 CIFAR-10 | CPU smoke or one CUDA GPU |
 | Generate class-conditional images in one or five steps with Improved MeanFlow | [`meanflow/meanflow_exp.py`](meanflow/meanflow_exp.py) ([upstream comparison](../../docs/meanflow.md#upstream-numerical-comparison)) | five bundled shape images or 32×32 CIFAR-10 | CPU smoke or one CUDA GPU |

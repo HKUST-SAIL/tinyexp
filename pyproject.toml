@@ -1,7 +1,7 @@
 [project]
 name = "TinyExp"
 version = "0.2.2"
-description = "Minimal one-file PyTorch examples for image classification, generation and editing, language model fine-tuning, video generation, and 3D reconstruction."
+description = "Minimal one-file PyTorch examples for image classification, generation and editing, self-supervised learning, language model fine-tuning, video generation, and 3D reconstruction."
 authors = [{ name = "Zeming LI", email = "zane.li@connect.ust.hk" }]
 readme = "README.pypi.md"
 license = { file = "LICENSE" }
@@ -60,6 +60,7 @@ pytorch = [
     "pillow>=11.3; python_version >= '3.14'",
 ]
 vit = [
+    # DINOv1 reuses timm's ViT blocks and patch embedding for multi-crop pretraining.
     # vit_tp_exp example: data pipeline (Mixup/RandAugment), losses, scheduler, and
     # DropPath/trunc_normal_ used by the ported DeiT model. The model itself is
     # ported verbatim from timm 0.3.2 into tinyexp/examples/vit_tp_exp.py.

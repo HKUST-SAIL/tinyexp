@@ -10,7 +10,7 @@
 你可以从 CPU 或单张 GPU 起步，再把研究实验扩展到[多节点训练](docs/running-modes.md#static-ray-cluster)。
 例如，[DeiT-S](docs/vit_tp.md#cross-check-record) 用单节点上的 8 张 H200 GPU 从零训练 17 小时 56 分钟，取得了 79.84% 的 ImageNet Top-1 准确率。
 
-![任务图集：数字与几何图形分类、DDPM 生成的飞机、pix2pix 立面照片、用文字指令编辑的咖啡照片、MiniMind 对话、Wan 视频帧，以及重建的奶牛网格。](docs/assets/task-gallery.svg)
+![任务图集：数字与几何图形分类、DINOv1 的无标签裁剪、DDPM 生成的飞机、pix2pix 立面照片、用文字指令编辑的咖啡照片、MiniMind 对话、Wan 视频帧，以及重建的奶牛网格。](docs/assets/task-gallery.svg)
 
 <details>
 
@@ -27,6 +27,7 @@
 | 任务 | 可运行示例 | 起步硬件 |
 | :--- | :--- | :--- |
 | 图像分类 | [MNIST](#try-mnist-on-cpu) · [ResNet-50（几何图形）](docs/getting-started.md#try-resnet-50-without-imagenet) · [ResNet-50（ImageNet）](tinyexp/examples/resnet_exp.py) · [DeiT-S](docs/vit_tp.md#usage) | MNIST 和几何图形示例可用 CPU，完整 ImageNet 实验需要 GPU |
+| 自监督学习 | [DINOv1：预训练 ViT，线性评估冻结特征](docs/dinov1.md) | 内置几何图形可用 CPU，ImageNet 训练使用 CUDA GPU |
 | 图像生成 | [类别条件 DDPM](docs/ddpm.md#full-cifar-10-experiment) · [Conditional Flow Matching](docs/flow_matching.md) · [Improved MeanFlow](docs/meanflow.md) | 内置几何图形示例可用 CPU，CIFAR-10 实验需要一张支持 CUDA 的 GPU |
 | 图像编辑 | [pix2pix：从立面标签图生成照片](docs/pix2pix.md) · [InstructPix2Pix LoRA：按指令改图](docs/instruct_pix2pix.md) | pix2pix 演示可用 CPU；LoRA 微调用一张 CUDA GPU |
 | 语言模型微调与对齐 | [MiniMind-3 Dense（64M）](docs/minimind.md) 提供 [SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [LoRA](tinyexp/examples/minimind/minimind_lora_exp.py) · [DPO](tinyexp/examples/minimind/minimind_dpo_exp.py) · [GRPO](tinyexp/examples/minimind/minimind_grpo_exp.py) · [PPO](tinyexp/examples/minimind/minimind_ppo_exp.py) | 一张支持 BF16 的 CUDA GPU |
@@ -42,6 +43,8 @@
 ## 从哪个示例开始？
 
 <a name="image-classification"></a>**图像分类。** 用十张内置几何图就能验证完整的训练流程，省去下载数据集的步骤。想在留出的手写数字上测准确率，可以选 MNIST。想在 ImageNet 上比较张量并行和数据并行，可以选 DeiT-S。
+
+<a name="self-supervised-learning"></a>**自监督学习。** 只有图像、没有标签时，可以用 DINOv1 学习视觉特征：学生网络从同一张图的不同裁剪预测教师网络的输出，教师权重随学生权重滑动平均。预训练结束后，冻结教师骨干，用有标签的数据训练一个线性分类器，衡量特征的分类能力。
 
 <a name="image-generation"></a>**图像生成。** [对比 DDPM 和 Flow Matching 在 CIFAR-10 上的采样](docs/flow_matching.md#cifar-10-results)：看两种方法各自生成的全部 40 张图，再对照 1,000 步去噪和 32 步欧拉积分的代码。也可以用 Improved MeanFlow 通过 1 步和 5 步采样生成指定类别的图像。
 
