@@ -1,24 +1,29 @@
 <a name="tinyexp"></a>
 
-# TinyExp — 麻雀虽小，五脏俱全
+# TinyExp
 
 [English](README.md) · 简体中文
 
-精简的单文件 PyTorch 示例，读得懂，一条命令就能跑。
+在同一个 PyTorch 文件里读训练循环、改配置、跑实验。
 
-每个 `*_exp.py` 文件都把运行命令、配置和训练循环放在一起。可以先看看 [MNIST 示例](tinyexp/examples/mnist_exp.py)。
-你可以从 CPU 或单张 GPU 起步，再把研究实验扩展到[多节点训练](docs/running-modes.md#static-ray-cluster)。
-例如，[DeiT-S](docs/vit_tp.md#cross-check-record) 用单节点上的 8 张 H200 GPU 从零训练 17 小时 56 分钟，取得了 79.84% 的 ImageNet Top-1 准确率。
+[DDPM 与 Flow Matching 对比](docs/flow_matching.md#cifar-10-results) · [LoRA 微调 64M 语言模型](docs/minimind.md#train-and-merge-a-lora-adapter) · [3D Gaussian Splatting](docs/gaussian_splat.md)
 
-![任务图集：数字与几何图形分类、DINOv1 的无标签裁剪、DDPM 和 Flow Matching 生成的汽车、pix2pix 立面照片、用文字指令编辑的咖啡照片、MiniMind 对话、Wan 视频帧、用三维高斯渲染的四个玩具鸭新视角，以及重建的奶牛网格。](docs/assets/task-gallery.svg)
+<a name="reconstruct-a-3d-duck-on-your-cpu"></a>
 
-<details>
+## 在 CPU 上重建一只 3D 小鸭
 
-<summary>预览内置的 Wan 训练片段</summary>
+用 24 张玩具鸭的小图拟合 96 个三维高斯。上排是没参与训练的四个视角，下排是模型从相同角度画出的结果。
 
-![一个薄荷绿圆盘在深蓝色背景上从左向右滑动。](docs/assets/wan-demo-training-clip.gif)
+[![上排是玩具鸭的四个参考视角，下排是 CPU 训练后从相同角度渲染的结果。](docs/assets/gaussian-splat-duck-cpu-views.png)](docs/gaussian_splat.md#run-offline-on-cpu)
 
-</details>
+**用 CPU 试跑。** 安装包内置了图像和相机位姿，不用另下数据集或预训练权重。
+
+```bash
+python -m pip install "tinyexp[pytorch]>=0.2.3"
+python -m tinyexp.examples.gaussian_splat_exp
+```
+
+打开 `output/gaussian_splat_exp/comparison.png` 就能看到自己的对比图；同目录下的 `scene.ply` 可以用 3D 高斯查看器打开。[读训练代码](tinyexp/examples/gaussian_splat_exp.py) · [换个相机角度渲染](docs/gaussian_splat.md#your-own-cameras-or-images)
 
 <a name="pick-a-task"></a><a name="example-experiments"></a><a name="run-a-recipe"></a>
 
@@ -38,11 +43,18 @@
 
 [全部示例与硬件要求](tinyexp/examples/README.md) · [在 CPU 上用分布式蒙特卡洛法估算 π](tinyexp/examples/pi_exp.py)
 
+<details>
+<summary>展开任务图集</summary>
+
+![任务图集：图像分类、DINOv1 裁剪、DDPM 和 Flow Matching 采样、照片编辑、MiniMind 对话、Wan 视频帧、三维高斯和重建网格。](docs/assets/task-gallery.svg)
+
+</details>
+
 <a name="which-recipe-should-i-try"></a>
 
 ## 从哪个示例开始？
 
-<a name="image-classification"></a>**图像分类。** 用十张内置几何图就能验证完整的训练流程，省去下载数据集的步骤。想在留出的手写数字上测准确率，可以选 MNIST。想在 ImageNet 上比较张量并行和数据并行，可以选 DeiT-S。
+<a name="image-classification"></a>**图像分类。** 十张内置几何图不用下载数据集；想在留出的手写数字上测准确率，可以选 MNIST。要比较张量并行和数据并行，可以看 [DeiT-S](docs/vit_tp.md#cross-check-record)：用 8 张 H200 训练 17 小时 56 分钟，取得了 79.84% 的 ImageNet Top-1 准确率。[多节点训练](docs/running-modes.md#static-ray-cluster)
 
 <a name="self-supervised-learning"></a>**自监督学习。** 只有图像、没有标签时，可以用 DINOv1 学习视觉特征：学生网络从同一张图的不同裁剪预测教师网络的输出，教师权重随学生权重滑动平均。预训练结束后，冻结教师骨干，用有标签的数据训练一个线性分类器，衡量特征的分类能力。
 
@@ -52,7 +64,7 @@
 
 <a name="language-model-fine-tuning-and-alignment"></a>**语言模型。** 可以先用 SFT 在四条示例对话上微调并保存检查点。LoRA 用于训练和合并小型适配器。如果手头有成对的回复和偏好标注，可以选 DPO。如果要用奖励模型训练，可以选 GRPO 或 PPO。
 
-<a name="video-generation"></a>**视频生成。** 用四段合成视频对 Wan 2.1 做 LoRA 微调，也可以通过带 `video,prompt` 两列的 CSV 提供自己的视频和描述。用相同的提示词和随机种子，分别从基础模型和加载了适配器的模型采样，再比较生成的 MP4 视频。
+<a name="video-generation"></a>**视频生成。** 用四段合成视频（[预览其中一段](docs/assets/wan-demo-training-clip.gif)）对 Wan 2.1 做 LoRA 微调，也可以通过带 `video,prompt` 两列的 CSV 提供自己的视频和描述。用相同的提示词和随机种子，分别从基础模型和加载了适配器的模型采样，再比较生成的 MP4 视频。
 
 <a name="3d-reconstruction"></a>**3D 重建。** 首页图集左侧是[单卡 3DGS](docs/gaussian_splat.md#higher-quality-on-one-gpu) 的四个留出视角，训练使用 96 张原生 256×256 图像。想快速试跑，可以选[内置的 48px CPU 版](docs/gaussian_splat.md#run-offline-on-cpu)。右侧的网格示例对比了目标奶牛、CPU 拟合结果和 [20 视角全量版结果](docs/mesh_fit.md#full-tutorial-comparison)。
 
@@ -62,7 +74,7 @@
 
 ```bash
 pip install "tinyexp[pytorch]"
-python -m tinyexp.examples.mnist_exp
+python -m tinyexp.examples.mnist_exp launcher=mp
 ```
 
 首次运行时会下载 MNIST 数据集。训练三个 epoch 后，可以在 `./output/mnist_exp/log.txt` 查看测试准确率，同一目录下的 `best.ckpt` 保存了表现最好的模型。更多操作见

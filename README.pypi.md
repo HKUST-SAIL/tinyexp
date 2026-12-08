@@ -1,11 +1,25 @@
 # TinyExp
 
-![TinyExp examples for image classification, generation and editing, language model fine-tuning, video generation, and 3D reconstruction: Gaussian splat views of a toy duck and mesh fits of a cow.](https://hkust-sail.github.io/tinyexp/assets/task-gallery.svg)
+Read the training loop, change a setting and rerun the same PyTorch file.
 
-Run a PyTorch experiment from the same file that defines its model, data and training loop. Install the training dependencies in an active Python environment and preview an image generation recipe on CPU.
+## Reconstruct a 3D duck on your CPU
+
+![Four held-out views of the toy duck (top) and the CPU model's reconstructions (bottom).](https://raw.githubusercontent.com/HKUST-SAIL/tinyexp/v0.2.3/docs/assets/gaussian-splat-duck-cpu-views.png)
+
+Train 96 Gaussian splats on 24 images and render four unseen views. The images and camera poses ship in the package; no extra datasets or pretrained weights are needed.
 
 ```bash
-python -m pip install "tinyexp[pytorch]"
+python -m pip install "tinyexp[pytorch]>=0.2.3"
+python -m tinyexp.examples.gaussian_splat_exp
+```
+
+Open `output/gaussian_splat_exp/comparison.png` to see the results. The same directory contains `scene.ply` for a Gaussian splat viewer. [Read the trainer](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/gaussian_splat_exp.py) · [Try other camera angles](https://hkust-sail.github.io/tinyexp/gaussian_splat/#your-own-cameras-or-images)
+
+## Try image generation
+
+With the same installation, preview either image generation recipe on CPU:
+
+```bash
 python -m tinyexp.examples.ddpm_exp mode=help
 python -m tinyexp.examples.flow_matching_exp mode=help
 ```

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.3] - 2026-12-08
+
+### Added
+
+- Reconstruct a toy duck on CPU with 3D Gaussian Splatting. The wheel includes all 24 training images, four held-out views and their camera poses, and the example exports a comparison image and a splat PLY.
+- Run the pix2pix, InstructPix2Pix LoRA and DINOv1 recipes from the package.
+
+### Changed
+
+- Feature the two-command CPU duck quickstart on GitHub and PyPI. The release check trains it from the installed wheel and verifies both output files before upload.
+- Compare DDPM and Flow Matching samples side by side with the same CIFAR-10 U-Net and training budget.
+
 ## [0.2.2] - 2026-12-07
 
 ### Added

@@ -26,3 +26,6 @@ for field in ("Homepage", "Documentation"):
 PY
 "$python_bin" -m tinyexp.examples.ddpm_exp mode=help
 "$python_bin" -m tinyexp.examples.flow_matching_exp mode=help
+OMP_NUM_THREADS=1 "$python_bin" -m tinyexp.examples.gaussian_splat_exp
+test -s output/gaussian_splat_exp/comparison.png
+test -s output/gaussian_splat_exp/scene.ply
