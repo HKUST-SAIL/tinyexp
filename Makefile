@@ -7,7 +7,7 @@ install: ## Install core dependencies while preserving machine-selected optional
 	@uv run pre-commit install
 
 .PHONY: install-pytorch
-install-pytorch: install-without-pytorch ## Install PyTorch for this machine, with optional EXTRAS=video,vit
+install-pytorch: install-without-pytorch ## Install PyTorch for this machine (EXTRAS=vit for tests, EXTRAS=vit,video for video tests)
 	@uv pip install --python "$${UV_PROJECT_ENVIRONMENT:-.venv}" --torch-backend auto -e '.[$(EXTRAS)]'
 
 .PHONY: install-without-pytorch
@@ -39,8 +39,19 @@ test_coverage_args := --cov --cov-config=pyproject.toml --cov-report=
 endif
 test_pytest = $(test_coverage_env) RAY_ENABLE_UV_RUN_RUNTIME_ENV=0 uv run python -m pytest -p no:cacheprovider $(test_coverage_args)
 
+.PHONY: check-test-deps
+check-test-deps:
+	@uv run python -c 'from importlib.util import find_spec; \
+		missing = [name for name in ("torch", "torchvision", "timm") if find_spec(name) is None]; \
+		raise SystemExit("Missing test dependencies: " + ", ".join(missing) if missing else 0)' || { \
+		printf '%s\n' \
+			'For a fresh test environment: make install-pytorch EXTRAS=vit' \
+			"With compatible PyTorch already installed: uv pip install --python \"$${UV_PROJECT_ENVIRONMENT:-.venv}\" -e '.[vit]'" >&2; \
+		exit 1; \
+	}
+
 .PHONY: test-fast $(test_shards)
-test-fast: ## Run the full test suite in parallel without coverage
+test-fast: check-test-deps ## Run the test suite in parallel without coverage (requires EXTRAS=vit)
 	@$(MAKE) -j3 $(test_shards)
 
 test-fast-help:
@@ -55,7 +66,7 @@ test-fast-rest:
 		--deselect=$(test_ray_redis)
 
 .PHONY: test
-test: ## Run the full test suite in parallel and write coverage.xml
+test: check-test-deps ## Run the test suite in parallel and write coverage.xml (requires EXTRAS=vit)
 	@coverage_dir=$$(mktemp -d) && \
 		trap 'rm -rf "$$coverage_dir"' EXIT && \
 		$(MAKE_COMMAND) -j3 $(test_shards) test_coverage_dir="$$coverage_dir" && \

@@ -68,22 +68,24 @@ Install the core environment and pre-commit hooks:
 make install
 ```
 
-`make install` preserves any optional accelerator packages already selected for the machine. For a fresh test
-environment, install the `vit` and `video` extras with automatic PyTorch backend selection.
+`make install` installs the core dependencies and preserves machine-specific accelerator packages. For a fresh
+checkout, install the `vit` extra with automatic PyTorch backend selection before running `make test-fast` or
+`make test`. The extra includes PyTorch and `timm`, which the DINOv1 and ViT tests need.
 
 ```bash
-make install-pytorch EXTRAS=vit,video
-source .venv/bin/activate
+make install-pytorch EXTRAS=vit
 ```
 
-For a preselected CUDA, ROCm, or vendor build, use `make install` (or `make install-without-pytorch`) and install
-`torch`, `torchvision`, and `accelerate` together for that backend. Ordinary `uv run` keeps these optional packages;
-you do not need to repeat `--no-sync`. Avoid `uv sync` without `--inexact` in that environment. For Ray, launch with
-the active environment’s `python`; see [backend setup](docs/running-modes.md#common-requirements) and
-[Ray’s interaction with `uv run`](docs/running-modes.md#local-ray-workers).
+If you already installed compatible PyTorch and TorchVision builds in the project environment (for example,
+specific CUDA, ROCm, or vendor builds), add the `vit` extra without selecting a different backend:
 
-If the project environment already has a compatible PyTorch stack, add the example extras for the test suite with
-`uv pip install --python .venv -e '.[vit,video]'`. This keeps compatible installed builds.
+```bash
+uv pip install --python "${UV_PROJECT_ENVIRONMENT:-.venv}" -e '.[vit]'
+```
+
+For details on setting up those builds, see [backend setup](docs/running-modes.md#common-requirements).
+Ordinary `uv run` keeps optional packages; avoid `uv sync` without `--inexact` in that environment.
+Use `EXTRAS=vit,video` (or `'.[vit,video]'` with `uv pip install`) to also enable the optional video and diffusion tests.
 
 4. If you set up the environment without `make install`, install the pre-commit hooks separately:
 
@@ -119,6 +121,13 @@ groups and combine their results into `coverage.xml` with:
 
 ```bash
 make test
+```
+
+Both targets check for PyTorch, TorchVision and `timm` in the project environment before starting the test suite.
+If you cannot install `timm`, you can still run individual tests that do not need it, for example:
+
+```bash
+uv run python -m pytest tests/tiny_engine/test_cpu_accelerator_unit.py
 ```
 
 9. Before raising a pull request you should also run tox.
