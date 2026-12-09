@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.2.3] - 2026-12-08
+## [0.2.3] - 2026-12-09
 
 ### Added
 
@@ -9,8 +9,13 @@
 
 ### Changed
 
-- Feature the two-command CPU duck quickstart on GitHub and PyPI. The release check trains it from the installed wheel and verifies both output files before upload.
+- Group the CPU duck and MNIST quickstarts together in both GitHub READMEs, with one task table for choosing a recipe and its hardware.
+- Check the CPU duck from the installed wheel and verify its comparison image and splat PLY before upload.
 - Compare DDPM and Flow Matching samples side by side with the same CIFAR-10 U-Net and training budget.
+
+### Fixed
+
+- Locate the bundled duck camera poses from the installed package when rendering from outside the checkout. Keep MNIST on a single CPU training process when following the batch-size walkthrough.
 
 ## [0.2.2] - 2026-12-07
 

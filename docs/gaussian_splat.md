@@ -30,10 +30,9 @@ Times include training, checkpoint and PLY export, and held-out evaluation, excl
 
 ## Run offline on CPU
 
-The 24 training images and four held-out views are included in TinyExp 0.2.3 and later. Install once, then train on CPU without further downloads:
+Use the [source installation](getting-started.md#from-source) or the `pytorch` extra of TinyExp 0.2.3 or later. The 24 training images and four held-out views are bundled. From any writable directory, train on CPU without further downloads:
 
 ```bash
-python -m pip install "tinyexp[pytorch]>=0.2.3"
 python -m tinyexp.examples.gaussian_splat_exp
 ```
 
@@ -49,11 +48,14 @@ In `output/gaussian_splat_exp/`:
 
 ## Your own cameras or images
 
-For a different render trajectory, set `render_cfg.camera_path` to a NeRF Synthetic camera JSON. It needs `camera_angle_x` and a `frames` list with a `transform_matrix` per frame. Render uses the test image dimensions stored in the checkpoint; `file_path` is unnecessary. For an example of a different trajectory, render the bundled **training** camera poses from the saved splats:
+From the directory where you trained the CPU duck, render the 24 training views instead of the four held-out views. Look up the camera file in the installed package so the command also works outside a source checkout:
 
 ```bash
-python -m tinyexp.examples.gaussian_splat_exp mode=render render_cfg.camera_path=tinyexp/examples/assets/gaussian_duck/transforms_train.json
+duck_assets=$(python -c 'from importlib.resources import files; print(files("tinyexp.examples") / "assets/gaussian_duck")')
+python -m tinyexp.examples.gaussian_splat_exp mode=render "render_cfg.camera_path='$duck_assets/transforms_train.json'"
 ```
+
+Open `output/gaussian_splat_exp/render.png` for the new grid. To use your own camera trajectory, replace the JSON path with yours. It needs `camera_angle_x` and a `frames` list with a `transform_matrix` per frame. Rendering uses the test image dimensions stored in the checkpoint; `file_path` is unnecessary.
 
 To train from your own images, set `scene_cfg.data_root` to a local directory with `transforms_train.json` and `transforms_test.json` in the same format. Each frame also needs a `file_path` relative to that directory (extensionless paths use `.png`). Use disjoint train/test photos and poses. Cameras are centered, square-pixel pinholes: horizontal FOV in radians, rigid OpenGL **camera-to-world** matrices, +X right, +Y up, −Z forward. Use consistent image dimensions within a split. RGBA inputs are composited over white; `scene_cfg.image_size` limits the longest edge. Center the object near the world origin at roughly unit scale: initialization is uniform in `[-0.6, 0.6]³`. Uncalibrated phone photos need poses first.
 
