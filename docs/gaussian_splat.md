@@ -30,11 +30,10 @@ Times include training, checkpoint and PLY export, and held-out evaluation, excl
 
 ## Run offline on CPU
 
-From the [TinyExp source environment](getting-started.md#from-source) with the `pytorch` extra installed:
+Use the [source installation](getting-started.md#from-source) or the `pytorch` extra of TinyExp 0.2.3 or later. The 24 training images and four held-out views are bundled. From any writable directory, train on CPU without further downloads:
 
 ```bash
-OMP_NUM_THREADS=1 python -m tinyexp.examples.gaussian_splat_exp
-OMP_NUM_THREADS=1 python -m tinyexp.examples.gaussian_splat_exp mode=render
+python -m tinyexp.examples.gaussian_splat_exp
 ```
 
 ![Four held-out duck views; rows show target images, nearest training images, and the fitted Gaussian scene.](assets/gaussian-splat-duck.png)
@@ -44,16 +43,19 @@ Each column shows the same camera. From top to bottom: the **target**, the train
 In `output/gaussian_splat_exp/`:
 
 - `comparison.png` shows the three rows above. `log.txt` records PSNR over all test pixels and views.
-- `last.ckpt` stores the splats, optimizer, sampler state and held-out cameras. `mode=render` writes `render.png` in a fresh process without the original photos. To continue training, set `resume_from` to the checkpoint and increase `train_cfg.steps` (total updates).
+- `last.ckpt` stores the splats, optimizer, sampler state and held-out cameras. Run `python -m tinyexp.examples.gaussian_splat_exp mode=render` to write `render.png` in a fresh process without the original photos. To continue training, set `resume_from` to the checkpoint and increase `train_cfg.steps` (total updates).
 - `scene.ply` contains positions, degree-zero spherical-harmonic colors, opacity logits, log-scales and quaternions. Open it in a Gaussian viewer such as [SuperSplat](https://superspl.at/editor). It has no triangle faces; use the [mesh-fitting example](mesh_fit.md) if you need a triangle mesh.
 
 ## Your own cameras or images
 
-For a different render trajectory, set `render_cfg.camera_path` to a NeRF Synthetic camera JSON. It needs `camera_angle_x` and a `frames` list with a `transform_matrix` per frame. Render uses the test image dimensions stored in the checkpoint; `file_path` is unnecessary. For an example of a different trajectory, render the bundled **training** camera poses from the saved splats:
+From the directory where you trained the CPU duck, render the 24 training views instead of the four held-out views. Look up the camera file in the installed package so the command also works outside a source checkout:
 
 ```bash
-python -m tinyexp.examples.gaussian_splat_exp mode=render render_cfg.camera_path=tinyexp/examples/assets/gaussian_duck/transforms_train.json
+duck_assets=$(python -c 'from importlib.resources import files; print(files("tinyexp.examples") / "assets/gaussian_duck")')
+python -m tinyexp.examples.gaussian_splat_exp mode=render "render_cfg.camera_path='$duck_assets/transforms_train.json'"
 ```
+
+Open `output/gaussian_splat_exp/render.png` for the new grid. To use your own camera trajectory, replace the JSON path with yours. It needs `camera_angle_x` and a `frames` list with a `transform_matrix` per frame. Rendering uses the test image dimensions stored in the checkpoint; `file_path` is unnecessary.
 
 To train from your own images, set `scene_cfg.data_root` to a local directory with `transforms_train.json` and `transforms_test.json` in the same format. Each frame also needs a `file_path` relative to that directory (extensionless paths use `.png`). Use disjoint train/test photos and poses. Cameras are centered, square-pixel pinholes: horizontal FOV in radians, rigid OpenGL **camera-to-world** matrices, +X right, +Y up, −Z forward. Use consistent image dimensions within a split. RGBA inputs are composited over white; `scene_cfg.image_size` limits the longest edge. Center the object near the world origin at roughly unit scale: initialization is uniform in `[-0.6, 0.6]³`. Uncalibrated phone photos need poses first.
 

@@ -1,6 +1,6 @@
 [project]
 name = "TinyExp"
-version = "0.2.2"
+version = "0.2.3"
 description = "Minimal one-file PyTorch examples for image classification, generation and editing, self-supervised learning, language model fine-tuning, video generation, and 3D reconstruction."
 authors = [{ name = "Zeming LI", email = "zane.li@connect.ust.hk" }]
 readme = "README.pypi.md"

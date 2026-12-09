@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.3] - 2026-12-09
+
+### Added
+
+- Reconstruct a toy duck on CPU with 3D Gaussian Splatting. The wheel includes all 24 training images, four held-out views and their camera poses, and the example exports a comparison image and a splat PLY.
+- Run the pix2pix, InstructPix2Pix LoRA and DINOv1 recipes from the package.
+
+### Changed
+
+- Group the CPU duck and MNIST quickstarts together in both GitHub READMEs, with one task table for choosing a recipe and its hardware.
+- Check the CPU duck from the installed wheel and verify its comparison image and splat PLY before upload.
+- Compare DDPM and Flow Matching samples side by side with the same CIFAR-10 U-Net and training budget.
+
+### Fixed
+
+- Locate the bundled duck camera poses from the installed package when rendering from outside the checkout. Keep MNIST on a single CPU training process when following the batch-size walkthrough.
+
 ## [0.2.2] - 2026-12-07
 
 ### Added
