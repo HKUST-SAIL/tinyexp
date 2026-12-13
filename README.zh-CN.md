@@ -8,13 +8,13 @@
 
 每个实验的运行命令、配置和训练循环都在同一个 Python 文件里。先跑通，再从命令行查看配置、改一个参数，对比结果。像 MNIST 这样的实验，还能从 CPU 切换到多卡训练，无需改写训练循环。
 
-**快速体验：在 CPU 上重建一只 3D 小鸭**
+**快速体验：在 CPU 上用 96 个三维高斯重建小鸭**
 
 ![左侧是 24 张训练图中的 4 张。右侧是模型从四个没见过的角度逐渐还原小鸭的过程。](docs/assets/gaussian-splat-training.gif)
 
 **从没见过的角度，模型能画出这只小鸭吗？** 左侧是 24 张训练图中的 4 张。右侧展示训练过程中，模型如何逐渐还原四个新视角。
 
-[CPU 实测 9.65 秒](docs/gaussian_splat.md#run-offline-on-cpu)，不含安装时间 · [用 Colab 在线运行](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [本地离线运行](#reconstruct-a-3d-duck-on-your-cpu)
+[在 Colab 旋转相机](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [本地离线运行，安装后约 10 秒](#reconstruct-a-3d-duck-on-your-cpu) · [读中文教程](docs/gaussian_splat.zh-CN.md)
 
 <p align="center">
   <a href="#cpu-quickstart"><img src="docs/assets/preview-mnist.png" width="140" alt="用 CPU 识别手写数字：数字 7 示意图"></a>
@@ -84,7 +84,7 @@ python -m pip install "tinyexp[pytorch]>=0.2.3"
 python -m tinyexp.examples.gaussian_splat_exp
 ```
 
-打开 `output/gaussian_splat_exp/comparison.png`。和最接近的训练图（中排）相比，重建图（下排）是不是更像目标图（上排）？[对比 120 步和 720 步](docs/gaussian_splat.md#compare-120-and-720-steps) · [Notebook](notebooks/gaussian_splat.ipynb) · [读代码](tinyexp/examples/gaussian_splat_exp.py)
+打开 `output/gaussian_splat_exp/comparison.png`。和最接近的训练图（中排）相比，重建图（下排）是不是更像目标图（上排）？[对比 120 步和 720 步](docs/gaussian_splat.zh-CN.md#多训练-600-步有什么变化) · [Notebook](notebooks/gaussian_splat.ipynb) · [读代码](tinyexp/examples/gaussian_splat_exp.py)
 
 **图像生成：采样 1,000 步和 32 步，效果有什么不同？** DDPM 和 Flow Matching 是两种不同的方法。两个模型使用相同网络和训练预算，在一张 RTX 4080 上各训练了约 41 分钟。
 

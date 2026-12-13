@@ -12,9 +12,9 @@ Each recipe keeps its commands, configuration and training loop in one Python fi
 
 ![Four of 24 training images on the left. On the right, the model learns to render the duck from four unseen angles.](docs/assets/gaussian-splat-training.gif)
 
-**Can a model draw a duck from an angle it has never seen?** The left shows four of 24 training images. On the right, four new views take shape as the model learns.
+**Can a model draw a duck from an angle it has never seen?** On the left are four of 24 training images. On the right, 96 Gaussian splats gradually reproduce four new views.
 
-[9.65 s on CPU](docs/gaussian_splat.md#run-offline-on-cpu) after installation · [Run in Colab without a local install](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [Run offline](#reconstruct-a-3d-duck-on-your-cpu)
+[Orbit the duck in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [Run offline in about 10 s after installation](#reconstruct-a-3d-duck-on-your-cpu) · [How it works](docs/gaussian_splat.md)
 
 <p align="center">
   <a href="#cpu-quickstart"><img src="docs/assets/preview-mnist.png" width="140" alt="Recognize handwritten digits on CPU: illustrated 7"></a>

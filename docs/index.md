@@ -13,7 +13,7 @@ New to TinyExp? [Train MNIST on CPU](getting-started.md#install-and-run-mnist). 
 | Turn a facade label map into a photograph | [Train pix2pix offline on CPU](pix2pix.md#run-on-cpu-without-downloads) or [reproduce the gallery output with published weights](pix2pix.md#reproduce-the-published-generator-output) |
 | Edit an image with a sentence | [Try grayscale and sepia edits with InstructPix2Pix LoRA](instruct_pix2pix.md) |
 | Fine-tune a video model | [Compare Wan 2.1 with and without a LoRA adapter](wan21.md) |
-| Reconstruct a scene from images | [Train 256px Gaussian splats on one GPU](gaussian_splat.md#higher-quality-on-one-gpu), [try the small CPU scene](gaussian_splat.md#run-offline-on-cpu), or [fit a colored triangle mesh](mesh_fit.md) |
+| Reconstruct a scene from images | [Fit 96 Gaussian splats on CPU and orbit the duck](gaussian_splat.md), [try 256px views on one GPU](gaussian_splat.md#higher-quality-on-one-gpu), or [fit a colored triangle mesh](mesh_fit.md) |
 | Choose a parallel training strategy | [Compare DeiT-S memory use and throughput for TP and DDP](vit_tp.md) |
 | Launch workers locally or across nodes | [Choose a launcher and find its command](running-modes.md#mode-matrix) |
 | Write an experiment | [See how the experiment class fits together](getting-started.md#how-it-works), then [look up its interfaces](modules.md) |

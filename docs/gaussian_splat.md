@@ -1,6 +1,75 @@
-# Train 3D Gaussian splats from posed images
+# 3D Gaussian Splatting on CPU: reconstruct a duck from 24 views
 
-Train Gaussian splats from posed images, then render the same four unseen cameras in two settings: a fast offline CPU example and a higher-resolution single-GPU fit. Both use the [same PyTorch trainer](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/gaussian_splat_exp.py) and see only composited RGB images and poses. The toy duck is a ray-traced arrangement of textured ellipsoids; the [small images and cameras](https://github.com/HKUST-SAIL/tinyexp/tree/dev/tinyexp/examples/assets/gaussian_duck) ship with TinyExp.
+[简体中文](gaussian_splat.zh-CN.md) · [Run in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [Read the single-file PyTorch trainer](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/gaussian_splat_exp.py)
+
+**Can 96 soft, colored blobs predict a view the camera never captured for training?** Watch the beak as the camera moves. The left scene has random parameters. The other two show the same initialization after 120 and 720 updates. Each column uses a fixed 3D scene throughout the orbit.
+
+![A camera orbits the same scene at initialization, 120 and 720 steps. The beak becomes distinct in the final column.](assets/gaussian-duck-orbit.gif)
+
+## Run offline on CPU
+
+Run both commands in a writable directory. After installation, the second command works offline. No CUDA, pretrained weights, pose estimation or extra dataset download is needed.
+
+```bash
+python -m pip install "tinyexp[pytorch]>=0.2.3"
+python -m tinyexp.examples.gaussian_splat_exp
+```
+
+Open `output/gaussian_splat_exp/comparison.png`. Look at the second column: is the beak in the right place?
+
+![Four held-out duck views; rows show target images, nearest training images, and the fitted Gaussian scene.](assets/gaussian-splat-duck.png)
+
+Each column shows the same camera. From top to bottom: the **target**, the training photo taken from the **nearest camera center**, and the **trained splats**. On the four 48×48 held-out views, the default seed-42 CPU run reached **22.46 dB RGB PSNR**, versus **18.64 dB** for the nearest photo. This is a single small synthetic scene, not a geometry benchmark.
+
+One run took **9.65 s** with **883 MiB peak process RSS** on an Intel Xeon Silver 4314 (one CPU thread, Python 3.12.10, TinyExp 0.2.3, PyTorch 2.15.0). A second setup with PyTorch 2.11.0+cpu took **9.36 s** and **375 MiB**. Both include Python startup, 720 updates, evaluation and export, not installation. These are individual measurements, not minimum requirements.
+
+In `output/gaussian_splat_exp/`:
+
+- `comparison.png` shows the three rows above. `log.txt` records PSNR over all test pixels and views.
+- `last.ckpt` stores the splats, optimizer, sampler state and held-out cameras. Run `python -m tinyexp.examples.gaussian_splat_exp mode=render` to write `render.png` in a fresh process without the original photos. To continue training, set `resume_from` to the checkpoint and increase `train_cfg.steps` (total updates).
+- `scene.ply` contains positions, degree-zero spherical-harmonic colors, opacity logits, log-scales and quaternions. Open it in a Gaussian viewer such as [SuperSplat](https://superspl.at/editor). It has no triangle faces; use the [mesh-fitting example](mesh_fit.md) if you need a triangle mesh.
+
+## What does the model learn?
+
+The [bundled data](https://github.com/HKUST-SAIL/tinyexp/tree/dev/tinyexp/examples/assets/gaussian_duck) contains the 24 synthetic 48×48 training images below and the position and orientation of each camera. The trainer never sees the original geometry. Four other images are used only for evaluation.
+
+![All 24 training views of the synthetic duck, including its sides, front and back.](assets/gaussian-duck-inputs.png)
+
+The [304-line experiment](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/gaussian_splat_exp.py) includes commands, configuration, training, evaluation and PLY export. Read these three parts first:
+
+1. [Initialize the scene](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/gaussian_splat_exp.py#L58-L65). Each Gaussian stores 3 coordinates, 4 rotation values, 3 scales, 3 color values and 1 opacity. That is **96 × 14 = 1,344 trainable scalars**. The camera poses stay fixed.
+2. [Render one view](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/gaussian_splat_exp.py#L67-L115). Project the 3D ellipsoids onto the image as soft ellipses. Blend them front to back: an opaque beak can hide the body behind it.
+3. [Correct the scene](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/gaussian_splat_exp.py#L263-L275). Pick one training view and sample 512 pixel positions with replacement. Adam updates the Gaussians to reduce the absolute RGB error at those pixels.
+
+```python
+prediction = model(views[index], width, height, cameras["focal"], pixels[batch])
+loss = F.l1_loss(prediction, targets[index, batch])
+optimizer.zero_grad()
+loss.backward()
+optimizer.step()
+```
+
+![Four training images on the left, and four fixed test cameras as the scene changes on the right.](assets/gaussian-splat-training.gif)
+
+Here the cameras stay still and **the model changes**. In the orbit at the top, **the camera moves** and each model stays fixed.
+
+## Compare 120 and 720 steps
+
+After the default 720-step run, reduce the training budget while keeping the same seed. Use a new name so you can compare the two runs.
+
+```bash
+python -m tinyexp.examples.gaussian_splat_exp train_cfg.steps=120 exp_name=duck120
+```
+
+![The same four unseen views after 120 steps (top) and 720 steps (bottom).](assets/gaussian-splat-steps.png)
+
+These are the bottom rows of the two `comparison.png` files. Look at the outline of the beak and the blue wing. Higher PSNR means lower pixel error on the same four test views. It does not measure 3D geometry directly.
+
+| Seed 42, 48×48 test images | Initialization | Nearest training image | 120 updates | 360 updates | 720 updates |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| RGB PSNR | 10.70 dB | 18.64 dB | 20.24 dB | 21.55 dB | 22.46 dB |
+
+In [Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb), choose **Runtime > Run all**. Change `steps` to 360 and rerun the trial. Then set `angle` to 90 and rerun only the last cell. It rotates the camera around the vertical axis starting at the first test view. These extra angles do not enter the score.
 
 ## Higher quality on one GPU
 
@@ -27,38 +96,6 @@ The middle row re-renders the original 96-Gaussian CPU checkpoint at 256px. It i
 | **Single H100, gallery** | **96 × 256px** | **1,536 / 12,000** | **29.65 dB** | **24.94 dB** | **68 s** |
 
 Times include training, checkpoint and PLY export, and held-out evaluation, excluding input generation and job startup. Peak CUDA tensor allocation was 183 MiB and 231 MiB respectively (PyTorch 2.7.1+cu126). Copying the nearest of the 96 training photos gives 22.51 dB. On the gallery checkpoint, the CUDA renderer differed from the pinned gsplat CPU reference below by at most `9.54e-7` in RGB on 192 seeded pixels (40 foreground and 8 background per test view). The GPU-exported PLY had the same header and at most `4.77e-7` difference per float versus the gsplat CPU exporter.
-
-## Run offline on CPU
-
-[Open in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) or install the `pytorch` extra of TinyExp 0.2.3 or later from [PyPI](getting-started.md#from-pypi) or [source](getting-started.md#from-source). The 24 training images and four held-out views are bundled. From any writable directory, train on CPU without further downloads:
-
-```bash
-python -m tinyexp.examples.gaussian_splat_exp
-```
-
-![Four held-out duck views; rows show target images, nearest training images, and the fitted Gaussian scene.](assets/gaussian-splat-duck.png)
-
-Each column shows the same camera. From top to bottom: the **target**, the training photo taken from the **nearest camera center**, and the **trained splats**. On the four 48×48 held-out views, the default seed-42 CPU run reached **22.46 dB RGB PSNR**, versus **18.64 dB** for the nearest photo. This is a single small synthetic scene, not a geometry benchmark.
-
-One run of the command above took **9.65 s** with **883 MiB peak process RSS** on an Intel Xeon Silver 4314 (one CPU thread, Python 3.12.10, TinyExp 0.2.3, PyTorch 2.15.0). This includes Python startup, 720 updates, evaluation and export, but not installation. Stopping at 120 updates with the same seed gave 20.24 dB.
-
-In `output/gaussian_splat_exp/`:
-
-- `comparison.png` shows the three rows above. `log.txt` records PSNR over all test pixels and views.
-- `last.ckpt` stores the splats, optimizer, sampler state and held-out cameras. Run `python -m tinyexp.examples.gaussian_splat_exp mode=render` to write `render.png` in a fresh process without the original photos. To continue training, set `resume_from` to the checkpoint and increase `train_cfg.steps` (total updates).
-- `scene.ply` contains positions, degree-zero spherical-harmonic colors, opacity logits, log-scales and quaternions. Open it in a Gaussian viewer such as [SuperSplat](https://superspl.at/editor). It has no triangle faces; use the [mesh-fitting example](mesh_fit.md) if you need a triangle mesh.
-
-## Compare 120 and 720 steps
-
-After the default 720-step run, reduce the training budget while keeping the same seed. Use a new name so you can compare the two runs.
-
-```bash
-python -m tinyexp.examples.gaussian_splat_exp train_cfg.steps=120 exp_name=duck120
-```
-
-![The same four unseen views after 120 steps (top) and 720 steps (bottom).](assets/gaussian-splat-steps.png)
-
-These are the bottom rows of the two `comparison.png` files. Look at the outline of the beak and the blue wing. The higher RGB PSNR at 720 steps means lower pixel error on these four views, not a guarantee for other scenes.
 
 ## Your own cameras or images
 
