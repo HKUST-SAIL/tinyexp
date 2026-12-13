@@ -4,7 +4,9 @@
 
 English · [简体中文](README.zh-CN.md)
 
-Each TinyExp recipe keeps its commands, configuration and training loop in one Python file. From the command line, you can inspect the configuration, change hyperparameters and switch from CPU to multiple GPUs without rewriting the training loop.
+> **Our goal is to make TinyExp an encyclopedia of runnable, single-file experiments in modern deep learning.**
+
+Each recipe keeps its commands, configuration and training loop in one Python file. Inspect the settings, change one parameter and compare results from the command line. For experiments like MNIST, switch from CPU to multiple GPUs without rewriting the loop.
 
 **Quick demo: reconstruct a 3D duck on CPU**
 
@@ -16,7 +18,7 @@ Each TinyExp recipe keeps its commands, configuration and training loop in one P
 
 <p align="center">
   <a href="#cpu-quickstart"><img src="docs/assets/preview-mnist.png" width="140" alt="Recognize handwritten digits on CPU: illustrated 7"></a>
-  <a href="docs/flow_matching.md#cifar-10-results"><img src="docs/assets/preview-diffusion.png" width="140" alt="Compare DDPM and Flow Matching samples at 1,000 and 32 steps"></a>
+  <a href="docs/sampling.md"><img src="docs/assets/preview-diffusion.png" width="140" alt="Compare DDPM, Flow Matching and Improved MeanFlow on CIFAR-10"></a>
   <a href="docs/getting-started.md#fine-tune-minimind-on-one-gpu"><img src="docs/assets/preview-minimind.png" width="140" alt="Fine-tune MiniMind on your own chats: sample training pair"></a>
   <a href="docs/wan21.md"><img src="docs/assets/preview-wan.png" width="140" alt="Fine-tune Wan 2.1 with LoRA: three frames from a training clip"></a>
 </p>
@@ -88,7 +90,7 @@ Open `output/gaussian_splat_exp/comparison.png`. Does the reconstruction (bottom
   <img src="docs/assets/cifar10-cars.png" width="520" alt="Four DDPM samples at 1,000 steps above four Flow Matching samples at 32 steps.">
 </p>
 
-[Results](docs/flow_matching.md#cifar-10-results) · [Run DDPM](docs/ddpm.md#reproduce-training-and-sampling) · [Run Flow Matching](docs/flow_matching.md#reproduce-the-full-run)
+[Generate CIFAR-10 images in Colab](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb) · [Pretrained weights](https://huggingface.co/zengarden/tinyexp-cifar10) · [Compare all three methods](docs/sampling.md) · [Train on shapes](notebooks/flow_matching.ipynb)
 
 **Language models: how do you teach a chatbot what to say?** Start with four training conversations such as “Name a color.” → “Blue.”, then try ranked replies. Training requires one BF16-capable CUDA GPU.
 

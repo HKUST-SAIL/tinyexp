@@ -4,7 +4,9 @@
 
 [English](README.md) · 简体中文
 
-每个 TinyExp 实验的运行命令、配置和训练循环都在同一个 Python 文件里。通过命令行就能查看配置、调整超参数，或从 CPU 切换到多卡训练，无需改写训练循环。
+> **长期目标：成为现代深度学习领域的、可运行的单文件实验百科。**
+
+每个实验的运行命令、配置和训练循环都在同一个 Python 文件里。先跑通，再从命令行查看配置、改一个参数，对比结果。像 MNIST 这样的实验，还能从 CPU 切换到多卡训练，无需改写训练循环。
 
 **快速体验：在 CPU 上重建一只 3D 小鸭**
 
@@ -16,7 +18,7 @@
 
 <p align="center">
   <a href="#cpu-quickstart"><img src="docs/assets/preview-mnist.png" width="140" alt="用 CPU 识别手写数字：数字 7 示意图"></a>
-  <a href="docs/flow_matching.md#cifar-10-results"><img src="docs/assets/preview-diffusion.png" width="140" alt="对比 DDPM 采样 1,000 步与 Flow Matching 采样 32 步的生成图"></a>
+  <a href="docs/sampling.zh-CN.md"><img src="docs/assets/preview-diffusion.png" width="140" alt="对比 DDPM、Flow Matching 和 Improved MeanFlow 在 CIFAR-10 上的生成图"></a>
   <a href="docs/getting-started.md#fine-tune-minimind-on-one-gpu"><img src="docs/assets/preview-minimind.png" width="140" alt="用自己的问答微调 MiniMind：训练对话样本"></a>
   <a href="docs/wan21.md"><img src="docs/assets/preview-wan.png" width="140" alt="用 LoRA 微调 Wan 2.1：训练视频中的三帧"></a>
 </p>
@@ -90,7 +92,7 @@ python -m tinyexp.examples.gaussian_splat_exp
   <img src="docs/assets/cifar10-cars.png" width="520" alt="上排为 DDPM 采样 1,000 步的汽车，下排为 Flow Matching 采样 32 步的汽车。">
 </p>
 
-[看完整结果](docs/flow_matching.md#cifar-10-results) · [复现 DDPM](docs/ddpm.md#reproduce-training-and-sampling) · [复现 Flow Matching](docs/flow_matching.md#reproduce-the-full-run)
+[在 Colab 直接生成 CIFAR-10 图片](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb) · [预训练权重](https://huggingface.co/zengarden/tinyexp-cifar10) · [三种方法对比](docs/sampling.zh-CN.md) · [用几何图练习训练](notebooks/flow_matching.ipynb)
 
 **语言模型：怎样教模型回答问题？** 先用“打个招呼 → 你好”这样的四条示范对话微调 MiniMind，再试试让它从回答排序中学习。训练需要一张支持 BF16 的 CUDA GPU。
 
