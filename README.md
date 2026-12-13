@@ -4,7 +4,9 @@
 
 English · [简体中文](README.zh-CN.md)
 
-Learn modern deep learning by running an experiment and changing one setting. Each recipe keeps its commands, configuration and training loop in one Python file.
+Each TinyExp recipe keeps its commands, configuration and training loop in one Python file. From the command line, you can inspect the configuration, change hyperparameters and switch from CPU to multiple GPUs without rewriting the training loop.
+
+**Quick demo: reconstruct a 3D duck on CPU**
 
 ![Four of 24 training images on the left. On the right, the model learns to render the duck from four unseen angles.](docs/assets/gaussian-splat-training.gif)
 
@@ -19,13 +21,15 @@ Learn modern deep learning by running an experiment and changing one setting. Ea
   <a href="docs/wan21.md"><img src="docs/assets/preview-wan.png" width="140" alt="Fine-tune Wan 2.1 with LoRA: three frames from a training clip"></a>
 </p>
 
-[All experiments](#recipes-by-task) · [Training loop](tinyexp/examples/mnist_exp.py#L311-L349) · [Hardware and timings](tinyexp/examples/README.md) · [Multi-GPU training](#from-cpu-to-multiple-gpus)
+[All experiments](#recipes-by-task) · [Training code](tinyexp/examples/mnist_exp.py) · [Hardware and timings](tinyexp/examples/README.md) · [Multi-GPU training](#from-cpu-to-multiple-gpus)
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="cpu-quickstart"></a><a name="try-mnist-on-cpu"></a><a name="classify-handwritten-digits-with-mnist"></a>
 
 ## First experiment: recognize handwritten digits
 
 **Can a model recognize a 7 it has never seen?** Train on labeled digits and test on 10,000 new images. No GPU or clone needed. The default run needs 8 logical CPUs. [Fewer CPUs? Use one process](docs/getting-started.md#single-process).
+
+Use a fresh Python environment (tested on Python 3.12) and a writable directory.
 
 ```bash
 python -m pip install "tinyexp[pytorch]"
@@ -34,7 +38,7 @@ python -m tinyexp.examples.mnist_exp
 
 The first run downloads MNIST. After each pass through the training set, look for `eval_metric` in the terminal or `output/mnist_exp/log.txt`. It tells you what percentage of test digits the model got right.
 
-Our [two-worker CPU run](docs/getting-started.md#read-the-results) took **1 min 57 s**, including the download. Accuracy went from **8.42% before training** to **98.86% after three passes**. Even an untrained model gets some guesses right. Here are its predictions for the same five digits:
+Our [two-worker CPU run](docs/getting-started.md#read-the-results) took **1 min 57 s**, including the download. Accuracy went from **8.42% before training** to **98.86% after three passes**. We measured the initial accuracy separately. The first logged score comes after epoch 0. Here are its predictions for the same five digits:
 
 <p align="center">
   <a href="docs/getting-started.md#read-the-results"><img src="docs/assets/mnist-before-after.png" width="440" alt="Before training the model guessed 0 for all five digits. After training it recognized 7, 2, 1, 0 and 4."></a>
@@ -42,28 +46,34 @@ Our [two-worker CPU run](docs/getting-started.md#read-the-results) took **1 min 
 
 ## Change one setting
 
+Inspect the full configuration without starting training:
+
+```bash
+python -m tinyexp.examples.mnist_exp mode=help
+```
+
 **What if the model sees every image but cannot learn from its mistakes?** Set the learning rate to zero to stop weight updates. `exp_name` keeps the two runs in separate directories.
 
 ```bash
 python -m tinyexp.examples.mnist_exp optimizer_cfg.lr_per_img=0.0 exp_name=mnist_frozen
 ```
 
-Compare the last three `eval_metric` values in `output/mnist_frozen/log.txt` and `output/mnist_exp/log.txt`. The frozen model should stay at its starting accuracy. [See both runs and their prediction grids](docs/getting-started.md#read-the-results).
+Compare the last three `eval_metric` values in `output/mnist_frozen/log.txt` and `output/mnist_exp/log.txt`. The frozen model should stay at its starting accuracy. [Compare measured single-process runs with and without updates](docs/getting-started.md#read-the-results).
 
-In the [MNIST evaluation loop](tinyexp/examples/mnist_exp.py#L250-L269), the model picks the digit with the highest score and counts matches with the correct labels:
+In the [MNIST `_evaluate` method](tinyexp/examples/mnist_exp.py), the model picks the digit with the highest score and counts matches with the correct labels:
 
 ```python
 predictions = preds.argmax(dim=-1)
 accurate += (predictions == labels).sum()
 ```
 
-<a name="option-b-run-the-bundled-example-from-source-for-development"></a>[Install from source](docs/getting-started.md#from-source) · [Read the training loop](tinyexp/examples/mnist_exp.py#L311-L349) · [Use two GPUs](#from-cpu-to-multiple-gpus)
+<a name="option-b-run-the-bundled-example-from-source-for-development"></a>[Install from source](docs/getting-started.md#from-source) · [Read the training loop in `_train`](tinyexp/examples/mnist_exp.py) · [Use two GPUs](#from-cpu-to-multiple-gpus)
 
 ## Three experiments to explore
 
 <a name="reconstruct-a-3d-duck-on-your-cpu"></a>
 
-**3D reconstruction: what do 600 extra steps change?** Install once, then run offline using the bundled images. Skip the first line if you already have TinyExp 0.2.3 or later.
+**3D reconstruction: what do 600 extra steps change?** Install once, then run offline using the bundled images. Skip the first line if you already installed `tinyexp[pytorch]>=0.2.3`.
 
 ```bash
 python -m pip install "tinyexp[pytorch]>=0.2.3"
@@ -106,18 +116,18 @@ Open `output/gaussian_splat_exp/comparison.png`. Does the reconstruction (bottom
 
 ## From CPU to multiple GPUs
 
-The first [MNIST command](#cpu-quickstart) starts two Ray workers with four CPUs each. To use two CUDA GPUs, choose **one** of the following commands.
+The first [MNIST command](#cpu-quickstart) starts two Ray workers with four CPUs each. Each command uses a separate `exp_name` to preserve the CPU checkpoints. To use two CUDA GPUs, choose **one** of the following commands.
 
 **Ray:** keep both workers, request one GPU per worker and select distributed data parallel training (DDP):
 
 ```bash
-python -m tinyexp.examples.mnist_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_gpus_per_worker=1
+python -m tinyexp.examples.mnist_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_gpus_per_worker=1 exp_name=mnist_ray_ddp
 ```
 
 **torchrun:** PyTorch starts both processes. Set `launcher=mp` so they train directly without starting Ray:
 
 ```bash
-torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerator_cfg.accelerator=ddp
+torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerator_cfg.accelerator=ddp exp_name=mnist_torchrun_ddp
 ```
 
 <a name="common-commands"></a><a name="run-and-inspect-an-experiment"></a>[Evaluate the best checkpoint](docs/getting-started.md#run-and-inspect-an-experiment) · [Launch a multi-node run](docs/running-modes.md#static-ray-cluster)

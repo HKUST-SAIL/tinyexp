@@ -4,7 +4,9 @@
 
 [English](README.md) · 简体中文
 
-动手跑一个 PyTorch 实验，再改一个参数看看结果。每个实验的运行命令、配置和训练循环都在同一个 Python 文件里。
+每个 TinyExp 实验的运行命令、配置和训练循环都在同一个 Python 文件里。通过命令行就能查看配置、调整超参数，或从 CPU 切换到多卡训练，无需改写训练循环。
+
+**快速体验：在 CPU 上重建一只 3D 小鸭**
 
 ![左侧是 24 张训练图中的 4 张。右侧是模型从四个没见过的角度逐渐还原小鸭的过程。](docs/assets/gaussian-splat-training.gif)
 
@@ -19,13 +21,15 @@
   <a href="docs/wan21.md"><img src="docs/assets/preview-wan.png" width="140" alt="用 LoRA 微调 Wan 2.1：训练视频中的三帧"></a>
 </p>
 
-[全部实验](#recipes-by-task) · [训练循环](tinyexp/examples/mnist_exp.py#L311-L349) · [硬件与耗时](tinyexp/examples/README.md) · [多卡训练](#从-cpu-到多卡训练)
+[全部实验](#recipes-by-task) · [训练代码](tinyexp/examples/mnist_exp.py) · [硬件与耗时](tinyexp/examples/README.md) · [多卡训练](#从-cpu-到多卡训练)
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="cpu-quickstart"></a><a name="cpu-快速开始"></a><a name="try-mnist-on-cpu"></a><a name="在-cpu-上试跑-mnist"></a><a name="用-mnist-识别手写数字"></a>
 
 ## 第一个实验：识别手写数字
 
 **换个人写一个 7，模型还能认出来吗？** 用标好答案的手写数字训练模型，再拿 10,000 张没见过的图片考它。无需 GPU 或克隆仓库。默认需要 8 个逻辑 CPU，[不足 8 个时用单进程运行](docs/getting-started.md#single-process)。
+
+建议使用全新的 Python 环境（已在 Python 3.12 上测试），在可写目录中运行：
 
 ```bash
 python -m pip install "tinyexp[pytorch]"
@@ -34,7 +38,7 @@ python -m tinyexp.examples.mnist_exp
 
 首次运行会下载 MNIST。模型每看完一遍训练集，终端和 `output/mnist_exp/log.txt` 就会显示一次 `eval_metric`，表示测试图片中认对的百分比。
 
-[默认双进程 CPU 实测](docs/getting-started.md#read-the-results)用时 **1 分 57 秒**，含首次下载。准确率从**训练前的 8.42%** 提升到**训练三轮后的 98.86%**。没训练过的模型也能猜对一些数字。下面是它对同一组图片的预测：
+[默认双进程 CPU 实测](docs/getting-started.md#read-the-results)用时 **1 分 57 秒**，含首次下载。准确率从**训练前的 8.42%** 提升到**训练三轮后的 98.86%**。训练前的准确率是单独测得的，日志中的第一条准确率来自第一轮训练（epoch 0）结束后。下面是它对同一组图片的预测：
 
 <p align="center">
   <a href="docs/getting-started.md#read-the-results"><img src="docs/assets/mnist-before-after.png" width="440" alt="训练前，模型把五个数字都猜成了 0。训练后，它认出了 7、2、1、0、4。"></a>
@@ -42,22 +46,28 @@ python -m tinyexp.examples.mnist_exp
 
 ## 改一个参数
 
+先查看完整配置，这条命令不会启动训练：
+
+```bash
+python -m tinyexp.examples.mnist_exp mode=help
+```
+
 **只看图片，不根据错误调整自己，模型还能进步吗？** 把学习率设为零，模型就不会更新权重。换个 `exp_name`，两次结果会保存在不同目录。
 
 ```bash
 python -m tinyexp.examples.mnist_exp optimizer_cfg.lr_per_img=0.0 exp_name=mnist_frozen
 ```
 
-对比 `output/mnist_frozen/log.txt` 和 `output/mnist_exp/log.txt` 中最后三条 `eval_metric`。学习率为零时，准确率应该停留在训练前的水平。[查看两组结果与预测图](docs/getting-started.md#read-the-results)。
+对比 `output/mnist_frozen/log.txt` 和 `output/mnist_exp/log.txt` 中最后三条 `eval_metric`。学习率为零时，准确率应该停留在训练前的水平。[对比单进程下正常学习率和零学习率的实测结果](docs/getting-started.md#read-the-results)。
 
-准确率是怎么算的？[MNIST 评估代码](tinyexp/examples/mnist_exp.py#L250-L269)选取得分最高的数字，再统计它和正确答案相同的次数：
+准确率是怎么算的？[MNIST 的 `_evaluate` 方法](tinyexp/examples/mnist_exp.py)选取得分最高的数字，再统计它和正确答案相同的次数：
 
 ```python
 predictions = preds.argmax(dim=-1)
 accurate += (predictions == labels).sum()
 ```
 
-<a name="option-b-run-the-bundled-example-from-source-for-development"></a>[从源码安装](docs/getting-started.md#from-source) · [读训练循环](tinyexp/examples/mnist_exp.py#L311-L349) · [用两张 GPU 训练](#从-cpu-到多卡训练)
+<a name="option-b-run-the-bundled-example-from-source-for-development"></a>[从源码安装](docs/getting-started.md#from-source) · [读训练循环 `_train`](tinyexp/examples/mnist_exp.py) · [用两张 GPU 训练](#从-cpu-到多卡训练)
 
 <a name="three-experiments-to-explore"></a>
 
@@ -65,7 +75,7 @@ accurate += (predictions == labels).sum()
 
 <a name="reconstruct-a-3d-duck-on-your-cpu"></a><a name="在-cpu-上重建一只-3d-小鸭"></a><a name="重建一只-3d-小鸭"></a>
 
-**三维重建：多训练 600 步，能还原多少细节？** 安装后可用内置图片离线运行。已有 TinyExp 0.2.3 或更高版本，可以跳过第一行。
+**三维重建：多训练 600 步，能还原多少细节？** 安装后可用内置图片离线运行。已安装 `tinyexp[pytorch]>=0.2.3` 可跳过第一行。
 
 ```bash
 python -m pip install "tinyexp[pytorch]>=0.2.3"
@@ -108,18 +118,18 @@ python -m tinyexp.examples.gaussian_splat_exp
 
 ## 从 CPU 到多卡训练
 
-[第一课的 MNIST 命令](#cpu-quickstart)默认通过 Ray 启动两个训练进程，每个申请 4 个逻辑 CPU。如果有两张 CUDA GPU，下面两种方式**任选其一**。
+[第一课的 MNIST 命令](#cpu-quickstart)默认通过 Ray 启动两个训练进程，每个申请 4 个逻辑 CPU。如果有两张 CUDA GPU，下面两种方式**任选其一**。两条命令使用不同的 `exp_name`，以免覆盖 CPU 实验的检查点。
 
 **Ray**：保留两个训练进程，为每个进程申请一张 GPU，选择分布式数据并行训练（DDP）：
 
 ```bash
-python -m tinyexp.examples.mnist_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_gpus_per_worker=1
+python -m tinyexp.examples.mnist_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_gpus_per_worker=1 exp_name=mnist_ray_ddp
 ```
 
 **torchrun**：由 PyTorch 启动两个进程。设置 `launcher=mp`，让每个进程直接训练，不再启动 Ray：
 
 ```bash
-torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerator_cfg.accelerator=ddp
+torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerator_cfg.accelerator=ddp exp_name=mnist_torchrun_ddp
 ```
 
 <a name="common-commands"></a><a name="run-and-inspect-an-experiment"></a>[评估最佳检查点](docs/getting-started.md#run-and-inspect-an-experiment) · [启动多节点训练](docs/running-modes.md#static-ray-cluster)
