@@ -3,8 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 import torch
+from PIL import Image
 
 from tinyexp.examples.mnist_exp import Exp
 from tinyexp.tiny_engine.accelerator import CPUAccelerator
@@ -109,6 +111,30 @@ def test_mnist_evaluate_loads_model_state_from_checkpoint(tmp_path) -> None:
 
     assert isinstance(_evaluate(tmp_path, checkpoint_path, _EvalAccelerator(), val_dataloader, [tracker]), float)
     assert [step for _, step in logged] == [7]
+    with Image.open(tmp_path / "mnist_test" / "predictions.png") as image:
+        assert image.format == "PNG"
+        image.verify()
+
+
+@pytest.mark.parametrize("rank", [0, 1])
+def test_mnist_prediction_grid_is_written_by_rank_zero(tmp_path: Path, rank: int) -> None:
+    accelerator = _EvalAccelerator()
+    accelerator.rank = rank
+    accelerator.is_main_process = rank == 0
+    images = torch.zeros(2, 1, 28, 28)
+    model = torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(784, 10, bias=False))
+    loader = [(images, torch.tensor([0, 1])), (images[:1], torch.tensor([0]))]
+
+    assert _evaluate(tmp_path, model, accelerator, loader) == pytest.approx(2 / 3)
+    path = tmp_path / "mnist_test" / "predictions.png"
+    if rank == 0:
+        with Image.open(path) as grid:
+            # Check the two labels without depending on font antialiasing.
+            left, right = np.hsplit(np.asarray(grid, dtype=int), 2)
+            assert (left[..., 1] - left[..., 0]).max() > 60
+            assert (right[..., 0] - right[..., 1]).max() > 60
+    else:
+        assert not path.exists()
 
 
 def test_mnist_evaluate_reduces_correct_and_seen_counts_globally(tmp_path) -> None:

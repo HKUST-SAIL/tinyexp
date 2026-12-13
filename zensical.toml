@@ -20,6 +20,7 @@ nav = [
         { "Image classification with DeiT-S" = "vit_tp.md" },
         { "Self-supervised learning with DINOv1" = "dinov1.md" },
         { "Language model fine-tuning and alignment with MiniMind" = "minimind.md" },
+        { "Video fine-tuning with Wan 2.1" = "wan21.md" },
         { "3D reconstruction with PyTorch3D" = "mesh_fit.md" },
         { "3D Gaussian splatting from posed images" = "gaussian_splat.md" },
     ] },

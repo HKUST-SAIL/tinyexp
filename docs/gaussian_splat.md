@@ -30,7 +30,7 @@ Times include training, checkpoint and PLY export, and held-out evaluation, excl
 
 ## Run offline on CPU
 
-Use the [source installation](getting-started.md#from-source) or the `pytorch` extra of TinyExp 0.2.3 or later. The 24 training images and four held-out views are bundled. From any writable directory, train on CPU without further downloads:
+[Open in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) or install the `pytorch` extra of TinyExp 0.2.3 or later from [PyPI](getting-started.md#from-pypi) or [source](getting-started.md#from-source). The 24 training images and four held-out views are bundled. From any writable directory, train on CPU without further downloads:
 
 ```bash
 python -m tinyexp.examples.gaussian_splat_exp
@@ -40,11 +40,25 @@ python -m tinyexp.examples.gaussian_splat_exp
 
 Each column shows the same camera. From top to bottom: the **target**, the training photo taken from the **nearest camera center**, and the **trained splats**. On the four 48×48 held-out views, the default seed-42 CPU run reached **22.46 dB RGB PSNR**, versus **18.64 dB** for the nearest photo. This is a single small synthetic scene, not a geometry benchmark.
 
+One run of the command above took **9.65 s** with **883 MiB peak process RSS** on an Intel Xeon Silver 4314 (one CPU thread, Python 3.12.10, TinyExp 0.2.3, PyTorch 2.15.0). This includes Python startup, 720 updates, evaluation and export, but not installation. Stopping at 120 updates with the same seed gave 20.24 dB.
+
 In `output/gaussian_splat_exp/`:
 
 - `comparison.png` shows the three rows above. `log.txt` records PSNR over all test pixels and views.
 - `last.ckpt` stores the splats, optimizer, sampler state and held-out cameras. Run `python -m tinyexp.examples.gaussian_splat_exp mode=render` to write `render.png` in a fresh process without the original photos. To continue training, set `resume_from` to the checkpoint and increase `train_cfg.steps` (total updates).
 - `scene.ply` contains positions, degree-zero spherical-harmonic colors, opacity logits, log-scales and quaternions. Open it in a Gaussian viewer such as [SuperSplat](https://superspl.at/editor). It has no triangle faces; use the [mesh-fitting example](mesh_fit.md) if you need a triangle mesh.
+
+## Compare 120 and 720 steps
+
+After the default 720-step run, reduce the training budget while keeping the same seed. Use a new name so you can compare the two runs.
+
+```bash
+python -m tinyexp.examples.gaussian_splat_exp train_cfg.steps=120 exp_name=duck120
+```
+
+![The same four unseen views after 120 steps (top) and 720 steps (bottom).](assets/gaussian-splat-steps.png)
+
+These are the bottom rows of the two `comparison.png` files. Look at the outline of the beak and the blue wing. The higher RGB PSNR at 720 steps means lower pixel error on these four views, not a guarantee for other scenes.
 
 ## Your own cameras or images
 

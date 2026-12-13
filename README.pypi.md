@@ -1,6 +1,6 @@
-# TinyExp — Small files, complete experiments
+# TinyExp: Single-File PyTorch Experiments
 
-Each PyTorch recipe keeps its run commands, configuration and training loop in one file. Try [ResNet-50 on CPU](https://hkust-sail.github.io/tinyexp/getting-started/#try-resnet-50-without-imagenet), then use [the same file](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/resnet_exp.py) to train on ImageNet across GPUs.
+Each PyTorch recipe keeps its run commands, configuration and training loop in one file. Start with [handwritten digits on CPU](https://hkust-sail.github.io/tinyexp/getting-started/#install-and-run-mnist), then [see what happens when the learning rate is zero](https://hkust-sail.github.io/tinyexp/getting-started/#read-the-results).
 
 [Try 3D on CPU](https://hkust-sail.github.io/tinyexp/gaussian_splat/#run-offline-on-cpu) · [Compare DDPM and Flow Matching](https://hkust-sail.github.io/tinyexp/flow_matching/#cifar-10-results) · [Fine-tune a 64M language model](https://hkust-sail.github.io/tinyexp/minimind/#train-and-merge-a-lora-adapter) · [Launch a multi-node run](https://hkust-sail.github.io/tinyexp/running-modes/#static-ray-cluster)
 

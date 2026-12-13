@@ -1,37 +1,83 @@
 # Getting started
 
-![A terminal session shows the MNIST configuration before and after a batch-size override](assets/tinyexp-demo-short.min.gif)
-
 ## Install and run MNIST
+
+Use a fresh Python environment (tested on 3.12) and a writable directory. Choose **one** installation below. The default MNIST command starts two Ray workers and requires eight logical CPUs, no GPU. On a smaller machine, install first and use the [single-process commands](#single-process) instead.
 
 ### From PyPI
 
 ```bash
 python -m pip install "tinyexp[pytorch]"
-python -m tinyexp.examples.mnist_exp launcher=mp
+python -m tinyexp.examples.mnist_exp
 ```
 
-After three CPU epochs, open `./output/mnist_exp/log.txt` and look for `eval_metric` (test accuracy).
-The same directory holds `best.ckpt` and `last.ckpt`. The first run downloads MNIST.
+The first run downloads MNIST. [Read the results](#read-the-results) after training. PyPI 0.2.3 logs accuracy and saves checkpoints. To generate the prediction image as well, use the source installation.
 
-DDPM and Flow Matching are included in TinyExp **0.2.2**. If you have 0.2.1, upgrade with `python -m pip install --upgrade "tinyexp[pytorch]"` to run either recipe.
+TinyExp **0.2.3** also bundles the [CPU Gaussian splatting example](gaussian_splat.md#run-offline-on-cpu), including its images and camera poses. DDPM and Flow Matching are available since **0.2.2**. Upgrade older installations with `python -m pip install --upgrade "tinyexp[pytorch]"`.
 
 ### From source
 
-To install the CPU duck and MNIST recipes together, use the `dev` branch. In an active Python environment with Git available:
+To edit the recipes, install the `dev` branch in an active Python environment with Git available:
 
 ```bash
 git clone --branch dev https://github.com/HKUST-SAIL/tinyexp.git
 cd tinyexp
 python -m pip install -e ".[pytorch]"
+python -m tinyexp.examples.mnist_exp
 ```
 
-From an existing checkout, run only the install line. You can now [reconstruct the duck](gaussian_splat.md#run-offline-on-cpu) or [run MNIST on CPU](#run-and-inspect-an-experiment). For automatic GPU backend selection with `make install-pytorch`, or a specific CUDA, ROCm or vendor build, see [environment setup](running-modes.md#common-requirements).
-For other tasks, [try pix2pix on four offline facade pairs](pix2pix.md#run-on-cpu-without-downloads) or [fine-tune MiniMind on one GPU](#fine-tune-minimind-on-one-gpu).
+Already in the checkout? Skip the first two lines. For other experiments, stop after installation. For a specific CUDA, ROCm or vendor build, see [environment setup](running-modes.md#common-requirements).
+
+## Single process
+
+Run the first two lines in a fresh Python environment, or skip the install line if TinyExp is already installed. The last command is an optional control: it uses the same seed but disables weight updates. Keep the same launcher for both runs.
+
+```bash
+python -m pip install "tinyexp[pytorch]"
+python -m tinyexp.examples.mnist_exp launcher=mp
+python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 exp_name=mnist_frozen
+```
+
+## Read the results
+
+![Ten test digits with predicted and true labels after three epochs.](assets/mnist-predictions.png)
+
+Open `output/mnist_exp/predictions.png` in the source version. **Pred** is the predicted digit (green for a match, red for a mistake). **True** is the dataset label. The preview shows up to ten digits from the first test batch on rank 0. The default two-worker run splits the test set between workers, so its preview shows every other digit, starting at index 0. The score covers both workers.
+
+In the terminal or `output/mnist_exp/log.txt`, look for:
+
+- `epoch`: one pass through the training set. The three passes are numbered 0, 1 and 2.
+- `loss`: the training error on the current batch. Lower is better, but individual batches vary.
+- `lr`: the learning rate, which controls how far the model updates its weights.
+- `eval_metric`: accuracy on all 10,000 test digits. Higher is better.
+
+For the default two-worker run, try the same experiment without weight updates:
+
+```bash
+python -m tinyexp.examples.mnist_exp optimizer_cfg.lr_per_img=0.0 exp_name=mnist_frozen
+```
+
+Compare the last three `eval_metric` lines in `output/mnist_exp/log.txt` and `output/mnist_frozen/log.txt`. Reusing a name appends to the log and replaces the image and checkpoints (`last.ckpt` and `best.ckpt`). Use a new `exp_name` to keep previous files.
+
+We separately evaluated the initial weights before any updates. The first logged accuracy comes **after** the first pass (epoch 0). Zero updates does not mean zero accuracy: some guesses are already correct.
+
+| Run | Before training | Epoch 0 | Epoch 1 | Epoch 2 | Time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default (two Ray workers) | 8.42% | 98.44% | 98.86% | 98.86% | 1 min 57 s |
+| Single process | 8.42% | 98.11% | 98.72% | 98.83% | 3 min 58 s |
+| Single process, zero learning rate | 8.42% | 8.42% | 8.42% | 8.42% | 3 min 37 s |
+
+![With no updates, the model guesses zero on most of these same ten images.](assets/mnist-frozen.png)
+
+All runs used seed 42, 32 images per worker, an Intel Xeon Silver 4314, Python 3.12.10 and PyTorch 2.11.0. The default run used Ray 2.58.0 with four logical CPUs per worker. Its time includes Ray startup, the first MNIST download, training, evaluation, export and shutdown, but not package installation. Reloading the final checkpoint reproduced 98.86% on all 10,000 test images.
+
+The two [single-process runs](#single-process) used two CPU cores and excluded dataset preparation (14.5 s). Compare those two runs to isolate the learning rate. The default run uses a larger global batch and a different initial learning rate, so the timings are not a controlled speed comparison.
 
 ## Run and inspect an experiment
 
-Keep `launcher=mp` to use one CPU training process, as in the quickstart. To try a different batch size, run the second command instead of the first:
+![A terminal session shows the MNIST configuration before and after a batch-size override](assets/tinyexp-demo-short.min.gif)
+
+These examples use `launcher=mp` for one CPU training process. To try a different batch size, run the second command instead of the first:
 
 ```bash
 python -m tinyexp.examples.mnist_exp launcher=mp

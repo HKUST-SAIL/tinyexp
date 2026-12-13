@@ -1,56 +1,96 @@
 <a name="tinyexp"></a>
 
-# TinyExp — Small files, complete experiments
+# TinyExp: Single-File PyTorch Experiments
 
 English · [简体中文](README.zh-CN.md)
 
-Each PyTorch recipe keeps its run commands, configuration and training loop in one file. For example, you can [try ResNet-50 on ten bundled images on CPU](docs/getting-started.md#try-resnet-50-without-imagenet), then use [the same file](tinyexp/examples/resnet_exp.py) to train on ImageNet across GPUs.
+Learn modern deep learning by running an experiment and changing one setting. Each recipe keeps its commands, configuration and training loop in one Python file.
 
-[CPU quickstart](#cpu-quickstart) · [Compare DDPM and Flow Matching](docs/flow_matching.md#cifar-10-results) · [Fine-tune a 64M language model](docs/minimind.md#train-and-merge-a-lora-adapter) · [Launch a multi-node run](docs/running-modes.md#static-ray-cluster)
+![Four of 24 training images on the left. On the right, the model learns to render the duck from four unseen angles.](docs/assets/gaussian-splat-training.gif)
 
-![TinyExp experiments: digit classification, DINOv1 crops, DDPM and Flow Matching samples, photo edits, MiniMind chats, Wan video frames, Gaussian splats and a reconstructed mesh.](docs/assets/task-gallery.svg)
+**Can a model draw a duck from an angle it has never seen?** The left shows four of 24 training images. On the right, four new views take shape as the model learns.
 
-<a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a>
+[9.65 s on CPU](docs/gaussian_splat.md#run-offline-on-cpu) after installation · [Run in Colab without a local install](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [Run offline](#reconstruct-a-3d-duck-on-your-cpu)
 
-## CPU quickstart
+<p align="center">
+  <a href="#cpu-quickstart"><img src="docs/assets/preview-mnist.png" width="140" alt="Recognize handwritten digits on CPU: illustrated 7"></a>
+  <a href="docs/flow_matching.md#cifar-10-results"><img src="docs/assets/preview-diffusion.png" width="140" alt="Compare DDPM and Flow Matching samples at 1,000 and 32 steps"></a>
+  <a href="docs/getting-started.md#fine-tune-minimind-on-one-gpu"><img src="docs/assets/preview-minimind.png" width="140" alt="Fine-tune MiniMind on your own chats: sample training pair"></a>
+  <a href="docs/wan21.md"><img src="docs/assets/preview-wan.png" width="140" alt="Fine-tune Wan 2.1 with LoRA: three frames from a training clip"></a>
+</p>
 
-Install both examples from <a name="option-b-run-the-bundled-example-from-source-for-development"></a>[source](docs/getting-started.md#from-source) in your active Python environment, then choose either one. If you already have this checkout, run just the last line from its root.
+[All experiments](#recipes-by-task) · [Training loop](tinyexp/examples/mnist_exp.py#L311-L349) · [Hardware and timings](tinyexp/examples/README.md) · [Multi-GPU training](#from-cpu-to-multiple-gpus)
+
+<a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="cpu-quickstart"></a><a name="try-mnist-on-cpu"></a><a name="classify-handwritten-digits-with-mnist"></a>
+
+## First experiment: recognize handwritten digits
+
+**Can a model recognize a 7 it has never seen?** Train on labeled digits and test on 10,000 new images. No GPU or clone needed. The default run needs 8 logical CPUs. [Fewer CPUs? Use one process](docs/getting-started.md#single-process).
 
 ```bash
-git clone --branch dev https://github.com/HKUST-SAIL/tinyexp.git
-cd tinyexp
-python -m pip install -e ".[pytorch]"
+python -m pip install "tinyexp[pytorch]"
+python -m tinyexp.examples.mnist_exp
 ```
 
-If you only want to try MNIST, the [PyPI installation](docs/getting-started.md#from-pypi) works too. The 0.2.2 wheel does not include the duck.
+The first run downloads MNIST. After each pass through the training set, look for `eval_metric` in the terminal or `output/mnist_exp/log.txt`. It tells you what percentage of test digits the model got right.
+
+Our [two-worker CPU run](docs/getting-started.md#read-the-results) took **1 min 57 s**, including the download. Accuracy went from **8.42% before training** to **98.86% after three passes**. Even an untrained model gets some guesses right. Here are its predictions for the same five digits:
+
+<p align="center">
+  <a href="docs/getting-started.md#read-the-results"><img src="docs/assets/mnist-before-after.png" width="440" alt="Before training the model guessed 0 for all five digits. After training it recognized 7, 2, 1, 0 and 4."></a>
+</p>
+
+## Change one setting
+
+**What if the model sees every image but cannot learn from its mistakes?** Set the learning rate to zero to stop weight updates. `exp_name` keeps the two runs in separate directories.
+
+```bash
+python -m tinyexp.examples.mnist_exp optimizer_cfg.lr_per_img=0.0 exp_name=mnist_frozen
+```
+
+Compare the last three `eval_metric` values in `output/mnist_frozen/log.txt` and `output/mnist_exp/log.txt`. The frozen model should stay at its starting accuracy. [See both runs and their prediction grids](docs/getting-started.md#read-the-results).
+
+In the [MNIST evaluation loop](tinyexp/examples/mnist_exp.py#L250-L269), the model picks the digit with the highest score and counts matches with the correct labels:
+
+```python
+predictions = preds.argmax(dim=-1)
+accurate += (predictions == labels).sum()
+```
+
+<a name="option-b-run-the-bundled-example-from-source-for-development"></a>[Install from source](docs/getting-started.md#from-source) · [Read the training loop](tinyexp/examples/mnist_exp.py#L311-L349) · [Use two GPUs](#from-cpu-to-multiple-gpus)
+
+## Three experiments to explore
 
 <a name="reconstruct-a-3d-duck-on-your-cpu"></a>
 
-### Reconstruct a 3D duck
-
-Fit 96 Gaussian splats to 24 images, then see the duck from four angles the model never saw during training. The images and camera poses are bundled; no pretrained weights are needed.
+**3D reconstruction: what do 600 extra steps change?** Install once, then run offline using the bundled images. Skip the first line if you already have TinyExp 0.2.3 or later.
 
 ```bash
+python -m pip install "tinyexp[pytorch]>=0.2.3"
 python -m tinyexp.examples.gaussian_splat_exp
 ```
 
-Open `output/gaussian_splat_exp/comparison.png` to see your result; the `scene.ply` beside it opens in a Gaussian splat viewer. [See the CPU result](docs/assets/gaussian-splat-duck-cpu-views.png) · [Read the trainer](tinyexp/examples/gaussian_splat_exp.py) · [Try your own camera angles](docs/gaussian_splat.md#your-own-cameras-or-images)
+Open `output/gaussian_splat_exp/comparison.png`. Does the reconstruction (bottom) look closer to the target (top) than the nearest training photo (middle) does? [Compare 120 and 720 steps](docs/gaussian_splat.md#compare-120-and-720-steps) · [Notebook](notebooks/gaussian_splat.ipynb) · [Code](tinyexp/examples/gaussian_splat_exp.py)
 
-<a name="try-mnist-on-cpu"></a>
+**Image generation: what do 1,000 vs. 32 sampling steps look like?** DDPM and Flow Matching use different methods. Both trained for about 41 minutes on one RTX 4080 with the same network and training budget.
 
-### Classify handwritten digits with MNIST
+<p align="center">
+  <img src="docs/assets/cifar10-cars.png" width="520" alt="Four DDPM samples at 1,000 steps above four Flow Matching samples at 32 steps.">
+</p>
 
-Follow a [single-file training loop](tinyexp/examples/mnist_exp.py) from training to evaluation and checkpointing. This example runs in one CPU process and downloads MNIST on the first run.
+[Results](docs/flow_matching.md#cifar-10-results) · [Run DDPM](docs/ddpm.md#reproduce-training-and-sampling) · [Run Flow Matching](docs/flow_matching.md#reproduce-the-full-run)
 
-```bash
-python -m tinyexp.examples.mnist_exp launcher=mp
-```
+**Language models: how do you teach a chatbot what to say?** Start with four training conversations such as “Name a color.” → “Blue.”, then try ranked replies. Training requires one BF16-capable CUDA GPU.
 
-After three epochs, `output/mnist_exp/log.txt` shows the test accuracy and `best.ckpt` in the same directory holds the best model. <a name="common-commands"></a><a name="run-and-inspect-an-experiment"></a>[Change a setting or evaluate the checkpoint](docs/getting-started.md#run-and-inspect-an-experiment).
+[Training examples](tinyexp/examples/assets/minimind/sft_smoke.jsonl) · [Run MiniMind](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [SFT code](tinyexp/examples/minimind/minimind_sft_exp.py) · [Compare with DPO](docs/minimind.md#learn-from-preferred-replies)
 
 <a name="pick-a-task"></a><a name="example-experiments"></a><a name="run-a-recipe"></a><a name="which-recipe-should-i-try"></a>
 
 ## Recipes by task
+
+**Where next?** After MNIST, [classify shapes with ResNet](docs/getting-started.md#try-resnet-50-without-imagenet) on CPU. For generation, follow [DDPM](docs/ddpm.md) → [Flow Matching](docs/flow_matching.md) → [MeanFlow](docs/meanflow.md). For language models, start with [example answers, then preferences](docs/minimind.md).
+
+[View the full experiment gallery](docs/assets/task-gallery.svg)
 
 | Task | What to try | Hardware |
 | :--- | :--- | :--- |
@@ -59,10 +99,28 @@ After three epochs, `output/mnist_exp/log.txt` shows the test accuracy and `best
 | <a name="image-generation"></a>Image generation | Compare [DDPM and Flow Matching](docs/flow_matching.md#cifar-10-results) on CIFAR-10: same U-Net and training budget, 1,000 denoising steps vs. 32 Euler steps at sampling. For one- or five-step samples, try [Improved MeanFlow](docs/meanflow.md). | CPU for shapes; one CUDA GPU for CIFAR-10 (tested on an RTX 4080) |
 | <a name="image-editing"></a>Image editing | Turn facade labels into photos with [pix2pix](docs/pix2pix.md#reproduce-the-published-generator-output), or edit a photo with a text instruction using [InstructPix2Pix LoRA](docs/instruct_pix2pix.md). | CPU for the pix2pix demo; one CUDA GPU for LoRA |
 | <a name="language-model-fine-tuning-and-alignment"></a>Language model fine-tuning & alignment | Choose a [MiniMind-3 (64M) recipe](docs/minimind.md) by data: SFT or LoRA for example answers, DPO for ranked replies, GRPO or PPO for prompts with a reward model. | One BF16-capable CUDA GPU |
-| <a name="video-generation"></a>Video generation | Fine-tune [Wan 2.1 T2V 1.3B with LoRA](tinyexp/examples/wan21_lora_exp.py) on four synthetic clips ([preview one](docs/assets/wan-demo-training-clip.gif)) or your own captioned videos. | One BF16-capable CUDA GPU |
+| <a name="video-generation"></a>Video generation | [Compare Wan 2.1 before and after 30 and 300 LoRA updates](docs/wan21.md). In this run the disc got smaller but did not move to the right as in the training clips. | One BF16-capable CUDA GPU (tested on RTX 4080) |
 | <a name="3d-reconstruction"></a>3D reconstruction | Render new views with [Gaussian splats](docs/gaussian_splat.md#higher-quality-on-one-gpu), or fit a [colored triangle mesh](docs/mesh_fit.md) to multiple views. | CPU for the small examples; one GPU for higher-resolution splats. Only mesh fitting needs PyTorch3D. |
 
 [All recipes and hardware requirements](tinyexp/examples/README.md) · [Distributed Monte Carlo π on CPU](tinyexp/examples/pi_exp.py)
+
+## From CPU to multiple GPUs
+
+The first [MNIST command](#cpu-quickstart) starts two Ray workers with four CPUs each. To use two CUDA GPUs, choose **one** of the following commands.
+
+**Ray:** keep both workers, request one GPU per worker and select distributed data parallel training (DDP):
+
+```bash
+python -m tinyexp.examples.mnist_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_gpus_per_worker=1
+```
+
+**torchrun:** PyTorch starts both processes. Set `launcher=mp` so they train directly without starting Ray:
+
+```bash
+torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerator_cfg.accelerator=ddp
+```
+
+<a name="common-commands"></a><a name="run-and-inspect-an-experiment"></a>[Evaluate the best checkpoint](docs/getting-started.md#run-and-inspect-an-experiment) · [Launch a multi-node run](docs/running-modes.md#static-ray-cluster)
 
 ## Documentation
 
@@ -77,5 +135,5 @@ After three epochs, `output/mnist_exp/log.txt` shows the test accuracy and `best
 [Documentation site](https://hkust-sail.github.io/tinyexp/) ·
 <a name="contributing"></a>[Contributing: issues and PRs welcome](CONTRIBUTING.md) · <a name="license"></a>[MIT License](LICENSE)
 
-[![Main](https://github.com/zengarden/tinyexp/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/zengarden/tinyexp/actions/workflows/main.yml)
-[![codecov](https://codecov.io/gh/zengarden/tinyexp/branch/main/graph/badge.svg)](https://codecov.io/gh/zengarden/tinyexp)
+[![Main branch CI](https://github.com/HKUST-SAIL/tinyexp/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/HKUST-SAIL/tinyexp/actions/workflows/main.yml)
+[![Main branch coverage](https://codecov.io/gh/HKUST-SAIL/tinyexp/branch/main/graph/badge.svg)](https://codecov.io/gh/HKUST-SAIL/tinyexp)

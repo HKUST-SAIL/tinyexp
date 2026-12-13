@@ -6,7 +6,8 @@ Modes : train | eval | help    (eval requires resume_from=<ckpt>)
 Run   :
     python -m tinyexp.examples.mnist_exp mode=help
     python -m tinyexp.examples.mnist_exp                  # default: 2 Ray workers x 4 CPUs (needs 8 CPUs)
-    python -m tinyexp.examples.mnist_exp launcher=mp      # one process, no Ray
+    python -m tinyexp.examples.mnist_exp launcher=mp      # one CPU training process, no Ray
+    python -m tinyexp.examples.mnist_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_gpus_per_worker=1
     torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerator_cfg.accelerator=ddp
     python -m tinyexp.examples.mnist_exp mode=eval resume_from=./output/mnist_exp/best.ckpt
     python -m tinyexp.examples.mnist_exp trackio_cfg.enable_trackio=true    # local metrics in output_root/trackio
@@ -14,19 +15,21 @@ Run   :
 Env   : none; global rank 0 downloads MNIST to dataloader_cfg.data_root (./data/) on first run while the other
         ranks wait, then read it; with several nodes, data_root must be shared or already populated
 Note  : always trains 3 epochs (not configurable); raise dataloader_cfg.train_batch_size_per_device for a faster run
-Needs : tinyexp[pytorch]; accelerator_cfg.accelerator=ddp needs CUDA
-Out   : <output_root>/mnist_exp/{log.txt,last.ckpt,best.ckpt}; Trackio database in <output_root>/trackio/
+Needs : tinyexp[pytorch]; both DDP commands use two CUDA GPUs. Only Ray needs a GPU reservation per worker.
+Out   : <output_root>/<exp_name>/{log.txt,predictions.png,last.ckpt,best.ckpt}; Trackio in <output_root>/trackio/
 """
 
 import datetime
 from contextlib import ExitStack
 from dataclasses import dataclass, field
 from functools import partial
+from pathlib import Path
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import torch.optim as optim
+from PIL import Image, ImageDraw
 from torch.optim.lr_scheduler import StepLR
 from torchvision import datasets, transforms
 
@@ -247,13 +250,15 @@ class Exp(TinyExp, RayCfgMixin, CheckpointCfgMixin, GeneralTrackCfgMixin, Logger
         accurate = torch.tensor(0, dtype=torch.long, device=accelerator.device)
         seen = torch.tensor(0, dtype=torch.long, device=accelerator.device)
 
-        for batch in val_dataloader:
+        for batch_index, batch in enumerate(val_dataloader):
             features, labels = (item.to(accelerator.device) for item in batch)
             with torch.no_grad():
                 preds = module(features)
             predictions = preds.argmax(dim=-1)
             accurate += (predictions == labels).sum()
             seen += labels.numel()
+            if accelerator.is_main_process and batch_index == 0 and features.ndim == 4:
+                _save_predictions(Path(self.get_run_dir()) / "predictions.png", features, predictions, labels)
 
         global_accurate = accelerator.reduce(accurate, reduction="sum")
         global_seen = accelerator.reduce(seen, reduction="sum")
@@ -376,6 +381,22 @@ class Exp(TinyExp, RayCfgMixin, CheckpointCfgMixin, GeneralTrackCfgMixin, Logger
                         exp_class=self.exp_class,
                         extra_state=checkpoint_extra_state,
                     )
+
+
+def _save_predictions(path: Path, images: torch.Tensor, predictions: torch.Tensor, labels: torch.Tensor) -> None:
+    # Undo the MNIST normalization for the first ten test images.
+    digits = images[:10].cpu().mul(0.3081).add(0.1307).clamp(0, 1)
+    columns = min(5, len(digits))
+    grid = Image.new("RGB", (columns * 64, ((len(digits) + columns - 1) // columns) * 88), "white")
+    draw = ImageDraw.Draw(grid)
+    for i, digit in enumerate(digits):
+        x, y = i % columns * 64 + 4, i // columns * 88 + 4
+        grid.paste(transforms.functional.to_pil_image(digit).resize((56, 56)), (x, y))
+        pred, truth = predictions[i].item(), labels[i].item()
+        draw.text((x, y + 57), f"Pred: {pred}", fill="#00745b" if pred == truth else "#b32222")
+        draw.text((x, y + 69), f"True: {truth}", fill="#152c38")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    grid.resize((grid.width * 2, grid.height * 2), Image.Resampling.NEAREST).save(path)
 
 
 # import hydra
