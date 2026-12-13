@@ -19,7 +19,7 @@
 <p align="center">
   <a href="#cpu-quickstart"><img src="docs/assets/preview-mnist.png" width="140" alt="用 CPU 识别手写数字：数字 7 示意图"></a>
   <a href="docs/sampling.zh-CN.md"><img src="docs/assets/preview-diffusion.png" width="140" alt="对比 DDPM、Flow Matching 和 Improved MeanFlow 在 CIFAR-10 上的生成图"></a>
-  <a href="docs/getting-started.md#fine-tune-minimind-on-one-gpu"><img src="docs/assets/preview-minimind.png" width="140" alt="用自己的问答微调 MiniMind：训练对话样本"></a>
+  <a href="docs/minimind.zh-CN.md"><img src="docs/assets/preview-minimind.png" width="140" alt="对比 MiniMind 回答，了解如何从示范对话中学习"></a>
   <a href="docs/wan21.md"><img src="docs/assets/preview-wan.png" width="140" alt="用 LoRA 微调 Wan 2.1：训练视频中的三帧"></a>
 </p>
 
@@ -94,9 +94,13 @@ python -m tinyexp.examples.gaussian_splat_exp
 
 [在 Colab 直接生成 CIFAR-10 图片](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb) · [预训练权重](https://huggingface.co/zengarden/tinyexp-cifar10) · [三种方法对比](docs/sampling.zh-CN.md) · [用几何图练习训练](notebooks/flow_matching.ipynb)
 
-**语言模型：怎样教模型回答问题？** 先用“打个招呼 → 你好”这样的四条示范对话微调 MiniMind，再试试让它从回答排序中学习。训练需要一张支持 BF16 的 CUDA GPU。
+**语言模型：学会只回答一个数字，就学会加法了吗？** 看过 512 道示范题后，MiniMind 在 128 道测试题上都只输出整数，却只算对了 20 道。可以在 Colab 用 CPU 改奖励，也可以直接看下面的 GPU 对照结果。
 
-[看训练样本](tinyexp/examples/assets/minimind/sft_smoke.jsonl) · [运行 MiniMind](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [SFT 代码](tinyexp/examples/minimind/minimind_sft_exp.py) · [对比 DPO](docs/minimind.md#learn-from-preferred-replies)
+<p align="center">
+  <a href="docs/minimind_arithmetic.zh-CN.md#arithmetic-benchmark"><img src="docs/assets/minimind-arithmetic.png" width="520" alt="算术 SFT 后接 PPO 或 GRPO 均答对 33 道，主要集中在不进位题。左列为不进位，右列为进位。"></a>
+</p>
+
+[在 Colab 改奖励做实验](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb) · [用 CPU 对比回答](docs/minimind.zh-CN.md) · [对比四种方法](docs/minimind_arithmetic.zh-CN.md#arithmetic-benchmark) · [运行 SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu)
 
 <a name="pick-a-task"></a><a name="example-experiments"></a><a name="run-a-recipe"></a><a name="运行示例"></a><a name="recipes-by-task"></a><a name="which-recipe-should-i-try"></a><a name="从哪个示例开始"></a>
 
@@ -112,7 +116,7 @@ python -m tinyexp.examples.gaussian_splat_exp
 | <a name="self-supervised-learning"></a>自监督学习 | 用无标签图像[预训练 DINOv1](docs/dinov1.md)，再用有标签样本评估冻结后的特征。 | 几何图形用 CPU；ImageNet 用 CUDA GPU |
 | <a name="image-generation"></a>图像生成 | [对比 CIFAR-10 上的 DDPM 和 Flow Matching](docs/flow_matching.md#cifar-10-results)：相同 U-Net 和训练预算，采样分别为 1,000 步去噪和 32 步欧拉积分。想试一步或五步采样，选 [Improved MeanFlow](docs/meanflow.md)。 | 几何图形用 CPU；CIFAR-10 用一张 CUDA GPU（实测 RTX 4080） |
 | <a name="image-editing"></a>图像编辑 | 用 [pix2pix](docs/pix2pix.md#reproduce-the-published-generator-output) 把建筑立面标签图变成照片，或用 [InstructPix2Pix LoRA](docs/instruct_pix2pix.md) 按文字指令编辑照片。 | pix2pix 演示用 CPU；LoRA 用一张 CUDA GPU |
-| <a name="language-model-fine-tuning-and-alignment"></a>语言模型微调与对齐 | 按数据选择 [MiniMind-3（64M）示例](docs/minimind.md)：有示范回答选 SFT 或 LoRA，有排序回复选 DPO，有提示词和奖励模型选 GRPO 或 PPO。 | 一张支持 BF16 的 CUDA GPU |
+| <a name="language-model-fine-tuning-and-alignment"></a>语言模型微调与对齐 | [试试加法奖励](docs/minimind_arithmetic.zh-CN.md)或按示范对话、偏好排序和奖励选择 [MiniMind-3（64M）示例](docs/minimind.zh-CN.md)。 | 交互实验用 CPU；完整训练用一张支持 BF16 的 CUDA GPU |
 | <a name="video-generation"></a>视频生成 | [对比 Wan 2.1 原模型与 LoRA 微调 30 步、300 步的视频](docs/wan21.md)。这次实验中圆盘变小了，但没有像训练视频那样向右移动。 | 一张支持 BF16 的 CUDA GPU（实测 RTX 4080） |
 | <a name="3d-reconstruction"></a>3D 重建 | 用[三维高斯](docs/gaussian_splat.md#higher-quality-on-one-gpu)渲染新视角，或从多视角图像拟合[彩色三角网格](docs/mesh_fit.md)。 | 小示例用 CPU；高分辨率高斯用一张 GPU。只有网格拟合需要 PyTorch3D。 |
 

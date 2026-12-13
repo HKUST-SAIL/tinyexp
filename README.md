@@ -19,7 +19,7 @@ Each recipe keeps its commands, configuration and training loop in one Python fi
 <p align="center">
   <a href="#cpu-quickstart"><img src="docs/assets/preview-mnist.png" width="140" alt="Recognize handwritten digits on CPU: illustrated 7"></a>
   <a href="docs/sampling.md"><img src="docs/assets/preview-diffusion.png" width="140" alt="Compare DDPM, Flow Matching and Improved MeanFlow on CIFAR-10"></a>
-  <a href="docs/getting-started.md#fine-tune-minimind-on-one-gpu"><img src="docs/assets/preview-minimind.png" width="140" alt="Fine-tune MiniMind on your own chats: sample training pair"></a>
+  <a href="docs/minimind.md"><img src="docs/assets/preview-minimind.png" width="140" alt="Compare MiniMind replies and learn from example chats"></a>
   <a href="docs/wan21.md"><img src="docs/assets/preview-wan.png" width="140" alt="Fine-tune Wan 2.1 with LoRA: three frames from a training clip"></a>
 </p>
 
@@ -92,9 +92,13 @@ Open `output/gaussian_splat_exp/comparison.png`. Does the reconstruction (bottom
 
 [Generate CIFAR-10 images in Colab](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb) · [Pretrained weights](https://huggingface.co/zengarden/tinyexp-cifar10) · [Compare all three methods](docs/sampling.md) · [Train on shapes](notebooks/flow_matching.ipynb)
 
-**Language models: how do you teach a chatbot what to say?** Start with four training conversations such as “Name a color.” → “Blue.”, then try ranked replies. Training requires one BF16-capable CUDA GPU.
+**Language models: does answering with a number mean the model can add?** After 512 worked examples, MiniMind returned a bare integer on all 128 test questions but got only 20 sums right. Try changing the reward on CPU in Colab, or see the full GPU comparison below.
 
-[Training examples](tinyexp/examples/assets/minimind/sft_smoke.jsonl) · [Run MiniMind](docs/getting-started.md#fine-tune-minimind-on-one-gpu) · [SFT code](tinyexp/examples/minimind/minimind_sft_exp.py) · [Compare with DPO](docs/minimind.md#learn-from-preferred-replies)
+<p align="center">
+  <a href="docs/minimind_arithmetic.md#arithmetic-benchmark"><img src="docs/assets/minimind-arithmetic.png" width="520" alt="MiniMind test results: after arithmetic SFT, PPO and GRPO each got 33 of 128 sums right, mostly on questions without a carry."></a>
+</p>
+
+[Change the reward in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb) · [Compare replies on CPU](docs/minimind.md#compare-replies-on-cpu) · [Compare four methods](docs/minimind_arithmetic.md#arithmetic-benchmark) · [Run SFT](docs/getting-started.md#fine-tune-minimind-on-one-gpu)
 
 <a name="pick-a-task"></a><a name="example-experiments"></a><a name="run-a-recipe"></a><a name="which-recipe-should-i-try"></a>
 
@@ -110,7 +114,7 @@ Open `output/gaussian_splat_exp/comparison.png`. Does the reconstruction (bottom
 | <a name="self-supervised-learning"></a>Self-supervised learning | [Pretrain DINOv1](docs/dinov1.md) on unlabeled images, then use labeled examples to evaluate its frozen features. | CPU for shapes; CUDA GPUs for ImageNet |
 | <a name="image-generation"></a>Image generation | Compare [DDPM and Flow Matching](docs/flow_matching.md#cifar-10-results) on CIFAR-10: same U-Net and training budget, 1,000 denoising steps vs. 32 Euler steps at sampling. For one- or five-step samples, try [Improved MeanFlow](docs/meanflow.md). | CPU for shapes; one CUDA GPU for CIFAR-10 (tested on an RTX 4080) |
 | <a name="image-editing"></a>Image editing | Turn facade labels into photos with [pix2pix](docs/pix2pix.md#reproduce-the-published-generator-output), or edit a photo with a text instruction using [InstructPix2Pix LoRA](docs/instruct_pix2pix.md). | CPU for the pix2pix demo; one CUDA GPU for LoRA |
-| <a name="language-model-fine-tuning-and-alignment"></a>Language model fine-tuning & alignment | Choose a [MiniMind-3 (64M) recipe](docs/minimind.md) by data: SFT or LoRA for example answers, DPO for ranked replies, GRPO or PPO for prompts with a reward model. | One BF16-capable CUDA GPU |
+| <a name="language-model-fine-tuning-and-alignment"></a>Language model fine-tuning & alignment | [Try arithmetic rewards](docs/minimind_arithmetic.md) or choose a [MiniMind-3 (64M) recipe](docs/minimind.md) for chats, ranked replies or rewards. | CPU for the lab; one BF16-capable CUDA GPU for the full recipes |
 | <a name="video-generation"></a>Video generation | [Compare Wan 2.1 before and after 30 and 300 LoRA updates](docs/wan21.md). In this run the disc got smaller but did not move to the right as in the training clips. | One BF16-capable CUDA GPU (tested on RTX 4080) |
 | <a name="3d-reconstruction"></a>3D reconstruction | Render new views with [Gaussian splats](docs/gaussian_splat.md#higher-quality-on-one-gpu), or fit a [colored triangle mesh](docs/mesh_fit.md) to multiple views. | CPU for the small examples; one GPU for higher-resolution splats. Only mesh fitting needs PyTorch3D. |
 

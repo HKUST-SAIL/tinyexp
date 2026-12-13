@@ -10,7 +10,7 @@ The training disc travels about 499 pixels to the right. In all three generated 
 
 ## Run on one GPU
 
-Use a BF16-capable CUDA GPU and a [compatible PyTorch build](running-modes.md#common-requirements). The first run downloads [Wan weights](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers). Start with 30 training updates to check the workflow:
+Use a BF16-capable CUDA GPU and a [compatible PyTorch build](running-modes.md#common-requirements). Use a separate environment from the local MiniMind recipes: recent Diffusers and Transformers 4.57.6 require incompatible Hub versions. The first run downloads [Wan weights](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers). Start with 30 training updates to check the workflow:
 
 ```bash
 python -m pip install "tinyexp[video]"
