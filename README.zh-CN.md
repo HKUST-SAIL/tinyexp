@@ -19,6 +19,7 @@
 <p align="center">
   <a href="#cpu-quickstart"><img src="docs/assets/preview-mnist.png" width="140" alt="用 CPU 识别手写数字：数字 7 示意图"></a>
   <a href="docs/sampling.zh-CN.md"><img src="docs/assets/preview-diffusion.png" width="140" alt="对比 DDPM、Flow Matching 和 Improved MeanFlow 在 CIFAR-10 上的生成图"></a>
+  <a href="docs/tiny_gpt.zh-CN.md"><img src="docs/assets/preview-tiny-gpt.svg" width="140" alt="用 CPU 训练 Tiny GPT，猜出 Alice 的最后一个字母"></a>
   <a href="docs/minimind.zh-CN.md"><img src="docs/assets/preview-minimind.png" width="140" alt="对比 MiniMind 回答，了解如何从示范对话中学习"></a>
   <a href="docs/wan21.md"><img src="docs/assets/preview-wan.png" width="140" alt="用 LoRA 微调 Wan 2.1：训练视频中的三帧"></a>
 </p>
@@ -106,7 +107,7 @@ python -m tinyexp.examples.gaussian_splat_exp
 
 ## 按任务查找示例
 
-**下一步学什么？** 跑完 MNIST，可在 CPU 上[用 ResNet 分类几何图形](docs/getting-started.md#try-resnet-50-without-imagenet)。想学图像生成，依次看 [DDPM](docs/ddpm.md) → [Flow Matching](docs/flow_matching.md) → [MeanFlow](docs/meanflow.md)。想学语言模型，从[示范回答到偏好学习](docs/minimind.md)开始。
+**下一步学什么？** 跑完 MNIST，可在 CPU 上[用 ResNet 分类几何图形](docs/getting-started.md#try-resnet-50-without-imagenet)。想学图像生成，依次看 [DDPM](docs/ddpm.md) → [Flow Matching](docs/flow_matching.md) → [MeanFlow](docs/meanflow.md)。想学语言模型，先[教 Tiny GPT 续写句子](docs/tiny_gpt.zh-CN.md)，再看 [MiniMind 怎样学习遵循指令和人类偏好](docs/minimind.zh-CN.md)。
 
 [查看完整实验图集](docs/assets/task-gallery.svg)
 
@@ -116,6 +117,7 @@ python -m tinyexp.examples.gaussian_splat_exp
 | <a name="self-supervised-learning"></a>自监督学习 | 用无标签图像[预训练 DINOv1](docs/dinov1.md)，再用有标签样本评估冻结后的特征。 | 几何图形用 CPU；ImageNet 用 CUDA GPU |
 | <a name="image-generation"></a>图像生成 | [对比 CIFAR-10 上的 DDPM 和 Flow Matching](docs/flow_matching.md#cifar-10-results)：相同 U-Net 和训练预算，采样分别为 1,000 步去噪和 32 步欧拉积分。想试一步或五步采样，选 [Improved MeanFlow](docs/meanflow.md)。 | 几何图形用 CPU；CIFAR-10 用一张 CUDA GPU（实测 RTX 4080） |
 | <a name="image-editing"></a>图像编辑 | 用 [pix2pix](docs/pix2pix.md#reproduce-the-published-generator-output) 把建筑立面标签图变成照片，或用 [InstructPix2Pix LoRA](docs/instruct_pix2pix.md) 按文字指令编辑照片。 | pix2pix 演示用 CPU；LoRA 用一张 CUDA GPU |
+| <a name="language-model-pretraining"></a>语言模型预训练 | 用《爱丽丝梦游仙境》[从零训练 Tiny GPT](docs/tiny_gpt.zh-CN.md)。把前文从 8 个字符扩展到 64 个，能更准确地预测下一个字符吗？ | 从源码安装后可用 CPU 离线运行，实测约 35 秒 |
 | <a name="language-model-fine-tuning-and-alignment"></a>语言模型微调与对齐 | [试试加法奖励](docs/minimind_arithmetic.zh-CN.md)或按示范对话、偏好排序和奖励选择 [MiniMind-3（64M）示例](docs/minimind.zh-CN.md)。 | 交互实验用 CPU；完整训练用一张支持 BF16 的 CUDA GPU |
 | <a name="video-generation"></a>视频生成 | [对比 Wan 2.1 原模型与 LoRA 微调 30 步、300 步的视频](docs/wan21.md)。这次实验中圆盘变小了，但没有像训练视频那样向右移动。 | 一张支持 BF16 的 CUDA GPU（实测 RTX 4080） |
 | <a name="3d-reconstruction"></a>3D 重建 | 用[三维高斯](docs/gaussian_splat.md#higher-quality-on-one-gpu)渲染新视角，或从多视角图像拟合[彩色三角网格](docs/mesh_fit.md)。 | 小示例用 CPU；高分辨率高斯用一张 GPU。只有网格拟合需要 PyTorch3D。 |

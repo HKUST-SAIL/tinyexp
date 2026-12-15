@@ -2,6 +2,8 @@
 
 [English](minimind.md) · [用 Colab 做加法实验](minimind_arithmetic.zh-CN.md) · [上游代码](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98) · [上游权重](https://huggingface.co/jingyaogong/minimind-3-pytorch/tree/edba70ec15e06bc4280fbb96ac3383d73a7eab91)
 
+想知道微调之前模型如何学会续写？可以先[用 CPU 从零训练 Tiny GPT](tiny_gpt.zh-CN.md)。本页的 MiniMind 使用自己的预训练权重。
+
 **如果要求只回答一个数字，模型答对了还写了解释，算成功吗？** 在这个实验里，算术正确和遵守格式是两件事。先在 CPU 上看看模型实际说了什么，再决定怎样教它。
 
 ## 先用 CPU 问三个问题

@@ -19,6 +19,7 @@ Each recipe keeps its commands, configuration and training loop in one Python fi
 <p align="center">
   <a href="#cpu-quickstart"><img src="docs/assets/preview-mnist.png" width="140" alt="Recognize handwritten digits on CPU: illustrated 7"></a>
   <a href="docs/sampling.md"><img src="docs/assets/preview-diffusion.png" width="140" alt="Compare DDPM, Flow Matching and Improved MeanFlow on CIFAR-10"></a>
+  <a href="docs/tiny_gpt.md"><img src="docs/assets/preview-tiny-gpt.svg" width="140" alt="Train Tiny GPT on CPU to predict the next letter in Alice"></a>
   <a href="docs/minimind.md"><img src="docs/assets/preview-minimind.png" width="140" alt="Compare MiniMind replies and learn from example chats"></a>
   <a href="docs/wan21.md"><img src="docs/assets/preview-wan.png" width="140" alt="Fine-tune Wan 2.1 with LoRA: three frames from a training clip"></a>
 </p>
@@ -104,7 +105,7 @@ Open `output/gaussian_splat_exp/comparison.png`. Does the reconstruction (bottom
 
 ## Recipes by task
 
-**Where next?** After MNIST, [classify shapes with ResNet](docs/getting-started.md#try-resnet-50-without-imagenet) on CPU. For generation, follow [DDPM](docs/ddpm.md) → [Flow Matching](docs/flow_matching.md) → [MeanFlow](docs/meanflow.md). For language models, start with [example answers, then preferences](docs/minimind.md).
+**Where next?** After MNIST, [classify shapes with ResNet](docs/getting-started.md#try-resnet-50-without-imagenet) on CPU. For generation, follow [DDPM](docs/ddpm.md) → [Flow Matching](docs/flow_matching.md) → [MeanFlow](docs/meanflow.md). For language models, [teach Tiny GPT to continue a sentence](docs/tiny_gpt.md), then [teach MiniMind to follow instructions and learn from preferences](docs/minimind.md).
 
 [View the full experiment gallery](docs/assets/task-gallery.svg)
 
@@ -114,6 +115,7 @@ Open `output/gaussian_splat_exp/comparison.png`. Does the reconstruction (bottom
 | <a name="self-supervised-learning"></a>Self-supervised learning | [Pretrain DINOv1](docs/dinov1.md) on unlabeled images, then use labeled examples to evaluate its frozen features. | CPU for shapes; CUDA GPUs for ImageNet |
 | <a name="image-generation"></a>Image generation | Compare [DDPM and Flow Matching](docs/flow_matching.md#cifar-10-results) on CIFAR-10: same U-Net and training budget, 1,000 denoising steps vs. 32 Euler steps at sampling. For one- or five-step samples, try [Improved MeanFlow](docs/meanflow.md). | CPU for shapes; one CUDA GPU for CIFAR-10 (tested on an RTX 4080) |
 | <a name="image-editing"></a>Image editing | Turn facade labels into photos with [pix2pix](docs/pix2pix.md#reproduce-the-published-generator-output), or edit a photo with a text instruction using [InstructPix2Pix LoRA](docs/instruct_pix2pix.md). | CPU for the pix2pix demo; one CUDA GPU for LoRA |
+| <a name="language-model-pretraining"></a>Language model pretraining | [Train Tiny GPT from scratch](docs/tiny_gpt.md) on *Alice's Adventures in Wonderland*. Does seeing 64 characters instead of 8 improve next-character predictions? | Source install, then offline on CPU in about 35 s |
 | <a name="language-model-fine-tuning-and-alignment"></a>Language model fine-tuning & alignment | [Try arithmetic rewards](docs/minimind_arithmetic.md) or choose a [MiniMind-3 (64M) recipe](docs/minimind.md) for chats, ranked replies or rewards. | CPU for the lab; one BF16-capable CUDA GPU for the full recipes |
 | <a name="video-generation"></a>Video generation | [Compare Wan 2.1 before and after 30 and 300 LoRA updates](docs/wan21.md). In this run the disc got smaller but did not move to the right as in the training clips. | One BF16-capable CUDA GPU (tested on RTX 4080) |
 | <a name="3d-reconstruction"></a>3D reconstruction | Render new views with [Gaussian splats](docs/gaussian_splat.md#higher-quality-on-one-gpu), or fit a [colored triangle mesh](docs/mesh_fit.md) to multiple views. | CPU for the small examples; one GPU for higher-resolution splats. Only mesh fitting needs PyTorch3D. |
