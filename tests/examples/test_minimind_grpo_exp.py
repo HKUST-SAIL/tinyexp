@@ -2,7 +2,7 @@
 
 import torch
 
-from tinyexp.examples.minimind.minimind_grpo_exp import grpo_loss
+from tinyexp.examples.language_models.minimind.minimind_grpo_exp import grpo_loss
 
 
 def test_grpo_clips_ratios_and_averages_over_unmasked_tokens_per_completion() -> None:

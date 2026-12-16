@@ -19,7 +19,7 @@
 
 四组都用种子 42 和最终的指数移动平均权重（EMA）。时间来自同一张 RTX 4080，每次在新进程中生成一批 40 张图片，排除读取检查点和编码 PNG 的耗时。表中比较的是指定步数下的采样时间，各组画质有差异。
 
-- **用 CPU 试跑**可以参考 [DDPM 快速入门](https://pypi.org/project/TinyExp/0.2.2/#description)和[流匹配演示命令](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.2/tinyexp/examples/flow_matching_exp.py#L3-L18)。两者都能用内置的 5 张几何图形训练和生成图片，无需下载 CIFAR-10。
+- **用 CPU 试跑**可以参考 [DDPM](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/image_generation/ddpm_exp.py#L5-L8) 和[流匹配](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/image_generation/flow_matching_exp.py#L5-L8)的演示命令。两者都能用内置的 5 张几何图形训练和生成图片，无需下载 CIFAR-10。
 - **用 GPU 复现上图**可以分别运行 [DDPM 训练命令](ddpm.zh-CN.md#reproduce-training-and-sampling)和[流匹配训练命令](#reproduce-the-full-run)。单张 RTX 4080 上每个模型训练约 41 分钟。
 
 <a id="training-and-held-out-error"></a>
@@ -41,16 +41,16 @@
 
 ## 复现完整训练和采样
 
-使用新的输出目录。`DATA_ROOT` 指向已有的 CIFAR-10 目录，可复用 DDPM 下载的数据。最后的对照评估还会用到 `DDPM_CKPT` 指向的检查点。
+[从源码安装 TinyExp](../../getting-started.zh-CN.md#from-source)，使用新的输出目录。`DATA_ROOT` 指向已有的 CIFAR-10 目录，可复用 DDPM 下载的数据。最后的对照评估还会用到 `DDPM_CKPT` 指向的检查点。
 
 ```bash
 export FLOW_ROOT=/tmp/tinyexp-flow-cifar10
 export DATA_ROOT=/tmp/tinyexp-ddpm-cifar10/cifar10
 export DDPM_CKPT=/tmp/tinyexp-ddpm-cifar10/ddpm_cifar10/last.ckpt
 export CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=1
-python -m tinyexp.examples.flow_matching_exp device=cuda output_root="$FLOW_ROOT" dataloader_cfg.data_root="$DATA_ROOT" train_cfg.epochs=200
-python -m tinyexp.examples.flow_matching_exp mode=sample device=cuda output_root="$FLOW_ROOT" sample_cfg.steps=32 sample_cfg.cfg_scale=1 sample_cfg.filename=cifar10-cfg1.png
-python -m tinyexp.examples.flow_matching_exp mode=sample device=cuda output_root="$FLOW_ROOT" sample_cfg.steps=32 sample_cfg.cfg_scale=3 sample_cfg.filename=cifar10-cfg3.png
+python -m tinyexp.examples.image_generation.flow_matching_exp device=cuda output_root="$FLOW_ROOT" dataloader_cfg.data_root="$DATA_ROOT" train_cfg.epochs=200
+python -m tinyexp.examples.image_generation.flow_matching_exp mode=sample device=cuda output_root="$FLOW_ROOT" sample_cfg.steps=32 sample_cfg.cfg_scale=1 sample_cfg.filename=cifar10-cfg1.png
+python -m tinyexp.examples.image_generation.flow_matching_exp mode=sample device=cuda output_root="$FLOW_ROOT" sample_cfg.steps=32 sample_cfg.cfg_scale=3 sample_cfg.filename=cifar10-cfg3.png
 ```
 
 默认训练 32 × 32 的图像，基础通道数为 64，每批 128 张。使用 AdamW，学习率为 `3e-4`，EMA 衰减率为 `0.995`，每张图有 10% 的概率丢弃类别提示。种子为 42，训练 200 轮共更新 78,200 次。
@@ -91,8 +91,8 @@ from torch.nn import functional as F
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
 
-from tinyexp.examples.ddpm_exp import Exp as DDPM
-from tinyexp.examples.flow_matching_exp import Exp, flow_training_batch
+from tinyexp.examples.image_generation.ddpm_exp import Exp as DDPM
+from tinyexp.examples.image_generation.flow_matching_exp import Exp, flow_training_batch
 
 root = Path(os.environ['FLOW_ROOT'])
 checkpoint = Exp().checkpoint_cfg.load_checkpoint(str(root / 'flow_matching_exp/last.ckpt'), map_location='cpu')

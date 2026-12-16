@@ -11,7 +11,7 @@ import pytest
 import torch
 from PIL import Image, ImageChops
 
-from tinyexp.examples.instruct_pix2pix_lora_exp import ADAPTER_FILE, Exp, edit_loss, read_image
+from tinyexp.examples.vision_language.instruct_pix2pix_lora_exp import ADAPTER_FILE, Exp, edit_loss, read_image
 
 
 def test_demo_pairs_and_csv(tmp_path):
@@ -187,7 +187,7 @@ def test_lora_freeze_resume_and_comparison(tmp_path, tiny_editor, cpu_test_devic
         [
             sys.executable,
             "-m",
-            "tinyexp.examples.instruct_pix2pix_lora_exp",
+            "tinyexp.examples.vision_language.instruct_pix2pix_lora_exp",
             "mode=compare",
             f"model_cfg.model_id={tiny_editor}",
             f"output_root={tmp_path}",

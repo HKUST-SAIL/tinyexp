@@ -2,13 +2,13 @@
 
 Modes : train | edit | help
 Run   :
-    python -m tinyexp.examples.pix2pix_exp mode=help
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.pix2pix_exp output_root=/tmp/tinyexp-pix2pix
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.pix2pix_exp output_root=/tmp/tinyexp-pix2pix train_cfg.epochs=2 resume_from=/tmp/tinyexp-pix2pix/pix2pix_exp/last.ckpt
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.pix2pix_exp mode=edit output_root=/tmp/tinyexp-pix2pix
-    python -m tinyexp.examples.pix2pix_exp device=cuda dataloader_cfg.data_root=/path/to/facades model_cfg.base_channels=64 train_cfg.epochs=200
-    python -m tinyexp.examples.pix2pix_exp mode=edit dataloader_cfg.data_root=/path/to/facades edit_cfg.generator_path=/path/to/facades_label2photo.pth
-    python -m tinyexp.examples.pix2pix_exp mode=edit edit_cfg.label_path=/path/to/label.png edit_cfg.generator_path=/path/to/facades_label2photo.pth
+    python -m tinyexp.examples.image_generation.pix2pix_exp mode=help
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.pix2pix_exp output_root=/tmp/tinyexp-pix2pix
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.pix2pix_exp output_root=/tmp/tinyexp-pix2pix train_cfg.epochs=2 resume_from=/tmp/tinyexp-pix2pix/pix2pix_exp/last.ckpt
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.pix2pix_exp mode=edit output_root=/tmp/tinyexp-pix2pix
+    python -m tinyexp.examples.image_generation.pix2pix_exp device=cuda dataloader_cfg.data_root=/path/to/facades model_cfg.base_channels=64 train_cfg.epochs=200
+    python -m tinyexp.examples.image_generation.pix2pix_exp mode=edit dataloader_cfg.data_root=/path/to/facades edit_cfg.generator_path=/path/to/facades_label2photo.pth
+    python -m tinyexp.examples.image_generation.pix2pix_exp mode=edit edit_cfg.label_path=/path/to/label.png edit_cfg.generator_path=/path/to/facades_label2photo.pth
 Env   : Single process, launcher=mp. By default train on four synthetic paired facades offline, width 8.
         For the full recipe extract the Facades archive and point data_root at the directory containing train/ and
         test/. Each file has the photo on the left and its RGB label on the right (B to A). Epochs include resumed

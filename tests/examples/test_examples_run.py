@@ -8,7 +8,8 @@ from types import SimpleNamespace
 import pytest
 from omegaconf import OmegaConf
 
-from tinyexp.examples import mnist_exp, pi_exp, resnet_exp
+from tinyexp.examples import mnist_exp, pi_exp
+from tinyexp.examples.image_understanding import resnet_exp
 from tinyexp.exceptions import UnknownExperimentModeError
 
 EXPS = {"mnist_exp": mnist_exp.Exp, "resnet_exp": resnet_exp.ResNetExp, "pi_exp": pi_exp.Exp}
@@ -118,7 +119,7 @@ def test_run_finishes_trackers_before_destroying_accelerator(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, example: str, mode: str, rank: int, fails: bool
 ) -> None:
     if example == "vit_tp_exp":
-        exp_class = pytest.importorskip("tinyexp.examples.vit_tp_exp").VitTpExp
+        exp_class = pytest.importorskip("tinyexp.examples.image_understanding.vit_tp_exp").VitTpExp
     else:
         exp_class = EXPS[example]
     exp = exp_class(output_root=str(tmp_path), mode=mode, resume_from="demo.ckpt")

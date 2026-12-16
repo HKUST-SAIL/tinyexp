@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from tinyexp.examples.wan21_lora_exp import ADAPTER_FILE, DEMO_PROMPT, Exp
+from tinyexp.examples.video_generation.wan21_lora_exp import ADAPTER_FILE, DEMO_PROMPT, Exp
 
 
 @pytest.fixture

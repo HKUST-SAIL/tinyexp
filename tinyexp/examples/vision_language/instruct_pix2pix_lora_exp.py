@@ -2,11 +2,11 @@
 
 Modes : baseline | train | compare | help
 Run   :
-    python -m tinyexp.examples.instruct_pix2pix_lora_exp mode=help
-    python -m tinyexp.examples.instruct_pix2pix_lora_exp mode=baseline
-    python -m tinyexp.examples.instruct_pix2pix_lora_exp train_cfg.steps=40
-    python -m tinyexp.examples.instruct_pix2pix_lora_exp train_cfg.steps=80 resume_from=./output/instruct_pix2pix_lora_exp/last.ckpt
-    python -m tinyexp.examples.instruct_pix2pix_lora_exp mode=compare
+    python -m tinyexp.examples.vision_language.instruct_pix2pix_lora_exp mode=help
+    python -m tinyexp.examples.vision_language.instruct_pix2pix_lora_exp mode=baseline
+    python -m tinyexp.examples.vision_language.instruct_pix2pix_lora_exp train_cfg.steps=40
+    python -m tinyexp.examples.vision_language.instruct_pix2pix_lora_exp train_cfg.steps=80 resume_from=./output/instruct_pix2pix_lora_exp/last.ckpt
+    python -m tinyexp.examples.vision_language.instruct_pix2pix_lora_exp mode=compare
 Env   : One process. The four built-in edits apply grayscale or sepia to two photos. To use local pairs set data_cfg.manifest
         to a CSV with original_image,edit_prompt,edited_image columns; image paths are relative to the CSV.
         train_cfg.steps counts total updates, including restored steps. Compare reloads the exported adapter
@@ -23,6 +23,7 @@ import hashlib
 import math
 import os
 from dataclasses import asdict, dataclass, field
+from importlib.resources import files
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -97,7 +98,11 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         def build_examples(self) -> list[tuple[Path, str, Path]]:
             if self.resolution < 8 or self.resolution % 8:
                 raise ValueError("data_cfg.resolution must be a positive multiple of 8")  # noqa: TRY003
-            path = Path(self.manifest) if self.manifest else Path(__file__).parent / "assets/instruct_pix2pix/edits.csv"
+            path = (
+                Path(self.manifest)
+                if self.manifest
+                else files("tinyexp.examples") / "assets" / "instruct_pix2pix" / "edits.csv"
+            )
             columns = ("original_image", "edit_prompt", "edited_image")
             with path.open(newline="", encoding="utf-8-sig") as stream:
                 reader = csv.DictReader(stream)

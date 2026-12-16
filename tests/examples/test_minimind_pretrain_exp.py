@@ -7,9 +7,9 @@ import pytest
 import torch
 from torch.utils.data import DataLoader, TensorDataset
 
-from tinyexp.examples.minimind.minimind_pretrain_exp import Exp, evaluate
-from tinyexp.examples.minimind.minimind_sft_exp import Exp as SFTExp
-from tinyexp.examples.minimind.minimind_sft_exp import backward_batch
+from tinyexp.examples.language_models.minimind.minimind_pretrain_exp import Exp, evaluate
+from tinyexp.examples.language_models.minimind.minimind_sft_exp import Exp as SFTExp
+from tinyexp.examples.language_models.minimind.minimind_sft_exp import backward_batch
 from tinyexp.tiny_engine.accelerator import CPUAccelerator
 
 
@@ -31,7 +31,7 @@ def test_pretrain_labels_and_truncation(tmp_path: Path) -> None:
 
 def test_accumulation_eval_and_sft_handoff(monkeypatch, tmp_path: Path) -> None:
     pytest.importorskip("transformers")
-    from tinyexp.examples.minimind import model as mm
+    from tinyexp.examples.language_models.minimind import model as mm
 
     config = mm.MiniMindConfig(hidden_size=32, num_hidden_layers=1, vocab_size=16, max_position_embeddings=16)
     monkeypatch.setattr(mm, "MiniMindConfig", lambda **kwargs: config)

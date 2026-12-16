@@ -3,7 +3,14 @@
 import pytest
 import torch
 
-from tinyexp.examples.clip_exp import CAPTIONS, HELD_OUT, TRAIN_CAPTIONS, contrastive_loss, recall, tokenize
+from tinyexp.examples.vision_language.clip_exp import (
+    CAPTIONS,
+    HELD_OUT,
+    TRAIN_CAPTIONS,
+    contrastive_loss,
+    recall,
+    tokenize,
+)
 
 
 def test_hold_out_combinations_but_train_on_every_word():

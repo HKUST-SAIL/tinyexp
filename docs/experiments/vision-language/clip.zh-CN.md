@@ -1,6 +1,6 @@
 # 用 CLIP 做图文检索
 
-[单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/clip_exp.py) · [CLIP 论文](https://arxiv.org/abs/2103.00020)
+[单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/clip_exp.py) · [CLIP 论文](https://arxiv.org/abs/2103.00020)
 
 **见过蓝色圆形和红色三角形，模型能找到蓝色三角形吗？** 我们从训练集中拿走 `blue triangle` 等 6 个组合，看看模型能否把学过的颜色和形状重新组合起来。
 
@@ -10,7 +10,7 @@
 
 ```bash
 python -m pip install -e ".[pytorch]"
-python -m tinyexp.examples.clip_exp
+python -m tinyexp.examples.vision_language.clip_exp
 ```
 
 双线程 CPU 实测约 8 秒。打开 `output/clip_exp/retrieval.png`，左侧每行是按文字检索出的前五张图，绿框标出正确答案。数字是余弦相似度，越大越相似。
@@ -30,7 +30,7 @@ green square -> green cross 0.67, green square 0.63, green circle 0.60, ...
 保持种子 42 和测试图片不变，把训练从 400 步缩到 50 步。用另一个实验名分开保存结果。
 
 ```bash
-python -m tinyexp.examples.clip_exp train_cfg.steps=50 exp_name=clip_short
+python -m tinyexp.examples.vision_language.clip_exp train_cfg.steps=50 exp_name=clip_short
 ```
 
 ![50 步时前五张图都是蓝色，正确的三角形只排第四，矩阵中同色的方块很明显](../../assets/clip-50.png)
@@ -61,9 +61,9 @@ python -m tinyexp.examples.clip_exp train_cfg.steps=50 exp_name=clip_short
 第一条命令读取 `output/clip_exp/last.ckpt` 重新评估。后两条使用支持 CUDA 的 PyTorch 在单卡上训练和评估，`ddp` 后端只启动一个进程。
 
 ```bash
-python -m tinyexp.examples.clip_exp mode=eval
-python -m tinyexp.examples.clip_exp accelerator_cfg.accelerator=ddp exp_name=clip_gpu
-python -m tinyexp.examples.clip_exp accelerator_cfg.accelerator=ddp exp_name=clip_gpu mode=eval
+python -m tinyexp.examples.vision_language.clip_exp mode=eval
+python -m tinyexp.examples.vision_language.clip_exp accelerator_cfg.accelerator=ddp exp_name=clip_gpu
+python -m tinyexp.examples.vision_language.clip_exp accelerator_cfg.accelerator=ddp exp_name=clip_gpu mode=eval
 ```
 
 实测环境为 Python 3.12.10、PyTorch 2.11.0+cu128，默认 FP32，AdamW 学习率 0.003。计时包含启动、400 步训练、保存、评估和绘图。Intel Xeon Silver 4314 双线程耗时 8.47 秒，峰值进程内存 868 MiB。RTX 4080 耗时 6.99 秒，PyTorch 张量峰值显存 24.0 MiB，不含 CUDA 上下文和空闲缓存。单卡种子 42 的留出组合图搜文、文搜图 R@1 分别为 82.8% 和 97.4%。

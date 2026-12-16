@@ -2,8 +2,8 @@
 
 Modes : train | help
 Run   :
-    python -m tinyexp.examples.minimind.minimind_dpo_exp mode=help
-    CUDA_VISIBLE_DEVICES=0 uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 python -m tinyexp.examples.minimind.minimind_dpo_exp launcher=mp output_root=/tmp/tinyexp-dpo-smoke
+    python -m tinyexp.examples.language_models.minimind.minimind_dpo_exp mode=help
+    CUDA_VISIBLE_DEVICES=0 uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 python -m tinyexp.examples.language_models.minimind.minimind_dpo_exp launcher=mp output_root=/tmp/tinyexp-dpo-smoke
 Env   : Leave dataloader_cfg.data_path unset to smoke-test on assets/minimind/dpo_smoke.jsonl (4 pairs, 1 epoch).
         The tokenizer is bundled. The default full_sft_768.pth uses the Hugging Face cache. Once cached, set
         HF_HUB_OFFLINE=1. Use model_cfg.pretrain_path for local SFT weights and dataloader_cfg.data_path for DPO JSONL.
@@ -29,8 +29,8 @@ import torch.nn.functional as F
 from torch.utils.data import Dataset
 
 from tinyexp import TinyExp, store_and_run_exp
-from tinyexp.examples.minimind.minimind_grpo_exp import Exp as GRPOExp
-from tinyexp.examples.minimind.minimind_sft_exp import Exp as SFTExp
+from tinyexp.examples.language_models.minimind.minimind_grpo_exp import Exp as GRPOExp
+from tinyexp.examples.language_models.minimind.minimind_sft_exp import Exp as SFTExp
 from tinyexp.exceptions import UnknownExperimentModeError
 from tinyexp.exp_mixins import CheckpointCfgMixin, LoggerCfgMixin
 from tinyexp.tiny_engine.accelerator import DDPAccelerator
@@ -64,7 +64,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         max_seq_len: int = 128
 
         def build_train_dataset(self, tokenizer: "PreTrainedTokenizerBase") -> Dataset:
-            from tinyexp.examples.minimind.dataset import DPODataset
+            from tinyexp.examples.language_models.minimind.dataset import DPODataset
 
             data_path = self.data_path or str(files("tinyexp.examples") / "assets" / "minimind" / "dpo_smoke.jsonl")
             return DPODataset(data_path, tokenizer, self.max_seq_len)

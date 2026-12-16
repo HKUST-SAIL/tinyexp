@@ -23,17 +23,19 @@ Point `IMAGENET_HOME` or `dataloader_cfg.data_root` (default `./data/imagenet/`)
 
 ## Usage
 
+From the [source checkout](../../getting-started.md#from-source), install the ViT dependencies with `python -m pip install -e ".[vit]"`.
+
 Full recipe (2 GPUs, TP=2, official defaults: 300 epochs, AdamW wd 0.05, cosine with
 5-epoch warmup, mixup 0.8/cutmix 1.0, repeated augmentation):
 
 ```bash
-python -m tinyexp.examples.vit_tp_exp
+python -m tinyexp.examples.image_understanding.vit_tp_exp
 ```
 
 View training and evaluation metrics locally with Trackio:
 
 ```bash
-python -m tinyexp.examples.vit_tp_exp trackio_cfg.enable_trackio=true
+python -m tinyexp.examples.image_understanding.vit_tp_exp trackio_cfg.enable_trackio=true
 TRACKIO_DIR=./output/trackio trackio show --project TinyExp
 ```
 
@@ -45,22 +47,22 @@ reported in percent. `mode=bench` runs without tracker initialization.
 Eval-only against the official checkpoint (accuracy cross-check, expects 79.8 ± 0.1):
 
 ```bash
-python -m tinyexp.examples.vit_tp_exp mode=eval \
+python -m tinyexp.examples.image_understanding.vit_tp_exp mode=eval \
     module_cfg.pretrained_from=https://dl.fbaipublicfiles.com/deit/deit_small_patch16_224-cd65a155.pth
 ```
 
 Throughput / memory benchmark (compare against DDP by overriding the accelerator):
 
 ```bash
-python -m tinyexp.examples.vit_tp_exp mode=bench
-python -m tinyexp.examples.vit_tp_exp mode=bench accelerator_cfg.accelerator=ddp
+python -m tinyexp.examples.image_understanding.vit_tp_exp mode=bench
+python -m tinyexp.examples.image_understanding.vit_tp_exp mode=bench accelerator_cfg.accelerator=ddp
 ```
 
 CPU smoke test (no ImageNet, ray 2 workers x 2 CPUs, gloo TP=2). The batch overrides are required:
 `fake_data` has 64 samples and the default batch of 256 with `drop_last=True` yields no training step:
 
 ```bash
-python -m tinyexp.examples.vit_tp_exp dataloader_cfg.fake_data=true dataloader_cfg.input_size=32 \
+python -m tinyexp.examples.image_understanding.vit_tp_exp dataloader_cfg.fake_data=true dataloader_cfg.input_size=32 \
     dataloader_cfg.train_batch_size_per_device=8 dataloader_cfg.val_batch_size_per_device=8 \
     module_cfg.img_size=32 module_cfg.num_classes=10 epochs=1 max_train_steps=4 \
     ray_cfg.ray_num_gpus_per_worker=0.0 ray_cfg.ray_num_cpus_per_worker=2
@@ -71,7 +73,7 @@ Full 300-epoch training on many GPUs (e.g. 8×H200/H800 single node, DDP — Dei
 filesystems (D7; the ray mixin starts the Redis shards itself):
 
 ```bash
-python -m tinyexp.examples.vit_tp_exp accelerator_cfg.accelerator=ddp \
+python -m tinyexp.examples.image_understanding.vit_tp_exp accelerator_cfg.accelerator=ddp \
     ray_cfg.ray_num_worker=8 redis_cfg.redis_cache_enabled=true redis_cfg.redis_cache_max_memory=300
 ```
 

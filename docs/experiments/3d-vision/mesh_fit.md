@@ -15,7 +15,7 @@ PYTORCH3D_FORCE_NO_CUDA=1 uv pip install --no-build-isolation-package pytorch3d 
 If you already have a matching PyTorch3D build, go straight to the run command. For other platforms, see the [PyTorch3D installation guide](https://github.com/facebookresearch/pytorch3d/blob/main/INSTALL.md).
 
 ```bash
-OMP_NUM_THREADS=2 python -m tinyexp.examples.mesh_fit_exp
+OMP_NUM_THREADS=2 python -m tinyexp.examples.vision_3d.mesh_fit_exp
 ```
 
 The first run downloads the cow. Open **`output/mesh_fit_exp/comparison.png`** to see the target, starting sphere, fitted shape and final colors. Open `fitted.ply` in the same directory to rotate the mesh.

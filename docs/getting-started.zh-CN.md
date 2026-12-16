@@ -125,11 +125,11 @@ python -m tinyexp.examples.mnist_exp launcher=mp mode=eval resume_from=./output/
 
 [MiniMind](https://github.com/jingyaogong/minimind) 是 Jingyao Gong 和其他贡献者开发的小型语言模型。这个实验从学过续写的基础模型出发，用四段示范对话教它回答问题。这种学习方式叫**监督微调（SFT）**。也可以[自己从零训练基础模型](experiments/language-models/minimind_pretrain.zh-CN.md)。
 
-准备一张支持 BF16 的 CUDA 显卡和 CUDA 版 PyTorch，按 [MiniMind 教程](experiments/language-models/minimind.zh-CN.md#compare-replies-on-cpu)创建独立环境。本地实验使用 Transformers 4.57.6，请与 Wan 和 Colab 的环境分开。只有 CPU 时可以先试试[加法实验](experiments/language-models/minimind_arithmetic.zh-CN.md)。
+准备一张支持 BF16 的 CUDA 显卡和 CUDA 版 PyTorch，按 [MiniMind 教程](experiments/language-models/minimind.zh-CN.md#compare-replies-on-cpu)创建独立的 Python 3.12 环境。本地实验使用 Transformers 4.57.6，请与 Wan 和 Colab 的环境分开。只有 CPU 时可以先试试[加法实验](experiments/language-models/minimind_arithmetic.zh-CN.md)。
 
 ```bash
 python -m pip install "datasets==3.6.0"
-CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_sft_exp launcher=mp
+CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minimind_sft_exp launcher=mp
 ```
 
 首次运行会从 Hugging Face 下载 MiniMind-3 Dense 的预训练权重（约 6,400 万个参数）。分词器和四段对话已随包提供。每步的损失记录在 `./output/minimind_sft_exp/log.txt`，同目录的 `last.ckpt` 保存微调后的模型。
@@ -143,7 +143,7 @@ CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_sft_exp laun
 在[源码仓库](#from-source)根目录运行下面的命令。CPU 会用 5 张几何图形训练一轮，另外 5 张用于验证。整个过程无需下载 ImageNet 数据集或启动 Redis 服务。
 
 ```bash
-OMP_NUM_THREADS=1 python -m tinyexp.examples.resnet_exp launcher=mp \
+OMP_NUM_THREADS=1 python -m tinyexp.examples.image_understanding.resnet_exp launcher=mp \
   accelerator_cfg.accelerator=cpu redis_cfg.redis_cache_enabled=false \
   dataloader_cfg.demo_data=true max_train_epochs=1 \
   dataloader_cfg.train_batch_size_per_device=5 dataloader_cfg.val_batch_size_per_device=5 \

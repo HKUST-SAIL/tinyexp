@@ -15,7 +15,7 @@ PYTORCH3D_FORCE_NO_CUDA=1 uv pip install --no-build-isolation-package pytorch3d 
 如果已有匹配的 PyTorch3D，可以直接运行下面的命令。其他平台请参考 [PyTorch3D 安装指南](https://github.com/facebookresearch/pytorch3d/blob/main/INSTALL.md)。
 
 ```bash
-OMP_NUM_THREADS=2 python -m tinyexp.examples.mesh_fit_exp
+OMP_NUM_THREADS=2 python -m tinyexp.examples.vision_3d.mesh_fit_exp
 ```
 
 首次运行会下载奶牛模型。打开 **`output/mesh_fit_exp/comparison.png`**，依次查看目标、初始球体、拟合出的形状和上色后的结果。用三维查看器打开同目录的 `fitted.ply`，可以旋转网格。

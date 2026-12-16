@@ -1,6 +1,6 @@
 # 用 CPU 从零训练 Tiny GPT
 
-[查看单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/tiny_gpt_exp.py)
+[查看单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/tiny_gpt_exp.py)
 
 **读到 `Alic`，你会猜下一个字母是 `e` 吗？** 用《爱丽丝梦游仙境》英文原著的前 11 章训练一个小模型，再用第 12 章考它。它学的是逐字续写，还没学过怎样回答问题。
 
@@ -17,7 +17,7 @@ python -m pip install -e ".[pytorch]"
 小说已随包提供。下面这条命令可离线完成训练、续写和评估，双线程 CPU 实测约 35 秒。
 
 ```bash
-python -m tinyexp.examples.tiny_gpt_exp
+python -m tinyexp.examples.language_models.tiny_gpt_exp
 ```
 
 观察终端里的三次续写。开头、随机种子和采样温度（0.8）都相同，只有模型权重在变。
@@ -60,7 +60,7 @@ python -m tinyexp.examples.tiny_gpt_exp
 在同一目录运行 `mode=eval`，用刚保存的模型对比 2 个字符和 64 个字符的窗口。
 
 ```bash
-python -m tinyexp.examples.tiny_gpt_exp mode=eval short_context=2
+python -m tinyexp.examples.language_models.tiny_gpt_exp mode=eval short_context=2
 ```
 
 只看到 `ic` 时，模型给 `e` 的概率降到了 **36.84%**。整章分数变成 3.8523 BPC，比只看一个字符的 Bigram 还差。把 `short_context` 改成 `4`，能超过 Bigram 吗？
@@ -68,7 +68,7 @@ python -m tinyexp.examples.tiny_gpt_exp mode=eval short_context=2
 还可以换个开头。建议先用英文字母和空格。训练词表里没有数字和中文。下面的引号能保留 `Queen` 后的空格。
 
 ```bash
-python -m tinyexp.examples.tiny_gpt_exp mode=eval short_context=2 'prompt="The Queen "'
+python -m tinyexp.examples.language_models.tiny_gpt_exp mode=eval short_context=2 'prompt="The Queen "'
 ```
 
 实测两次短窗口续写都以 `trid` 开头。写出 `tr` 后，模型就只能看到这两个字母了。随机种子也相同，所以后面的续写完全一样。长窗口则分别写出了 `Alice was the could be` 和 `The Queen trials up`。评分时，模型每次读到的都是原文，所以换开头不会改变分数。
@@ -85,8 +85,8 @@ python -m tinyexp.examples.tiny_gpt_exp mode=eval short_context=2 'prompt="The Q
 和 MNIST 一样，用 `accelerator_cfg.accelerator` 选择训练后端。默认是 `cpu`。安装支持 CUDA 的 PyTorch 后，用 `ddp` 就能在单卡上运行。Tiny GPT 只用一个进程，`exp_name=gpt_gpu` 将结果与 CPU 实验分开保存。
 
 ```bash
-python -m tinyexp.examples.tiny_gpt_exp accelerator_cfg.accelerator=ddp exp_name=gpt_gpu
-python -m tinyexp.examples.tiny_gpt_exp accelerator_cfg.accelerator=ddp exp_name=gpt_gpu mode=eval
+python -m tinyexp.examples.language_models.tiny_gpt_exp accelerator_cfg.accelerator=ddp exp_name=gpt_gpu
+python -m tinyexp.examples.language_models.tiny_gpt_exp accelerator_cfg.accelerator=ddp exp_name=gpt_gpu mode=eval
 ```
 
 单张 RTX 4080 跑完 1,500 步及评估实测 **21.75 秒**。PyTorch 张量峰值显存为 **53.4 MiB**，不含 CUDA 上下文和空闲缓存。种子为 42 时，8 字符和 64 字符的测试分数分别为 2.3295 和 2.2570 BPC。上文的示例来自 CPU 实测。即使种子相同，换设备后续写和分数也可能不同。
@@ -96,7 +96,7 @@ python -m tinyexp.examples.tiny_gpt_exp accelerator_cfg.accelerator=ddp exp_name
 从 CPU 训练的第 1,500 步继续。`train_cfg.steps` 是新的总步数，下面这条命令会再训练 1,500 步。
 
 ```bash
-python -m tinyexp.examples.tiny_gpt_exp resume_from=output/tiny_gpt_exp/last.ckpt train_cfg.steps=3000 exp_name=gpt_long
+python -m tinyexp.examples.language_models.tiny_gpt_exp resume_from=output/tiny_gpt_exp/last.ckpt train_cfg.steps=3000 exp_name=gpt_long
 ```
 
 种子 42 下，64 字符的分数从 2.2794 降到 2.2648 BPC。续训请沿用原来的后端和精度。学习率默认沿用检查点里的值，可用 `train_cfg.lr` 修改。

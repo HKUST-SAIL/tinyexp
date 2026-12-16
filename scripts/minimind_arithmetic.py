@@ -13,10 +13,10 @@ from time import perf_counter
 import torch
 from torch.utils.data import TensorDataset
 
-from tinyexp.examples.minimind.minimind_dpo_exp import Exp as DPO
-from tinyexp.examples.minimind.minimind_grpo_exp import Exp as GRPO
-from tinyexp.examples.minimind.minimind_ppo_exp import Exp as PPO
-from tinyexp.examples.minimind.minimind_sft_exp import Exp as SFT
+from tinyexp.examples.language_models.minimind.minimind_dpo_exp import Exp as DPO
+from tinyexp.examples.language_models.minimind.minimind_grpo_exp import Exp as GRPO
+from tinyexp.examples.language_models.minimind.minimind_ppo_exp import Exp as PPO
+from tinyexp.examples.language_models.minimind.minimind_sft_exp import Exp as SFT
 
 METHODS = {"sft": SFT, "dpo": DPO, "ppo": PPO, "grpo": GRPO}
 MAX_REPLY = 16

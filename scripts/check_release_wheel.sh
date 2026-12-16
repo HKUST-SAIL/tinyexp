@@ -24,8 +24,15 @@ urls = dict(item.split(", ", 1) for item in metadata("tinyexp").get_all("Project
 for field in ("Homepage", "Documentation"):
     assert urls[field] == "https://hkust-sail.github.io/tinyexp/", urls
 PY
-"$python_bin" -m tinyexp.examples.ddpm_exp mode=help
-"$python_bin" -m tinyexp.examples.flow_matching_exp mode=help
-OMP_NUM_THREADS=1 "$python_bin" -m tinyexp.examples.gaussian_splat_exp
+"$python_bin" -m tinyexp.examples.image_generation.ddpm_exp mode=help
+"$python_bin" -m tinyexp.examples.image_generation.flow_matching_exp mode=help
+"$python_bin" -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=help
+"$python_bin" -m tinyexp.examples.image_generation.pix2pix_exp mode=help
+"$python_bin" -m tinyexp.examples.video_generation.wan21_lora_exp mode=help
+"$python_bin" -m tinyexp.examples.vision_language.instruct_pix2pix_lora_exp mode=help
+"$python_bin" -m tinyexp.examples.image_understanding.resnet_exp mode=help
+"$python_bin" -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp mode=help
+"$python_bin" -m tinyexp.examples.vision_3d.mesh_fit_exp mode=help
+OMP_NUM_THREADS=1 "$python_bin" -m tinyexp.examples.vision_3d.gaussian_splat_exp
 test -s output/gaussian_splat_exp/comparison.png
 test -s output/gaussian_splat_exp/scene.ply

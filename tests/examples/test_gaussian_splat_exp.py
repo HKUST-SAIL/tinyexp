@@ -16,7 +16,7 @@ import torch
 from PIL import Image
 from torch.nn import functional as F
 
-from tinyexp.examples.gaussian_splat_exp import Exp, GaussianScene, pixel_centers
+from tinyexp.examples.vision_3d.gaussian_splat_exp import Exp, GaussianScene, pixel_centers
 
 
 @pytest.fixture(autouse=True)

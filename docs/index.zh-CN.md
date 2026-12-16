@@ -43,7 +43,8 @@
 ## 按主题选实验
 
 - **图像理解**　模型能认出图里有什么，也能找出物体的轮廓吗？先识别[手写数字](getting-started.zh-CN.md#read-the-results)或[几何图形](getting-started.zh-CN.md#try-resnet-50-without-imagenet)，再[给每个像素分类](experiments/image-understanding/unet_seg.zh-CN.md)。还可以[让 DINOv1 从没有标签的图片中学习](experiments/image-understanding/dinov1.zh-CN.md)，或[用 DeiT-S 识别 ImageNet 图片](experiments/image-understanding/vit_tp.zh-CN.md)。
-- **图像与视频生成**　怎样从噪声画出一张图，或让画面动起来？可以[比较三种生成图片的方法](experiments/image-generation/sampling.zh-CN.md)，[把标注图变成建筑照片](experiments/image-generation/pix2pix.zh-CN.md)，或[教视频模型生成一个动作](experiments/image-generation/wan21.zh-CN.md)。
+- **图像生成**　[比较三种从噪声生成图片的方法](experiments/image-generation/sampling.zh-CN.md)，或[把标注图变成建筑照片](experiments/image-generation/pix2pix.zh-CN.md)。
+- **视频生成**　模型能从四段短视频中学会一个动作吗？[微调 Wan 2.1](experiments/video-generation/wan21.zh-CN.md)，对比训练前后生成的视频。
 - **三维视觉**　从几个角度拍下一个物体，能重建出它的立体形状吗？试试用[高斯点](experiments/3d-vision/gaussian_splat.zh-CN.md)或[三角网格](experiments/3d-vision/mesh_fit.zh-CN.md)表示物体，再从新角度观察它。
 - **语言模型**　怎样让只会续写的模型学会回答问题？先[用 Tiny GPT 预测下一个字符](experiments/language-models/tiny_gpt.zh-CN.md)，再[从零训练小型语言模型 MiniMind 续写句子](experiments/language-models/minimind_pretrain.zh-CN.md)，[教它按要求回答问题](experiments/language-models/minimind.zh-CN.md)，最后试试[给算对的答案加分](experiments/language-models/minimind_arithmetic.zh-CN.md)。
 - **视觉与语言**　模型能读懂一句话，找到或修改对应的图片吗？试试[用文字描述检索图片](experiments/vision-language/clip.zh-CN.md)，或[用一句话修改照片](experiments/vision-language/instruct_pix2pix.zh-CN.md)。

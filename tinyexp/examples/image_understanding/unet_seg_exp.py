@@ -2,11 +2,11 @@
 
 Modes : train | eval | help
 Run   :
-    python -m tinyexp.examples.unet_seg_exp mode=help
-    python -m tinyexp.examples.unet_seg_exp
-    python -m tinyexp.examples.unet_seg_exp model_cfg.skip=false exp_name=no_skip
-    python -m tinyexp.examples.unet_seg_exp mode=eval
-    python -m tinyexp.examples.unet_seg_exp accelerator_cfg.accelerator=ddp dataloader_cfg.data_root=/path/to/facades train_cfg.steps=1500 exp_name=facades
+    python -m tinyexp.examples.image_understanding.unet_seg_exp mode=help
+    python -m tinyexp.examples.image_understanding.unet_seg_exp
+    python -m tinyexp.examples.image_understanding.unet_seg_exp model_cfg.skip=false exp_name=no_skip
+    python -m tinyexp.examples.image_understanding.unet_seg_exp mode=eval
+    python -m tinyexp.examples.image_understanding.unet_seg_exp accelerator_cfg.accelerator=ddp dataloader_cfg.data_root=/path/to/facades train_cfg.steps=1500 exp_name=facades
 Env   : Offline synthetic shapes by default. For pix2pix Facades, point data_root at the extracted train/ and test/ parent.
 Needs : tinyexp[pytorch], one process (launcher=mp) on CPU or one CUDA GPU.
 Out   : <output_root>/<exp_name>/{log.txt,last.ckpt,comparison.png}. Eval reads last.ckpt or resume_from.
@@ -236,7 +236,9 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         elif self.mode == "eval":
             path = self.resume_from or str(run_dir / self.checkpoint_cfg.last_ckpt_name)
             if not Path(path).is_file():
-                message = f"No model at {path}. Train first with python -m tinyexp.examples.unet_seg_exp"
+                message = (
+                    f"No model at {path}. Train first with python -m tinyexp.examples.image_understanding.unet_seg_exp"
+                )
                 raise FileNotFoundError(message)
             checkpoint = self.checkpoint_cfg.load_checkpoint(path, map_location="cpu")
             if checkpoint["extra_state"]["classes"] != list(palette):

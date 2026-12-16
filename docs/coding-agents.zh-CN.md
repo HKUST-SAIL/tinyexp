@@ -18,7 +18,7 @@ python -c "import tinyexp.examples.mnist_exp as m; print(m.__doc__)"
 
 | 测试文件 | 检查内容 |
 | --- | --- |
-| `tests/examples/test_examples_help_smoke.py` | 每个示例都有运行说明，`run()` 处理其中列出的模式。静态检查覆盖运行说明、`README.md`、`SKILL.md` 和 `docs/**/*.md` 中命令的配置项名称和值类型。 |
+| `tests/examples/test_examples_help_smoke.py` | 检查[实验目录](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)是否链接到全部实验、各示例是否处理列出的模式，并校验运行说明、根目录下的各份 README、实验目录、`SKILL.md` 和 `docs/**/*.md` 中命令的配置项名称和值类型。 |
 | `tests/test_tinyexp_artifacts.py` | 公开模块有文档字符串。在新进程中执行 `import tinyexp` 后，torch、wandb、trackio 和 swanlab 仍未加载。 |
 
 维护代码时，请保留文档依赖的几项约定。

@@ -16,7 +16,7 @@ The experiment selects its accelerator separately. Use `mode=help` to check its 
 
 `torchrun` and `accelerate launch` are not valid values for TinyExp's `launcher` field. They create processes externally, so each process must enter TinyExp with `launcher=mp`. Conversely, `launcher=ray` makes the driver call `ray.init()` and create Ray actors according to `ray_cfg`.
 
-The base `TinyExp` class defaults to `launcher=mp`. The bundled MNIST, ResNet, pi, and DeiT-S examples override it to `launcher=ray`.
+The base `TinyExp` class defaults to `launcher=mp`. The bundled MNIST, ResNet, pi, DeiT-S and DINOv1 examples override it to `launcher=ray`.
 
 ## Common Requirements
 
@@ -53,6 +53,8 @@ preserve optional packages when syncing the core environment. Selecting an accel
 or `uv sync` uses the locked PyPI build. On Apple Silicon with Python 3.10–3.14, that build requires macOS 14 or newer.
 
 After a source installation, run `source .venv/bin/activate` or use `.venv/bin/python` for the commands below.
+The ResNet commands use the [source checkout](getting-started.md#from-source). In the 0.2.3 release, omit
+`image_understanding.` from the module name or `image_understanding/` from the file path.
 
 Check the active environment before launching:
 
@@ -179,7 +181,7 @@ uv run torchrun \
   --nproc-per-node=2 \
   --master-addr=127.0.0.1 \
   --master-port=29500 \
-  tinyexp/examples/resnet_exp.py \
+  tinyexp/examples/image_understanding/resnet_exp.py \
   launcher=mp \
   accelerator_cfg.accelerator=ddp \
   redis_cfg.redis_cache_enabled=false
@@ -216,7 +218,7 @@ A multi-GPU launch can use the existing DDP accelerator when CUDA and NCCL are a
 uv run accelerate launch \
   --multi-gpu \
   --num-processes=2 \
-  tinyexp/examples/resnet_exp.py \
+  tinyexp/examples/image_understanding/resnet_exp.py \
   launcher=mp \
   accelerator_cfg.accelerator=ddp \
   redis_cfg.redis_cache_enabled=false
@@ -374,7 +376,7 @@ For example, let the wrapper manage Redis for a ResNet-50 TorchRun job:
 ```bash
 export IMAGENET_HOME=/path/to/imagenet
 tinyexp-run-with-redis -- \
-  torchrun --nproc-per-node=8 -m tinyexp.examples.resnet_exp \
+  torchrun --nproc-per-node=8 -m tinyexp.examples.image_understanding.resnet_exp \
   launcher=mp redis_cfg.redis_cache_enabled=true
 ```
 

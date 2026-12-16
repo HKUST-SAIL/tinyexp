@@ -82,14 +82,14 @@ loss = adaptive_l2(estimate - target) + adaptive_l2(instant - target)
 
 ## 用 EMA 权重直接采样
 
-从 [Hugging Face 固定版本](https://huggingface.co/zengarden/tinyexp-cifar10/tree/3fa1298ae6db4d50806bdc3a169fe697f7529c96)下载三份 `.ckpt` 和 `SHA256SUMS`。使用 TinyExp 0.2.3 和支持 CUDA 的 PyTorch，在下载目录中先核验文件，再运行四组采样命令。三份 EMA 文件只用于推理，不能恢复训练。原始训练检查点也支持 `mode=sample`。
+从 [Hugging Face 固定版本](https://huggingface.co/zengarden/tinyexp-cifar10/tree/3fa1298ae6db4d50806bdc3a169fe697f7529c96)下载三份 `.ckpt` 和 `SHA256SUMS`。使用[从源码安装的 TinyExp](../../getting-started.zh-CN.md#from-source) 和支持 CUDA 的 PyTorch，在下载目录中先核验文件，再运行四组采样命令。三份 EMA 文件只用于推理，不能恢复训练。原始训练检查点也支持 `mode=sample`。
 
 ```bash
 sha256sum -c SHA256SUMS
-python -m tinyexp.examples.ddpm_exp mode=sample device=cuda resume_from=ddpm-ema.ckpt
-python -m tinyexp.examples.flow_matching_exp mode=sample device=cuda resume_from=flow_matching-ema.ckpt
-python -m tinyexp.examples.meanflow.meanflow_exp mode=sample device=cuda resume_from=meanflow-ema.ckpt sample_cfg.steps=5 sample_cfg.filename=imf-5.png
-python -m tinyexp.examples.meanflow.meanflow_exp mode=sample device=cuda resume_from=meanflow-ema.ckpt sample_cfg.steps=1 sample_cfg.filename=imf-1.png
+python -m tinyexp.examples.image_generation.ddpm_exp mode=sample device=cuda resume_from=ddpm-ema.ckpt
+python -m tinyexp.examples.image_generation.flow_matching_exp mode=sample device=cuda resume_from=flow_matching-ema.ckpt
+python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample device=cuda resume_from=meanflow-ema.ckpt sample_cfg.steps=5 sample_cfg.filename=imf-5.png
+python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample device=cuda resume_from=meanflow-ema.ckpt sample_cfg.steps=1 sample_cfg.filename=imf-1.png
 ```
 
 在 `output/ddpm_exp/`、`output/flow_matching_exp/` 和 `output/meanflow_exp/` 中查看图片。这几条命令只生成图片。测试机上四张 PNG 与测速时生成的文件逐字节相同。

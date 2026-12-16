@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from tinyexp.examples.minimind.minimind_sft_exp import Exp
+from tinyexp.examples.language_models.minimind.minimind_sft_exp import Exp
 
 
 def test_dataloader_preserves_epoch_order_when_resuming() -> None:

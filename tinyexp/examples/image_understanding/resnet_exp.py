@@ -2,14 +2,14 @@
 
 Modes : train | eval | help    (eval requires resume_from=<ckpt>)
 Run   :
-    python -m tinyexp.examples.resnet_exp mode=help
-    python -m tinyexp.examples.resnet_exp                 # default: Ray, one DDP worker per GPU, Redis cache on
-    torchrun --nproc-per-node=8 -m tinyexp.examples.resnet_exp launcher=mp redis_cfg.redis_cache_enabled=false
-    torchrun --nproc-per-node=2 -m tinyexp.examples.resnet_exp launcher=mp accelerator_cfg.accelerator=fsdp redis_cfg.redis_cache_enabled=false
-    python -m tinyexp.examples.resnet_exp mode=eval resume_from=./output/resnet_exp/best.ckpt
-    python -m tinyexp.examples.resnet_exp wandb_cfg.enable_wandb=true        # log training and validation to W&B
-    python -m tinyexp.examples.resnet_exp trackio_cfg.enable_trackio=true    # log training and validation locally
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.resnet_exp launcher=mp accelerator_cfg.accelerator=cpu redis_cfg.redis_cache_enabled=false dataloader_cfg.demo_data=true dataloader_cfg.train_batch_size_per_device=5 dataloader_cfg.val_batch_size_per_device=5 dataloader_cfg.train_data_worker_per_gpu=0 dataloader_cfg.val_data_worker_per_gpu=0 max_train_epochs=1
+    python -m tinyexp.examples.image_understanding.resnet_exp mode=help
+    python -m tinyexp.examples.image_understanding.resnet_exp                 # default: Ray, one DDP worker per GPU, Redis cache on
+    torchrun --nproc-per-node=8 -m tinyexp.examples.image_understanding.resnet_exp launcher=mp redis_cfg.redis_cache_enabled=false
+    torchrun --nproc-per-node=2 -m tinyexp.examples.image_understanding.resnet_exp launcher=mp accelerator_cfg.accelerator=fsdp redis_cfg.redis_cache_enabled=false
+    python -m tinyexp.examples.image_understanding.resnet_exp mode=eval resume_from=./output/resnet_exp/best.ckpt
+    python -m tinyexp.examples.image_understanding.resnet_exp wandb_cfg.enable_wandb=true        # log training and validation to W&B
+    python -m tinyexp.examples.image_understanding.resnet_exp trackio_cfg.enable_trackio=true    # log training and validation locally
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_understanding.resnet_exp launcher=mp accelerator_cfg.accelerator=cpu redis_cfg.redis_cache_enabled=false dataloader_cfg.demo_data=true dataloader_cfg.train_batch_size_per_device=5 dataloader_cfg.val_batch_size_per_device=5 dataloader_cfg.train_data_worker_per_gpu=0 dataloader_cfg.val_data_worker_per_gpu=0 max_train_epochs=1
 Env   : IMAGENET_HOME (or dataloader_cfg.data_root) with ImageFolder train/ and val/ directories.
         dataloader_cfg.demo_data=true uses the bundled 10-image ImageFolder dataset.
 Needs : tinyexp[pytorch] and CUDA GPUs for the default run. The CPU demo uses one process.

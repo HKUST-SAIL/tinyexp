@@ -1,6 +1,6 @@
 # Pretrain a character GPT on CPU
 
-[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/tiny_gpt_exp.py)
+[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/tiny_gpt_exp.py)
 
 **What comes after `Alic`?** Train a small GPT on the first eleven chapters of *Alice's Adventures in Wonderland* and watch it learn to spell. It learns to continue text. It has never been trained to answer questions.
 
@@ -17,7 +17,7 @@ python -m pip install -e ".[pytorch]"
 After installation, train offline in a writable directory. The book is bundled. The default CPU run takes about 35 seconds on our machine.
 
 ```bash
-python -m tinyexp.examples.tiny_gpt_exp
+python -m tinyexp.examples.language_models.tiny_gpt_exp
 ```
 
 Watch the three continuations in the terminal. The prompt, seed and temperature (0.8) stay fixed while the model learns.
@@ -58,7 +58,7 @@ Each model trains once. Evaluation starts at character 65 of the held-out text a
 Run `mode=eval` in the same directory to reload the saved model and compare scores and continuations with 2 versus 64 characters of context.
 
 ```bash
-python -m tinyexp.examples.tiny_gpt_exp mode=eval short_context=2
+python -m tinyexp.examples.language_models.tiny_gpt_exp mode=eval short_context=2
 ```
 
 With only `ic` in view, the probability of `e` dropped to **36.84%**. The two-character score was 3.8523 BPC, worse than the bigram baseline. Can `short_context=4` beat it?
@@ -66,7 +66,7 @@ With only `ic` in view, the probability of `e` dropped to **36.84%**. The two-ch
 To change the opening, use English letters and spaces. The alphabet comes from the book and excludes digits. The quotes below preserve the trailing space.
 
 ```bash
-python -m tinyexp.examples.tiny_gpt_exp mode=eval short_context=2 'prompt="The Queen "'
+python -m tinyexp.examples.language_models.tiny_gpt_exp mode=eval short_context=2 'prompt="The Queen "'
 ```
 
 In our run, both two-character continuations began with `trid`. Once the model wrote `tr`, it could only see those two letters. With the same random seed, the rest of the samples matched too. The longer window produced `Alice was the could be` and `The Queen trials up`. Scoring uses the original book at every step, so the scores stay the same when you change the prompt.
@@ -82,8 +82,8 @@ In our run, both two-character continuations began with `trid`. Once the model w
 As in MNIST, `accelerator_cfg.accelerator` selects the backend. The default is `cpu`. With CUDA-enabled PyTorch, choose `ddp` for one GPU. Tiny GPT runs in a single process. Use `exp_name=gpt_gpu` to keep the CPU checkpoint separate.
 
 ```bash
-python -m tinyexp.examples.tiny_gpt_exp accelerator_cfg.accelerator=ddp exp_name=gpt_gpu
-python -m tinyexp.examples.tiny_gpt_exp accelerator_cfg.accelerator=ddp exp_name=gpt_gpu mode=eval
+python -m tinyexp.examples.language_models.tiny_gpt_exp accelerator_cfg.accelerator=ddp exp_name=gpt_gpu
+python -m tinyexp.examples.language_models.tiny_gpt_exp accelerator_cfg.accelerator=ddp exp_name=gpt_gpu mode=eval
 ```
 
 On one RTX 4080, the full 1,500-step run took **21.75 s** with **53.4 MiB** of peak PyTorch tensor memory on the GPU. This figure excludes the CUDA context and cached free memory. With seed 42, chapter XII scored 2.3295 BPC with 8 characters and 2.2570 with 64. The examples above come from the CPU runs. Samples and scores can differ across devices even with the same seed.
@@ -93,7 +93,7 @@ On one RTX 4080, the full 1,500-step run took **21.75 s** with **53.4 MiB** of p
 Start from the CPU checkpoint at step 1,500. `train_cfg.steps` sets the new total, so this runs another 1,500 updates.
 
 ```bash
-python -m tinyexp.examples.tiny_gpt_exp resume_from=output/tiny_gpt_exp/last.ckpt train_cfg.steps=3000 exp_name=gpt_long
+python -m tinyexp.examples.language_models.tiny_gpt_exp resume_from=output/tiny_gpt_exp/last.ckpt train_cfg.steps=3000 exp_name=gpt_long
 ```
 
 With seed 42, the 64-character score fell from 2.2794 to 2.2648 BPC. Resume with the same backend and precision. The saved learning rate carries over unless you set `train_cfg.lr`.

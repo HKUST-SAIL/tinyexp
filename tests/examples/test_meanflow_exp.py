@@ -7,7 +7,7 @@ import pytest
 import torch
 from torch import nn
 
-from tinyexp.examples.meanflow.meanflow_exp import Exp, imf_loss, imf_objective
+from tinyexp.examples.image_generation.meanflow.meanflow_exp import Exp, imf_loss, imf_objective
 
 
 class AffineVelocity(nn.Module):

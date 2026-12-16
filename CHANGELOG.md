@@ -1,5 +1,30 @@
 # Changelog
 
+## [Unreleased]
+
+### Breaking changes
+
+Update `python -m` commands and imports using the table below. Paths are relative to `tinyexp.examples`.
+The default run directory names are unchanged. Notebooks pinned to TinyExp 0.2.3 use the old paths.
+
+| Previous module | New module |
+| --- | --- |
+| `resnet_exp` | `image_understanding.resnet_exp` |
+| `vit_tp_exp` | `image_understanding.vit_tp_exp` |
+| `gaussian_splat_exp` | `vision_3d.gaussian_splat_exp` |
+| `mesh_fit_exp` | `vision_3d.mesh_fit_exp` |
+| `ddpm_exp` | `image_generation.ddpm_exp` |
+| `flow_matching_exp` | `image_generation.flow_matching_exp` |
+| `meanflow.meanflow_exp` | `image_generation.meanflow.meanflow_exp` |
+| `meanflow.dit` | `image_generation.meanflow.dit` |
+| `pix2pix_exp` | `image_generation.pix2pix_exp` |
+| `wan21_lora_exp` | `video_generation.wan21_lora_exp` |
+| `instruct_pix2pix_lora_exp` | `vision_language.instruct_pix2pix_lora_exp` |
+| `minimind.*` | `language_models.minimind.*` |
+
+If you used the development branch, also update `clip_exp` to `vision_language.clip_exp`, `unet_seg_exp`
+to `image_understanding.unet_seg_exp` and `tiny_gpt_exp` to `language_models.tiny_gpt_exp`.
+
 ## [0.2.3] - 2026-12-09
 
 ### Added

@@ -2,11 +2,11 @@
 
 Modes : train | eval | help
 Run   :
-    python -m tinyexp.examples.clip_exp mode=help
-    python -m tinyexp.examples.clip_exp
-    python -m tinyexp.examples.clip_exp mode=eval
-    python -m tinyexp.examples.clip_exp train_cfg.steps=50 exp_name=clip_short
-    python -m tinyexp.examples.clip_exp accelerator_cfg.accelerator=ddp exp_name=clip_gpu
+    python -m tinyexp.examples.vision_language.clip_exp mode=help
+    python -m tinyexp.examples.vision_language.clip_exp
+    python -m tinyexp.examples.vision_language.clip_exp mode=eval
+    python -m tinyexp.examples.vision_language.clip_exp train_cfg.steps=50 exp_name=clip_short
+    python -m tinyexp.examples.vision_language.clip_exp accelerator_cfg.accelerator=ddp exp_name=clip_gpu
 Env   : Offline. Train on 24 color-shape pairs. Test both retrieval directions among all 30 pairs.
 Needs : tinyexp[pytorch], one process (launcher=mp) on CPU or one CUDA GPU.
 Out   : <output_root>/<exp_name>/{log.txt,retrieval.png,last.ckpt}. Eval reads last.ckpt or resume_from.
@@ -220,7 +220,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         elif self.mode == "eval":
             path = self.resume_from or str(run_dir / self.checkpoint_cfg.last_ckpt_name)
             if not Path(path).is_file():
-                message = f"No model at {path}. Train first with python -m tinyexp.examples.clip_exp"
+                message = f"No model at {path}. Train first with python -m tinyexp.examples.vision_language.clip_exp"
                 raise FileNotFoundError(message)
             checkpoint = self.checkpoint_cfg.load_checkpoint(
                 path, model=accelerator.unwrap_model(model), map_location=device

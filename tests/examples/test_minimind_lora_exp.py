@@ -6,7 +6,7 @@ from pathlib import Path
 import torch
 from torch import nn
 
-from tinyexp.examples.minimind.minimind_lora_exp import Exp, apply_lora, merged_lora_state
+from tinyexp.examples.language_models.minimind.minimind_lora_exp import Exp, apply_lora, merged_lora_state
 
 
 def test_lora_updates_only_adapters_and_merges_after_reload(tmp_path: Path) -> None:

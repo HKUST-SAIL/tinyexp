@@ -1,6 +1,6 @@
 # 从零训练小型语言模型 MiniMind，让它练习续写
 
-[实验代码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/minimind/minimind_pretrain_exp.py) · [上游实现](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98)
+[实验代码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/minimind/minimind_pretrain_exp.py) · [上游实现](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98)
 
 **看到“太阳从东方”，你会接着写什么？** 你可能会想到“升起”。语言模型也在做类似的预测。它每次猜下一个文字片段，把猜出的片段接到末尾，再继续猜。
 
@@ -20,9 +20,9 @@
 ```bash
 python -m pip install -e ".[pytorch]" "transformers==4.57.6" "datasets==3.6.0"
 export CUDA_VISIBLE_DEVICES=0
-python -m tinyexp.examples.minimind.minimind_pretrain_exp mode=help
-python -m tinyexp.examples.minimind.minimind_pretrain_exp launcher=mp
-OMP_NUM_THREADS=2 python -m tinyexp.examples.minimind.minimind_pretrain_exp mode=eval
+python -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp mode=help
+python -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp launcher=mp
+OMP_NUM_THREADS=2 python -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp mode=eval
 ```
 
 ## 看懂训练结果
@@ -48,11 +48,11 @@ OMP_NUM_THREADS=2 python -m tinyexp.examples.minimind.minimind_pretrain_exp mode
 curl -fL --range 0-262143 --max-filesize 524288 https://huggingface.co/datasets/jingyaogong/minimind_dataset/resolve/main/pretrain_t2t_mini.jsonl -o mini.part
 head -n 256 mini.part > train.jsonl
 sed -n '257,288p' mini.part > val.jsonl
-python -m tinyexp.examples.minimind.minimind_pretrain_exp exp_name=mini \
+python -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp exp_name=mini \
     dataloader_cfg.data_path=train.jsonl dataloader_cfg.max_seq_len=340 \
     dataloader_cfg.train_batch_size_per_device=8 train_cfg.accumulation_steps=3 \
     train_cfg.epochs=1 train_cfg.save_interval=4
-OMP_NUM_THREADS=2 python -m tinyexp.examples.minimind.minimind_pretrain_exp exp_name=mini mode=eval \
+OMP_NUM_THREADS=2 python -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp exp_name=mini mode=eval \
     dataloader_cfg.val_path=val.jsonl dataloader_cfg.max_seq_len=340 dataloader_cfg.train_batch_size_per_device=8
 ```
 
@@ -73,9 +73,9 @@ OMP_NUM_THREADS=2 python -m tinyexp.examples.minimind.minimind_pretrain_exp exp_
 
 ```bash
 BASE=./output/minimind_pretrain_exp/last.ckpt
-python -m tinyexp.examples.minimind.minimind_sft_exp exp_name=local_sft model_cfg.pretrain_path="$BASE"
+python -m tinyexp.examples.language_models.minimind.minimind_sft_exp exp_name=local_sft model_cfg.pretrain_path="$BASE"
 SFT=./output/local_sft/last.ckpt
-python -m tinyexp.examples.minimind.minimind_dpo_exp exp_name=local_dpo model_cfg.pretrain_path="$SFT"
+python -m tinyexp.examples.language_models.minimind.minimind_dpo_exp exp_name=local_dpo model_cfg.pretrain_path="$SFT"
 python -m scripts.compare_minimind --local-only --plain-text --prompt 太阳从东方 "$BASE" "$SFT" ./output/local_dpo/last.ckpt
 python -m scripts.compare_minimind --local-only "$BASE" "$SFT" ./output/local_dpo/last.ckpt
 ```

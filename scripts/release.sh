@@ -76,7 +76,8 @@ prepend_changelog_entry() {
             echo
             cat "${entry_file}"
             echo
-            cat "${tail_tmp}.trimmed"
+            # Include hand-written migration notes in this release and its tag message.
+            sed -E '1{/^## \[[Uu]nreleased\]$/d;}' "${tail_tmp}.trimmed"
         } > "${tmp}"
         rm -f "${tail_tmp}.trimmed"
     else

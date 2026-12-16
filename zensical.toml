@@ -23,7 +23,7 @@ nav = [
             { "DeiT-S classification" = "experiments/image-understanding/vit_tp.md" },
             { "DeiT-S 图像分类" = "experiments/image-understanding/vit_tp.zh-CN.md" },
         ] },
-        { "Image and Video Generation" = [
+        { "Image Generation" = [
             { "Compare sampling methods" = "experiments/image-generation/sampling.md" },
             { "图像生成采样对比" = "experiments/image-generation/sampling.zh-CN.md" },
             { "DDPM" = "experiments/image-generation/ddpm.md" },
@@ -34,8 +34,10 @@ nav = [
             { "用 Improved MeanFlow 一步生成图片" = "experiments/image-generation/meanflow.zh-CN.md" },
             { "pix2pix facades" = "experiments/image-generation/pix2pix.md" },
             { "用 pix2pix 生成建筑立面" = "experiments/image-generation/pix2pix.zh-CN.md" },
-            { "Wan 2.1 video LoRA" = "experiments/image-generation/wan21.md" },
-            { "微调 Wan 2.1 视频生成模型" = "experiments/image-generation/wan21.zh-CN.md" },
+        ] },
+        { "Video Generation" = [
+            { "Wan 2.1 video LoRA" = "experiments/video-generation/wan21.md" },
+            { "微调 Wan 2.1 视频生成模型" = "experiments/video-generation/wan21.zh-CN.md" },
         ] },
         { "3D Vision" = [
             { "Gaussian splatting" = "experiments/3d-vision/gaussian_splat.md" },
@@ -119,8 +121,10 @@ link = "https://pypi.org/project/TinyExp"
 "meanflow.zh-CN.md" = "experiments/image-generation/meanflow.zh-CN.md"
 "pix2pix.md" = "experiments/image-generation/pix2pix.md"
 "pix2pix.zh-CN.md" = "experiments/image-generation/pix2pix.zh-CN.md"
-"wan21.md" = "experiments/image-generation/wan21.md"
-"wan21.zh-CN.md" = "experiments/image-generation/wan21.zh-CN.md"
+"wan21.md" = "experiments/video-generation/wan21.md"
+"wan21.zh-CN.md" = "experiments/video-generation/wan21.zh-CN.md"
+"experiments/image-generation/wan21.md" = "experiments/video-generation/wan21.md"
+"experiments/image-generation/wan21.zh-CN.md" = "experiments/video-generation/wan21.zh-CN.md"
 "gaussian_splat.md" = "experiments/3d-vision/gaussian_splat.md"
 "gaussian_splat.zh-CN.md" = "experiments/3d-vision/gaussian_splat.zh-CN.md"
 "mesh_fit.md" = "experiments/3d-vision/mesh_fit.md"

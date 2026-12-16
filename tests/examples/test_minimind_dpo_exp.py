@@ -4,7 +4,7 @@ import math
 
 import torch
 
-from tinyexp.examples.minimind.minimind_dpo_exp import dpo_loss
+from tinyexp.examples.language_models.minimind.minimind_dpo_exp import dpo_loss
 
 
 def test_dpo_loss_uses_reference_margin_and_masks_prompt_gradients() -> None:

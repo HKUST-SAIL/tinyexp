@@ -40,7 +40,7 @@ from torch.utils.data import DataLoader, DistributedSampler
 from torchvision import datasets, transforms
 
 from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, RayCfgMixin, RedisCfgMixin, TinyExp, store_and_run_exp
-from tinyexp.examples.resnet_exp import transform_template_imagenet
+from tinyexp.examples.image_understanding.resnet_exp import transform_template_imagenet
 from tinyexp.exceptions import UnknownAcceleratorTypeError, UnknownExperimentModeError
 from tinyexp.tiny_engine.accelerator import AcceleratorProtocol, CPUAccelerator, DDPAccelerator
 from tinyexp.utils.model_utils import update_ema

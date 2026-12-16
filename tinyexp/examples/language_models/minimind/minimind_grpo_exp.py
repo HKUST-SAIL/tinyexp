@@ -2,8 +2,8 @@
 
 Modes : train | help
 Run   :
-    python -m tinyexp.examples.minimind.minimind_grpo_exp mode=help
-    CUDA_VISIBLE_DEVICES=0 uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 --with sentencepiece==0.2.1 --with einops python -m tinyexp.examples.minimind.minimind_grpo_exp launcher=mp output_root=/tmp/tinyexp-grpo-smoke
+    python -m tinyexp.examples.language_models.minimind.minimind_grpo_exp mode=help
+    CUDA_VISIBLE_DEVICES=0 uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 --with sentencepiece==0.2.1 --with einops python -m tinyexp.examples.language_models.minimind.minimind_grpo_exp launcher=mp output_root=/tmp/tinyexp-grpo-smoke
 Env   : Leave dataloader_cfg.data_path unset to smoke-test on assets/minimind/rlaif_smoke.jsonl (4 prompts, 1 epoch).
         The tokenizer is bundled. MiniMind SFT and InternLM2 weights use the Hugging Face cache (about 3.5 GB).
         Once cached, set HF_HUB_OFFLINE=1. For local inputs, set model_cfg.pretrain_path,
@@ -31,7 +31,7 @@ from torch.optim.lr_scheduler import CosineAnnealingLR
 from torch.utils.data import Dataset
 
 from tinyexp import TinyExp, store_and_run_exp
-from tinyexp.examples.minimind.minimind_sft_exp import Exp as SFTExp
+from tinyexp.examples.language_models.minimind.minimind_sft_exp import Exp as SFTExp
 from tinyexp.exceptions import UnknownExperimentModeError
 from tinyexp.exp_mixins import CheckpointCfgMixin, LoggerCfgMixin
 from tinyexp.tiny_engine.accelerator import DDPAccelerator
@@ -85,7 +85,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         thinking_ratio: float = 0.9
 
         def build_train_dataset(self, tokenizer: "PreTrainedTokenizerBase") -> Dataset:
-            from tinyexp.examples.minimind.dataset import RLAIFDataset
+            from tinyexp.examples.language_models.minimind.dataset import RLAIFDataset
 
             data_path = self.data_path or str(files("tinyexp.examples") / "assets" / "minimind" / "rlaif_smoke.jsonl")
             return RLAIFDataset(data_path, tokenizer, self.thinking_ratio)

@@ -23,13 +23,13 @@ One RTX 4080 trained the U-Net on all 50,000 images for 200 epochs (78,200 AdamW
 
 ### Reproduce training and sampling
 
-Select one GPU and a fresh output directory. The first run downloads CIFAR-10.
+[Install TinyExp from source](../../getting-started.md#from-source), then select one GPU and a fresh output directory. The first run downloads CIFAR-10.
 
 ```bash
 export DDPM_ROOT=/tmp/tinyexp-ddpm-cifar10
 export CUDA_VISIBLE_DEVICES=0
 export OMP_NUM_THREADS=1
-python -m tinyexp.examples.ddpm_exp launcher=mp device=cuda output_root="$DDPM_ROOT" exp_name=ddpm_cifar10 \
+python -m tinyexp.examples.image_generation.ddpm_exp launcher=mp device=cuda output_root="$DDPM_ROOT" exp_name=ddpm_cifar10 \
     dataloader_cfg.data_root="$DDPM_ROOT/cifar10" dataloader_cfg.batch_size=128 model_cfg.base_channels=64 \
     diffusion_cfg.noise_steps=1000 train_cfg.epochs=200 train_cfg.seed=42
 ```
@@ -37,10 +37,10 @@ python -m tinyexp.examples.ddpm_exp launcher=mp device=cuda output_root="$DDPM_R
 Training writes `last.ckpt` every five epochs and at the end. To resume, add `resume_from="$DDPM_ROOT/ddpm_cifar10/last.ckpt"` to the training command and keep `train_cfg.epochs=200`. Run the following commands to sample from the final checkpoint.
 
 ```bash
-python -m tinyexp.examples.ddpm_exp mode=sample launcher=mp device=cuda output_root="$DDPM_ROOT" \
+python -m tinyexp.examples.image_generation.ddpm_exp mode=sample launcher=mp device=cuda output_root="$DDPM_ROOT" \
     exp_name=ddpm_cifar10 sample_cfg.samples_per_class=4 sample_cfg.seed=42 \
     sample_cfg.cfg_scale=1 sample_cfg.filename=cifar10-cfg1.png
-python -m tinyexp.examples.ddpm_exp mode=sample launcher=mp device=cuda output_root="$DDPM_ROOT" \
+python -m tinyexp.examples.image_generation.ddpm_exp mode=sample launcher=mp device=cuda output_root="$DDPM_ROOT" \
     exp_name=ddpm_cifar10 sample_cfg.samples_per_class=4 sample_cfg.seed=42 \
     sample_cfg.cfg_scale=3 sample_cfg.filename=cifar10-cfg3.png
 ```
@@ -84,7 +84,7 @@ from torch.nn import functional as F
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
 
-from tinyexp.examples.ddpm_exp import Exp
+from tinyexp.examples.image_generation.ddpm_exp import Exp
 
 root = Path(os.environ['DDPM_ROOT'])
 device = torch.device('cuda')

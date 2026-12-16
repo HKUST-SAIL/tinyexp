@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from tinyexp.examples.tiny_gpt_exp import CONTEXT, Exp, TinyGPT, evaluate
+from tinyexp.examples.language_models.tiny_gpt_exp import CONTEXT, Exp, TinyGPT, evaluate
 
 
 @pytest.fixture(autouse=True)

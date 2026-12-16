@@ -9,9 +9,9 @@ from pathlib import Path
 
 import torch
 
-from tinyexp.examples.ddpm_exp import Exp as DDPM
-from tinyexp.examples.flow_matching_exp import Exp as FlowMatching
-from tinyexp.examples.meanflow.meanflow_exp import Exp as MeanFlow
+from tinyexp.examples.image_generation.ddpm_exp import Exp as DDPM
+from tinyexp.examples.image_generation.flow_matching_exp import Exp as FlowMatching
+from tinyexp.examples.image_generation.meanflow.meanflow_exp import Exp as MeanFlow
 
 PRESETS = {"ddpm": DDPM, "flow_matching": FlowMatching, "imf-1": MeanFlow, "imf-5": MeanFlow}
 NUM_IMAGES = 50_000

@@ -1,6 +1,6 @@
 # Image–text retrieval with CLIP
 
-[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/clip_exp.py) · [CLIP paper](https://arxiv.org/abs/2103.00020)
+[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/clip_exp.py) · [CLIP paper](https://arxiv.org/abs/2103.00020)
 
 **Can a model find a blue triangle after seeing blue circles and red triangles?** Hold back six combinations, including `blue triangle`, and see whether the model can put familiar colors and shapes together in new ways.
 
@@ -10,7 +10,7 @@ Run from the [source checkout](../../getting-started.md#from-source). Skip the f
 
 ```bash
 python -m pip install -e ".[pytorch]"
-python -m tinyexp.examples.clip_exp
+python -m tinyexp.examples.vision_language.clip_exp
 ```
 
 This took about eight seconds on two CPU threads. Open `output/clip_exp/retrieval.png`. Each row on the left shows the top five images for a caption. The green frame marks the correct image. Higher cosine similarity means a closer match.
@@ -30,7 +30,7 @@ It picks `green cross`. In the matrix on the right, each row represents an image
 Keep seed 42 and the test images fixed. Reduce training from 400 to 50 steps and use a separate directory for the results.
 
 ```bash
-python -m tinyexp.examples.clip_exp train_cfg.steps=50 exp_name=clip_short
+python -m tinyexp.examples.vision_language.clip_exp train_cfg.steps=50 exp_name=clip_short
 ```
 
 ![After 50 steps all five results are blue but the triangle ranks fourth. Same-color blocks stand out in the matrix.](../../assets/clip-50.png)
@@ -61,9 +61,9 @@ At 400 steps, the blue triangle ranked first in both directions in all 32 galler
 The first command evaluates `output/clip_exp/last.ckpt`. The next two train and evaluate with CUDA-enabled PyTorch. The `ddp` backend runs in one process here.
 
 ```bash
-python -m tinyexp.examples.clip_exp mode=eval
-python -m tinyexp.examples.clip_exp accelerator_cfg.accelerator=ddp exp_name=clip_gpu
-python -m tinyexp.examples.clip_exp accelerator_cfg.accelerator=ddp exp_name=clip_gpu mode=eval
+python -m tinyexp.examples.vision_language.clip_exp mode=eval
+python -m tinyexp.examples.vision_language.clip_exp accelerator_cfg.accelerator=ddp exp_name=clip_gpu
+python -m tinyexp.examples.vision_language.clip_exp accelerator_cfg.accelerator=ddp exp_name=clip_gpu mode=eval
 ```
 
 We used Python 3.12.10, PyTorch 2.11.0+cu128, FP32 and AdamW at 0.003. Timings include startup, 400 updates, checkpoint saving, evaluation and plotting. Two Intel Xeon Silver 4314 threads took 8.47 s with 868 MiB peak process RSS. One RTX 4080 took 6.99 s with 24.0 MiB peak PyTorch tensor allocation, excluding the CUDA context and unused cache. With seed 42, the GPU run reached 82.8% held-out image-to-text R@1 and 97.4% text-to-image R@1.

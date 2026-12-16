@@ -2,14 +2,14 @@
 
 Modes : train | sample | help
 Run   :
-    python -m tinyexp.examples.ddpm_exp mode=help
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.ddpm_exp output_root=/tmp/tinyexp-ddpm-smoke dataloader_cfg.demo_data=true model_cfg.base_channels=8 diffusion_cfg.noise_steps=8 train_cfg.epochs=1
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.ddpm_exp output_root=/tmp/tinyexp-ddpm-smoke dataloader_cfg.demo_data=true model_cfg.base_channels=8 diffusion_cfg.noise_steps=8 train_cfg.epochs=2 resume_from=/tmp/tinyexp-ddpm-smoke/ddpm_exp/last.ckpt
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.ddpm_exp mode=sample output_root=/tmp/tinyexp-ddpm-smoke 'sample_cfg.classes=[circle,triangle]'
-    python -m tinyexp.examples.ddpm_exp device=cuda output_root=/tmp/tinyexp-ddpm-cifar10
-    python -m tinyexp.examples.ddpm_exp mode=sample device=cuda output_root=/tmp/tinyexp-ddpm-cifar10 'sample_cfg.classes=[frog]' sample_cfg.filename=frog-cfg.png
-    python -m tinyexp.examples.ddpm_exp mode=sample device=cuda output_root=/tmp/tinyexp-ddpm-cifar10 'sample_cfg.classes=[frog]' sample_cfg.cfg_scale=1 sample_cfg.filename=frog-conditional.png
-    python -m tinyexp.examples.ddpm_exp mode=sample device=cuda output_root=/tmp/tinyexp-ddpm-cifar10 'sample_cfg.classes=[ship]' sample_cfg.filename=ship-cfg.png
+    python -m tinyexp.examples.image_generation.ddpm_exp mode=help
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.ddpm_exp output_root=/tmp/tinyexp-ddpm-smoke dataloader_cfg.demo_data=true model_cfg.base_channels=8 diffusion_cfg.noise_steps=8 train_cfg.epochs=1
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.ddpm_exp output_root=/tmp/tinyexp-ddpm-smoke dataloader_cfg.demo_data=true model_cfg.base_channels=8 diffusion_cfg.noise_steps=8 train_cfg.epochs=2 resume_from=/tmp/tinyexp-ddpm-smoke/ddpm_exp/last.ckpt
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.ddpm_exp mode=sample output_root=/tmp/tinyexp-ddpm-smoke 'sample_cfg.classes=[circle,triangle]'
+    python -m tinyexp.examples.image_generation.ddpm_exp device=cuda output_root=/tmp/tinyexp-ddpm-cifar10
+    python -m tinyexp.examples.image_generation.ddpm_exp mode=sample device=cuda output_root=/tmp/tinyexp-ddpm-cifar10 'sample_cfg.classes=[frog]' sample_cfg.filename=frog-cfg.png
+    python -m tinyexp.examples.image_generation.ddpm_exp mode=sample device=cuda output_root=/tmp/tinyexp-ddpm-cifar10 'sample_cfg.classes=[frog]' sample_cfg.cfg_scale=1 sample_cfg.filename=frog-conditional.png
+    python -m tinyexp.examples.image_generation.ddpm_exp mode=sample device=cuda output_root=/tmp/tinyexp-ddpm-cifar10 'sample_cfg.classes=[ship]' sample_cfg.filename=ship-cfg.png
 Env   : Single process with launcher=mp. CIFAR-10 downloads to dataloader_cfg.data_root on first use.
         demo_data uses five bundled geometry images. The CPU commands check the workflow in two updates.
         train_cfg.epochs is the total number of epochs, including those restored via resume_from.
@@ -30,6 +30,7 @@ import copy
 import math
 import os
 from dataclasses import asdict, dataclass, field
+from importlib.resources import files
 from pathlib import Path
 from time import perf_counter
 from typing import Callable, ClassVar
@@ -166,7 +167,7 @@ class ImageGenerationExp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         def build_train_dataloader(self, device: torch.device) -> DataLoader:
             normalize = [transforms.ToTensor(), transforms.Normalize((0.5,) * 3, (0.5,) * 3)]
             if self.demo_data:
-                root = Path(__file__).parent / "assets" / "imagenet_smoke" / "train"
+                root = files("tinyexp.examples") / "assets" / "imagenet_smoke" / "train"
                 dataset = datasets.ImageFolder(root, transform=transforms.Compose(normalize))
             else:
                 transform = transforms.Compose([transforms.RandomHorizontalFlip(), *normalize])

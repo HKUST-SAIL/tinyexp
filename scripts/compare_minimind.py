@@ -5,7 +5,7 @@ from pathlib import Path
 
 import torch
 
-from tinyexp.examples.minimind.minimind_sft_exp import Exp
+from tinyexp.examples.language_models.minimind.minimind_sft_exp import Exp
 
 PROMPTS = ("请只回答一个数字：3 加 5 等于几？", "把“早上好”翻译成英文。", "用一句话解释为什么会下雨。")  # noqa: RUF001
 

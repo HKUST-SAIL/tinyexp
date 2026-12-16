@@ -556,7 +556,7 @@ class CheckpointCfgMixin:
             if rng_state is not None and accelerator.world_size == 1:
                 self.checkpoint_cfg.restore_rng_state(rng_state)  # python/numpy/torch(/cuda) RNG
 
-        FSDP (``FSDPAccelerator``, see ``examples/resnet_exp.py``):
+        FSDP (``FSDPAccelerator``, see ``examples/image_understanding/resnet_exp.py``):
 
         - Save: every rank calls the collective ``model_sd, optim_sd =
           accelerator.collect_checkpoint_state(module, optimizer)``; rank 0 receives full CPU state dicts

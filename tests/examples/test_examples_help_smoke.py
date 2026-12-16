@@ -29,9 +29,9 @@ EXAMPLE_PATHS = {
     for path in sorted(EXAMPLES_DIR.rglob("*_exp.py"))
 }
 HEADER_KEYS = ("Modes", "Run", "Env", "Needs")
-# User-facing docs; the refactor plan is a historical record and may quote superseded commands on purpose.
 USER_DOCS = [
-    PROJECT_ROOT / "README.md",
+    *sorted(PROJECT_ROOT.glob("README*.md")),
+    EXAMPLES_DIR / "README.md",
     PROJECT_ROOT / "SKILL.md",
     *sorted((PROJECT_ROOT / "docs").rglob("*.md")),
 ]
@@ -169,12 +169,21 @@ def test_example_run_header(example: str) -> None:
             assert re.search(rf'self\.mode\s*[!=]=\s*"{mode}"', source), f"{example}: mode {mode!r} not handled"
 
 
+def test_example_catalog_links_to_all_experiments() -> None:
+    catalog = (EXAMPLES_DIR / "README.md").read_text()
+    links = re.findall(r"\]\(([^)]+_exp\.py)\)", catalog)
+    assert {EXAMPLES_DIR / link for link in links} == set(EXAMPLE_PATHS.values())
+
+
 def test_user_docs_contain_checked_commands() -> None:
     """Guard against the doc scan silently finding nothing (e.g. after a docs restructure)."""
     locations = {location.split(":")[0] for location, _ in _doc_commands()}
 
     assert {
         "README.md",
+        "README.zh-CN.md",
+        "README.pypi.md",
+        "tinyexp/examples/README.md",
         "SKILL.md",
         "docs/running-modes.md",
         "docs/experiments/image-understanding/vit_tp.md",

@@ -1,46 +1,62 @@
-# TinyExp experiments by hardware
+# TinyExp experiments by topic and hardware
 
-[CPU experiments](#cpu-experiments) · [One GPU](#one-gpu) · [ImageNet and distributed training](#imagenet-and-distributed-training) · [Browse by topic](../../docs/index.md#browse-by-topic)
+[By topic](#experiments-by-topic) · [CPU experiments](#cpu-experiments) · [One GPU](#one-gpu) · [ImageNet and distributed training](#imagenet-and-distributed-training)
 
 Each source file opens with runnable commands, dependencies and outputs. [Install from source](../../docs/getting-started.md#from-source) for the full collection. Check a configuration without training by adding `mode=help`.
 
 ```bash
-python -m tinyexp.examples.unet_seg_exp mode=help
+python -m tinyexp.examples.image_understanding.unet_seg_exp mode=help
 ```
+
+## Experiments by topic
+
+Start with [MNIST](mnist_exp.py) for a training loop or [Monte Carlo π](pi_exp.py) for worker launch. For walkthroughs, [browse the tutorials](../../docs/index.md#browse-by-topic).
+
+- **Image understanding:** [ResNet](image_understanding/resnet_exp.py), [U-Net](image_understanding/unet_seg_exp.py), [DINOv1](self_supervised/dinov1_exp.py), [DeiT-S](image_understanding/vit_tp_exp.py)
+- **Image generation:** [DDPM](image_generation/ddpm_exp.py), [Flow Matching](image_generation/flow_matching_exp.py), [MeanFlow](image_generation/meanflow/meanflow_exp.py), [pix2pix](image_generation/pix2pix_exp.py)
+- **Video generation:** [Wan 2.1](video_generation/wan21_lora_exp.py)
+- **3D vision:** [Gaussian splatting](vision_3d/gaussian_splat_exp.py), [Mesh fitting](vision_3d/mesh_fit_exp.py)
+- **Language models:** [Tiny GPT](language_models/tiny_gpt_exp.py), [MiniMind](#language-model-training)
+- **Vision and language:** [CLIP retrieval](vision_language/clip_exp.py), [InstructPix2Pix editing](vision_language/instruct_pix2pix_lora_exp.py)
+
+## Experiments by hardware
 
 Choose a section by the run you want to reproduce. **CPU checks** on a few shapes or pairs exercise the code on a small batch. Use the listed dataset for the reported training results. Times and memory are measurements on specific machines. GPU allocation counts PyTorch tensors, reserved memory includes the allocator cache, and process measurements include the CUDA context.
 
-## CPU experiments
+### CPU experiments
 
 These runs train and evaluate on separate examples. The first four work offline after installation. Times cover one run, with a second training run needed for some comparisons.
 
 | Experiment and source | What to compare | Measured run |
 | --- | --- | --- |
-| [CLIP](clip_exp.py) | [Seen vs. unseen color–shape pairs](../../docs/experiments/vision-language/clip.md) · [中文](../../docs/experiments/vision-language/clip.zh-CN.md) | 400 FP32 steps, batch 24. Two CPU threads, 8.47 s, 868 MiB RSS. RTX 4080, 6.99 s, 24.0 MiB allocated. |
-| [Gaussian splatting](gaussian_splat_exp.py) | [New views of a duck](../../docs/experiments/3d-vision/gaussian_splat.md) · [中文](../../docs/experiments/3d-vision/gaussian_splat.zh-CN.md) · [Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) | Bundled 48px views, 9.65 s, 883 MiB RSS. [256px on one H100](../../docs/experiments/3d-vision/gaussian_splat.md#higher-quality-on-one-gpu), 68 s excluding startup, 231 MiB allocated. |
-| [U-Net](unet_seg_exp.py) | [Boundaries with and without skips](../../docs/experiments/image-understanding/unet_seg.md) · [中文](../../docs/experiments/image-understanding/unet_seg.zh-CN.md) | FP32, batch 8. Shapes on two CPU threads, 300 steps, 17.06 s, 948 MiB RSS. Facades (30 MB) on RTX 4080, 1,500 steps, 28.81 s, 512 MiB sampled process peak. |
-| [Tiny GPT](tiny_gpt_exp.py) | [8 vs. 64 characters of context](../../docs/experiments/language-models/tiny_gpt.md) · [中文](../../docs/experiments/language-models/tiny_gpt.zh-CN.md) | [Bundled novel](assets/tiny_gpt/alice.txt). Two CPU threads, 35.06 s, 901 MiB RSS. RTX 4080, 21.75 s, 53.4 MiB allocated. |
+| [CLIP](vision_language/clip_exp.py) | [Seen vs. unseen color–shape pairs](../../docs/experiments/vision-language/clip.md) · [中文](../../docs/experiments/vision-language/clip.zh-CN.md) | 400 FP32 steps, batch 24. Two CPU threads, 8.47 s, 868 MiB RSS. RTX 4080, 6.99 s, 24.0 MiB allocated. |
+| [Gaussian splatting](vision_3d/gaussian_splat_exp.py) | [New views of a duck](../../docs/experiments/3d-vision/gaussian_splat.md) · [中文](../../docs/experiments/3d-vision/gaussian_splat.zh-CN.md) · [Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) | Bundled 48px views, 9.65 s, 883 MiB RSS. [256px on one H100](../../docs/experiments/3d-vision/gaussian_splat.md#higher-quality-on-one-gpu), 68 s excluding startup, 231 MiB allocated. |
+| [U-Net](image_understanding/unet_seg_exp.py) | [Boundaries with and without skips](../../docs/experiments/image-understanding/unet_seg.md) · [中文](../../docs/experiments/image-understanding/unet_seg.zh-CN.md) | FP32, batch 8. Shapes on two CPU threads, 300 steps, 17.06 s, 948 MiB RSS. Facades (30 MB) on RTX 4080, 1,500 steps, 28.81 s, 512 MiB sampled process peak. |
+| [Tiny GPT](language_models/tiny_gpt_exp.py) | [8 vs. 64 characters of context](../../docs/experiments/language-models/tiny_gpt.md) · [中文](../../docs/experiments/language-models/tiny_gpt.zh-CN.md) | [Bundled novel](assets/tiny_gpt/alice.txt). Two CPU threads, 35.06 s, 901 MiB RSS. RTX 4080, 21.75 s, 53.4 MiB allocated. |
 | [MNIST](mnist_exp.py) | [Normal vs. zero learning rate](../../docs/getting-started.md#read-the-results) | Single process, two CPU cores, 3 min 58 s after download. Default Ray run, eight logical CPUs, 1 min 57 s including download. |
-| [Mesh fitting](mesh_fit_exp.py) | [Fit a colored mesh to multiple views](../../docs/experiments/3d-vision/mesh_fit.md) | CPU or one CUDA GPU with PyTorch3D. Downloads the tutorial cow or uses local images. |
+| [Mesh fitting](vision_3d/mesh_fit_exp.py) | [Fit a colored mesh to multiple views](../../docs/experiments/3d-vision/mesh_fit.md) | CPU or one CUDA GPU with PyTorch3D. Downloads the tutorial cow or uses local images. |
 
-## One GPU
+### One GPU
 
-### Image and video generation
+#### Image generation and editing
 
 [Compare three CIFAR-10 samplers](../../docs/experiments/image-generation/sampling.md) · [中文](../../docs/experiments/image-generation/sampling.zh-CN.md). The three CIFAR-10 runs used one RTX 4080. The CPU checks use [five bundled shapes](assets/imagenet_smoke/).
 
 | Experiment and source | Data and guide | Training and peak memory |
 | --- | --- | --- |
-| [DDPM](ddpm_exp.py) | [Class-conditioned CIFAR-10](../../docs/experiments/image-generation/ddpm.md) | CPU check. GPU training 40 min 32 s, 1,092.3 MiB allocated. |
-| [Flow Matching](flow_matching_exp.py) | [CIFAR-10 velocity prediction](../../docs/experiments/image-generation/flow_matching.md) | CPU check. GPU training 40 min 42 s, 1,092.8 MiB allocated. |
-| [Improved MeanFlow](meanflow/meanflow_exp.py) | [One or five steps on CIFAR-10](../../docs/experiments/image-generation/meanflow.md) | CPU check. GPU training 72 min 37 s, 1,008.5 MiB allocated. |
-| [pix2pix](pix2pix_exp.py) | [Facade labels to photographs](../../docs/experiments/image-generation/pix2pix.md) | CPU check on four synthetic pairs or CPU inference with published weights. One GPU for 256px Facades training. |
-| [InstructPix2Pix](instruct_pix2pix_lora_exp.py) | [Four bundled edits or a CSV](../../docs/experiments/vision-language/instruct_pix2pix.md) | One CUDA GPU. 80 LoRA updates on H20, 5.39 GiB allocated. |
-| [Wan 2.1](wan21_lora_exp.py) | [Four motion clips or a CSV](../../docs/experiments/image-generation/wan21.md) | One BF16 CUDA GPU. RTX 4080, 1.94 s/update, 10.78 GiB reserved during sampling. |
+| [DDPM](image_generation/ddpm_exp.py) | [Class-conditioned CIFAR-10](../../docs/experiments/image-generation/ddpm.md) | CPU check. GPU training 40 min 32 s, 1,092.3 MiB allocated. |
+| [Flow Matching](image_generation/flow_matching_exp.py) | [CIFAR-10 velocity prediction](../../docs/experiments/image-generation/flow_matching.md) | CPU check. GPU training 40 min 42 s, 1,092.8 MiB allocated. |
+| [Improved MeanFlow](image_generation/meanflow/meanflow_exp.py) | [One or five steps on CIFAR-10](../../docs/experiments/image-generation/meanflow.md) | CPU check. GPU training 72 min 37 s, 1,008.5 MiB allocated. |
+| [pix2pix](image_generation/pix2pix_exp.py) | [Facade labels to photographs](../../docs/experiments/image-generation/pix2pix.md) | CPU check on four synthetic pairs or CPU inference with published weights. One GPU for 256px Facades training. |
+| [InstructPix2Pix](vision_language/instruct_pix2pix_lora_exp.py) | [Four bundled edits or a CSV](../../docs/experiments/vision-language/instruct_pix2pix.md) | One CUDA GPU. 80 LoRA updates on H20, 5.39 GiB allocated. |
 
-### Language model training
+#### Video generation
 
-[MiniMind](https://github.com/jingyaogong/minimind) is a small language model by Jingyao Gong and contributors. These examples use the 64-million-parameter version under the [Apache License 2.0](minimind/LICENSE). Start by training a base model to continue text. Then use example conversations to teach it to answer questions. This second step is called **supervised fine-tuning (SFT)**.
+[Wan 2.1 LoRA](video_generation/wan21_lora_exp.py) trains on [four motion clips or a CSV](../../docs/experiments/video-generation/wan21.md) with one BF16-capable CUDA GPU. On an RTX 4080, each update took 1.94 s and sampling reserved 10.78 GiB.
+
+#### Language model training
+
+[MiniMind](https://github.com/jingyaogong/minimind) is a small language model by Jingyao Gong and contributors. These examples use the 64-million-parameter version under the [Apache License 2.0](language_models/minimind/LICENSE). Start by training a base model to continue text. Then use example conversations to teach it to answer questions. This second step is called **supervised fine-tuning (SFT)**.
 
 The training examples below use one BF16-capable CUDA GPU. On CPU, [compare replies before and after fine-tuning](../../docs/experiments/language-models/minimind.md#compare-replies-on-cpu) or [change how the model earns points for addition](../../docs/experiments/language-models/minimind_arithmetic.md). [中文教程](../../docs/experiments/language-models/minimind.zh-CN.md) · [加法实验](../../docs/experiments/language-models/minimind_arithmetic.zh-CN.md)
 
@@ -48,20 +64,20 @@ These [short RTX 4080 runs](../../docs/experiments/language-models/minimind.md#w
 
 | Experiment and source | Training signal | First run and peak allocation |
 | --- | --- | --- |
-| [MiniMind pretraining](minimind/minimind_pretrain_exp.py) | [Predict what comes next in 32 short texts](../../docs/experiments/language-models/minimind_pretrain.md) · [中文](../../docs/experiments/language-models/minimind_pretrain.zh-CN.md) | 16 updates, 6.55 s, 1.25 GiB |
-| [MiniMind SFT](minimind/minimind_sft_exp.py) | Learn from the assistant’s replies in [four conversations](assets/minimind/sft_smoke.jsonl) | 5 updates, 5.00 s, 2.31 GiB |
-| [MiniMind LoRA](minimind/minimind_lora_exp.py) | [Train a small adapter](../../docs/experiments/language-models/minimind.md#train-and-merge-a-lora-adapter) on the same chat format | GPU training, CPU merge |
-| [MiniMind DPO](minimind/minimind_dpo_exp.py) | [Rank pairs of replies](../../docs/experiments/language-models/minimind.md#learn-from-preferred-replies) after SFT | 2 updates, 3.63 s, 1.51 GiB |
-| [MiniMind PPO](minimind/minimind_ppo_exp.py) | [Score replies](../../docs/experiments/language-models/minimind.md#learn-from-a-reward-model) with a reward model and learn a value function | 4 updates, 24.69 s, 5.67 GiB |
-| [MiniMind GRPO](minimind/minimind_grpo_exp.py) | [Compare rewards within each group](../../docs/experiments/language-models/minimind.md#learn-from-a-reward-model) after SFT | 2 updates, 8.90 s, 5.58 GiB |
+| [MiniMind pretraining](language_models/minimind/minimind_pretrain_exp.py) | [Predict what comes next in 32 short texts](../../docs/experiments/language-models/minimind_pretrain.md) · [中文](../../docs/experiments/language-models/minimind_pretrain.zh-CN.md) | 16 updates, 6.55 s, 1.25 GiB |
+| [MiniMind SFT](language_models/minimind/minimind_sft_exp.py) | Learn from the assistant’s replies in [four conversations](assets/minimind/sft_smoke.jsonl) | 5 updates, 5.00 s, 2.31 GiB |
+| [MiniMind LoRA](language_models/minimind/minimind_lora_exp.py) | [Train a small adapter](../../docs/experiments/language-models/minimind.md#train-and-merge-a-lora-adapter) on the same chat format | GPU training, CPU merge |
+| [MiniMind DPO](language_models/minimind/minimind_dpo_exp.py) | [Rank pairs of replies](../../docs/experiments/language-models/minimind.md#learn-from-preferred-replies) after SFT | 2 updates, 3.63 s, 1.51 GiB |
+| [MiniMind PPO](language_models/minimind/minimind_ppo_exp.py) | [Score replies](../../docs/experiments/language-models/minimind.md#learn-from-a-reward-model) with a reward model and learn a value function | 4 updates, 24.69 s, 5.67 GiB |
+| [MiniMind GRPO](language_models/minimind/minimind_grpo_exp.py) | [Compare rewards within each group](../../docs/experiments/language-models/minimind.md#learn-from-a-reward-model) after SFT | 2 updates, 8.90 s, 5.58 GiB |
 
-## ImageNet and distributed training
+### ImageNet and distributed training
 
 | Experiment and source | What to try | Hardware and data |
 | --- | --- | --- |
-| [ResNet-50](resnet_exp.py) | [Classify shapes](../../docs/getting-started.md#try-resnet-50-without-imagenet), then train with DDP, FSDP or Accelerate | CPU check. Set `IMAGENET_HOME` for GPU training. |
+| [ResNet-50](image_understanding/resnet_exp.py) | [Classify shapes](../../docs/getting-started.md#try-resnet-50-without-imagenet), then train with DDP, FSDP or Accelerate | CPU check. Set `IMAGENET_HOME` for GPU training. |
 | [DINOv1](self_supervised/dinov1_exp.py) | [Pretrain without labels and evaluate frozen features](../../docs/experiments/image-understanding/dinov1.md) | CPU check with the `vit` extra. CUDA DDP for ImageNet. |
-| [DeiT-S](vit_tp_exp.py) | [Compare tensor and data parallelism](../../docs/experiments/image-understanding/vit_tp.md) | CPU check with the `vit` extra. Two or more GPUs for ImageNet TP. |
+| [DeiT-S](image_understanding/vit_tp_exp.py) | [Compare tensor and data parallelism](../../docs/experiments/image-understanding/vit_tp.md) | CPU check with the `vit` extra. Two or more GPUs for ImageNet TP. |
 | [Monte Carlo π](pi_exp.py) | [Check worker launch](../../docs/running-modes.md#mode-matrix) with `mode=run` | CPU only. No dataset or neural network. |
 
 ## Read and adapt a file

@@ -8,7 +8,7 @@ import pytest
 import torch
 from torch import nn
 
-from tinyexp.examples.minimind import minimind_ppo_exp as ppo
+from tinyexp.examples.language_models.minimind import minimind_ppo_exp as ppo
 from tinyexp.tiny_engine.accelerator import CPUAccelerator
 
 

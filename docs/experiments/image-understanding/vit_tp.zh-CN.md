@@ -31,16 +31,18 @@
 
 ## 训练、评估和测速
 
+在[源码仓库](../../getting-started.zh-CN.md#from-source)根目录运行 `python -m pip install -e ".[vit]"`，安装 ViT 实验依赖。
+
 下面的默认命令使用两张 GPU 做张量并行，训练 300 轮。采用 AdamW，权重衰减 0.05，预热 5 轮后使用余弦学习率，启用重复数据增强、mixup 0.8 和 cutmix 1.0。
 
 ```bash
-python -m tinyexp.examples.vit_tp_exp
+python -m tinyexp.examples.image_understanding.vit_tp_exp
 ```
 
 想在本机查看训练曲线，可以启用 Trackio。
 
 ```bash
-python -m tinyexp.examples.vit_tp_exp trackio_cfg.enable_trackio=true
+python -m tinyexp.examples.image_understanding.vit_tp_exp trackio_cfg.enable_trackio=true
 TRACKIO_DIR=./output/trackio trackio show --project TinyExp
 ```
 
@@ -49,21 +51,21 @@ TRACKIO_DIR=./output/trackio trackio show --project TinyExp
 只想检查预测是否正确，可以下载官方检查点做评估，预期 top-1 为 79.8% 左右，允许相差 0.1 个百分点。
 
 ```bash
-python -m tinyexp.examples.vit_tp_exp mode=eval \
+python -m tinyexp.examples.image_understanding.vit_tp_exp mode=eval \
     module_cfg.pretrained_from=https://dl.fbaipublicfiles.com/deit/deit_small_patch16_224-cd65a155.pth
 ```
 
 下面两条性能测试命令分别测量 TP 和 DDP 的吞吐量与显存。
 
 ```bash
-python -m tinyexp.examples.vit_tp_exp mode=bench
-python -m tinyexp.examples.vit_tp_exp mode=bench accelerator_cfg.accelerator=ddp
+python -m tinyexp.examples.image_understanding.vit_tp_exp mode=bench
+python -m tinyexp.examples.image_understanding.vit_tp_exp mode=bench accelerator_cfg.accelerator=ddp
 ```
 
 没有 ImageNet 或显卡时，可以先用模拟数据检查流程。Ray 启动两个工作进程，各用两个 CPU，通信后端为 Gloo。模拟数据只有 64 条，默认批量是 256，`drop_last=True` 会丢掉不足一批的数据，所以这里把批量改为 8。
 
 ```bash
-python -m tinyexp.examples.vit_tp_exp dataloader_cfg.fake_data=true dataloader_cfg.input_size=32 \
+python -m tinyexp.examples.image_understanding.vit_tp_exp dataloader_cfg.fake_data=true dataloader_cfg.input_size=32 \
     dataloader_cfg.train_batch_size_per_device=8 dataloader_cfg.val_batch_size_per_device=8 \
     module_cfg.img_size=32 module_cfg.num_classes=10 epochs=1 max_train_steps=4 \
     ray_cfg.ray_num_gpus_per_worker=0.0 ray_cfg.ray_num_cpus_per_worker=2
@@ -72,7 +74,7 @@ python -m tinyexp.examples.vit_tp_exp dataloader_cfg.fake_data=true dataloader_c
 下面用单机 8 张 H200 或 H800 做数据并行，训练 300 轮。共享文件系统较慢时，可以让 Ray 启动 Redis，把 JPEG 原始字节缓存在内存中。
 
 ```bash
-python -m tinyexp.examples.vit_tp_exp accelerator_cfg.accelerator=ddp \
+python -m tinyexp.examples.image_understanding.vit_tp_exp accelerator_cfg.accelerator=ddp \
     ray_cfg.ray_num_worker=8 redis_cfg.redis_cache_enabled=true redis_cfg.redis_cache_max_memory=300
 ```
 

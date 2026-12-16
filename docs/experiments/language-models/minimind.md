@@ -55,7 +55,7 @@ These five recipes use MiniMind-3 Dense (64M parameters). In the environment abo
 
 ```bash
 python -m pip install "datasets==3.6.0"
-CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_sft_exp launcher=mp
+CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minimind_sft_exp launcher=mp
 ```
 
 ## Train and merge a LoRA adapter
@@ -63,8 +63,8 @@ CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_sft_exp laun
 In the same activated environment as the SFT walkthrough, train the adapter on the four bundled chats, then merge it on CPU.
 
 ```bash
-CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_lora_exp launcher=mp
-python -m tinyexp.examples.minimind.minimind_lora_exp mode=merge resume_from=./output/minimind_lora_exp/last.ckpt
+CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minimind_lora_exp launcher=mp
+python -m tinyexp.examples.language_models.minimind.minimind_lora_exp mode=merge resume_from=./output/minimind_lora_exp/last.ckpt
 ```
 
 `last.ckpt` contains the adapter and training state. `merged.pth` in the same directory contains the full model weights. Use the same base weights and LoRA settings for training and merging.
@@ -72,7 +72,7 @@ python -m tinyexp.examples.minimind.minimind_lora_exp mode=merge resume_from=./o
 ## Learn from preferred replies
 
 ```bash
-CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_dpo_exp launcher=mp
+CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minimind_dpo_exp launcher=mp
 ```
 
 The default run uses four preference pairs. Each JSONL record has `chosen` and `rejected` conversations with the same user prompt and different assistant replies. Set `dataloader_cfg.data_path` to train on your own pairs. Look for `log.txt` and `last.ckpt` under `./output/minimind_dpo_exp/`.
@@ -85,15 +85,15 @@ Install the additional dependencies in the SFT environment, then choose one of t
 python -m pip install "sentencepiece==0.2.1" einops
 
 # Compare rewards within a group of replies.
-CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_grpo_exp launcher=mp
+CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minimind_grpo_exp launcher=mp
 
 # Train a policy and a critic.
-CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_ppo_exp launcher=mp
+CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minimind_ppo_exp launcher=mp
 ```
 
 Both recipes generate replies to four bundled prompts and score them with an InternLM2 reward model. The MiniMind SFT and reward weights together require about 3.5 GB of downloads on first use. Each run writes `log.txt` and `last.ckpt` in its own experiment directory. The PPO checkpoint includes both the policy and the critic.
 
-The last assistant message in each [RLAIF record](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/assets/minimind/rlaif_smoke.jsonl) is removed before generation. Earlier turns remain. The shared [reward function](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/minimind/minimind_grpo_exp.py) clips the [InternLM2 score](https://huggingface.co/internlm/internlm2-1_8b-reward/tree/25f3593492ab4625ce00fce8c5e67802d6e702ca) to `[-3, 3]`, adds length and formatting terms and penalizes repeated trigrams. A higher reward does not guarantee a correct answer. The pinned reward model loads custom Python code; only use trusted sources.
+The last assistant message in each [RLAIF record](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/assets/minimind/rlaif_smoke.jsonl) is removed before generation. Earlier turns remain. The shared [reward function](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/minimind/minimind_grpo_exp.py) clips the [InternLM2 score](https://huggingface.co/internlm/internlm2-1_8b-reward/tree/25f3593492ab4625ce00fce8c5e67802d6e702ca) to `[-3, 3]`, adds length and formatting terms and penalizes repeated trigrams. A higher reward does not guarantee a correct answer. The pinned reward model loads custom Python code; only use trusted sources.
 
 With the default settings, PPO generates one reply per prompt and estimates token advantages with a critic. GRPO generates six replies per prompt and normalizes rewards within each group. Both allow up to 128 new tokens per reply. Four prompts therefore produce 4 versus 24 replies, not equal amounts of work.
 
@@ -104,9 +104,9 @@ LoRA, DPO, PPO and GRPO default to the published SFT weights. To compare three b
 ```bash
 export CUDA_VISIBLE_DEVICES=0
 SFT=./output/minimind_sft_exp/last.ckpt
-python -m tinyexp.examples.minimind.minimind_dpo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_dpo
-python -m tinyexp.examples.minimind.minimind_ppo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_ppo
-python -m tinyexp.examples.minimind.minimind_grpo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_grpo
+python -m tinyexp.examples.language_models.minimind.minimind_dpo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_dpo
+python -m tinyexp.examples.language_models.minimind.minimind_ppo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_ppo
+python -m tinyexp.examples.language_models.minimind.minimind_grpo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_grpo
 python -m scripts.compare_minimind "$SFT" ./output/from_sft_dpo/last.ckpt ./output/from_sft_ppo/last.ckpt ./output/from_sft_grpo/last.ckpt
 ```
 
@@ -116,7 +116,7 @@ The comparison prints both published baselines first, then the policy from each 
 
 **The weights changed, but the greedy replies did not.** The local SFT run made five updates on four chats. DPO, PPO and GRPO each started from that exact checkpoint, verified by SHA-256. Under the default chat template, all four local models produced only newlines up to the 48-token limit on all three questions above. These are not the published SFT model's answers.
 
-The tokenizer inserts an empty `<think>` block even with `open_thinking=False`. The [training preprocessor](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/minimind/dataset.py) sometimes removes it. Repeat the comparison with only that trailing block removed:
+The tokenizer inserts an empty `<think>` block even with `open_thinking=False`. The [training preprocessor](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/minimind/dataset.py) sometimes removes it. Repeat the comparison with only that trailing block removed:
 
 ```bash
 python -m scripts.compare_minimind --strip-empty-think ./output/minimind_sft_exp/last.ckpt ./output/from_sft_dpo/last.ckpt ./output/from_sft_ppo/last.ckpt ./output/from_sft_grpo/last.ckpt

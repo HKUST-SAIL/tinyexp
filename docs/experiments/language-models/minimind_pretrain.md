@@ -1,6 +1,6 @@
 # Train MiniMind, a small language model, to finish a sentence
 
-[Experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/minimind/minimind_pretrain_exp.py) · [Upstream implementation](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98)
+[Experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/minimind/minimind_pretrain_exp.py) · [Upstream implementation](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98)
 
 **How would you finish “The sun rises in the…”?** You might guess “east.” A language model makes a similar prediction. It adds one piece of text at a time and uses what it just wrote to predict the next piece.
 
@@ -20,9 +20,9 @@ Open a terminal in the repository root with a fresh Python 3.12 environment and 
 ```bash
 python -m pip install -e ".[pytorch]" "transformers==4.57.6" "datasets==3.6.0"
 export CUDA_VISIBLE_DEVICES=0
-python -m tinyexp.examples.minimind.minimind_pretrain_exp mode=help
-python -m tinyexp.examples.minimind.minimind_pretrain_exp launcher=mp
-OMP_NUM_THREADS=2 python -m tinyexp.examples.minimind.minimind_pretrain_exp mode=eval
+python -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp mode=help
+python -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp launcher=mp
+OMP_NUM_THREADS=2 python -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp mode=eval
 ```
 
 ## Read the results
@@ -48,11 +48,11 @@ Take the first 256 KiB of `pretrain_t2t_mini.jsonl` from the [MiniMind dataset](
 curl -fL --range 0-262143 --max-filesize 524288 https://huggingface.co/datasets/jingyaogong/minimind_dataset/resolve/main/pretrain_t2t_mini.jsonl -o mini.part
 head -n 256 mini.part > train.jsonl
 sed -n '257,288p' mini.part > val.jsonl
-python -m tinyexp.examples.minimind.minimind_pretrain_exp exp_name=mini \
+python -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp exp_name=mini \
     dataloader_cfg.data_path=train.jsonl dataloader_cfg.max_seq_len=340 \
     dataloader_cfg.train_batch_size_per_device=8 train_cfg.accumulation_steps=3 \
     train_cfg.epochs=1 train_cfg.save_interval=4
-OMP_NUM_THREADS=2 python -m tinyexp.examples.minimind.minimind_pretrain_exp exp_name=mini mode=eval \
+OMP_NUM_THREADS=2 python -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp exp_name=mini mode=eval \
     dataloader_cfg.val_path=val.jsonl dataloader_cfg.max_seq_len=340 dataloader_cfg.train_batch_size_per_device=8
 ```
 
@@ -73,9 +73,9 @@ All 288 token and label sequences matched the pinned upstream dataset. With dete
 
 ```bash
 BASE=./output/minimind_pretrain_exp/last.ckpt
-python -m tinyexp.examples.minimind.minimind_sft_exp exp_name=local_sft model_cfg.pretrain_path="$BASE"
+python -m tinyexp.examples.language_models.minimind.minimind_sft_exp exp_name=local_sft model_cfg.pretrain_path="$BASE"
 SFT=./output/local_sft/last.ckpt
-python -m tinyexp.examples.minimind.minimind_dpo_exp exp_name=local_dpo model_cfg.pretrain_path="$SFT"
+python -m tinyexp.examples.language_models.minimind.minimind_dpo_exp exp_name=local_dpo model_cfg.pretrain_path="$SFT"
 python -m scripts.compare_minimind --local-only --plain-text --prompt 太阳从东方 "$BASE" "$SFT" ./output/local_dpo/last.ckpt
 python -m scripts.compare_minimind --local-only "$BASE" "$SFT" ./output/local_dpo/last.ckpt
 ```

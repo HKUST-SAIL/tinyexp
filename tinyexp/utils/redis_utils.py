@@ -1,7 +1,8 @@
 """Redis lifecycle and client helpers behind ``RedisCfgMixin`` and ``tinyexp-run-with-redis``.
 
 - ``RedisClientManager(host, ports, redis_world_size)``: clients that shard keys over standalone Redis
-  ports or connect to a Redis Cluster; used by Redis-cached datasets (see ``examples/resnet_exp.py``).
+  ports or connect to a Redis Cluster; used by Redis-cached datasets
+  (see ``examples/image_understanding/resnet_exp.py``).
 - ``RedisClusterManager``: starts/stops local ``redis-server`` processes (standalone shards or Redis Cluster);
   use it as a context manager (``with RedisClusterManager(...):``).
 - ``RayRedisClusterManager``: the same, one Redis per alive Ray node, for ``launcher=ray``.

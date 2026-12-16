@@ -9,7 +9,7 @@ import torch
 import torch.nn as nn
 from omegaconf import ListConfig
 
-from tinyexp.examples.resnet_exp import RedisCachedImageFolder, ResNetExp
+from tinyexp.examples.image_understanding.resnet_exp import RedisCachedImageFolder, ResNetExp
 
 
 class _TrainAccelerator:
@@ -136,14 +136,18 @@ def test_resnet_dataloader_passes_complete_redis_cfg_to_cached_folder(
         def __len__(self):
             return 1
 
-    monkeypatch.setattr("tinyexp.examples.resnet_exp.RedisCachedImageFolder", FakeRedisCachedImageFolder)
     monkeypatch.setattr(
-        "tinyexp.examples.resnet_exp.transform_template_imagenet",
+        "tinyexp.examples.image_understanding.resnet_exp.RedisCachedImageFolder", FakeRedisCachedImageFolder
+    )
+    monkeypatch.setattr(
+        "tinyexp.examples.image_understanding.resnet_exp.transform_template_imagenet",
         lambda is_train: "transform",
     )
-    monkeypatch.setattr("tinyexp.examples.resnet_exp.InfiniteSampler", lambda *args, **kwargs: "sampler")
     monkeypatch.setattr(
-        "tinyexp.examples.resnet_exp.torch.utils.data.DataLoader",
+        "tinyexp.examples.image_understanding.resnet_exp.InfiniteSampler", lambda *args, **kwargs: "sampler"
+    )
+    monkeypatch.setattr(
+        "tinyexp.examples.image_understanding.resnet_exp.torch.utils.data.DataLoader",
         lambda dataset, **kwargs: dataset,
     )
 
@@ -176,15 +180,15 @@ def test_resnet_dataloaders_match_persistent_workers_to_num_workers(
             return index, index
 
     monkeypatch.setattr(
-        "tinyexp.examples.resnet_exp.datasets.ImageFolder",
+        "tinyexp.examples.image_understanding.resnet_exp.datasets.ImageFolder",
         lambda root, transform=None: FakeDataset(),
     )
     monkeypatch.setattr(
-        "tinyexp.examples.resnet_exp.LocalCachedImageFolder",
+        "tinyexp.examples.image_understanding.resnet_exp.LocalCachedImageFolder",
         lambda root, transform=None: FakeDataset(),
     )
     monkeypatch.setattr(
-        "tinyexp.examples.resnet_exp.transform_template_imagenet",
+        "tinyexp.examples.image_understanding.resnet_exp.transform_template_imagenet",
         lambda **kwargs: None,
     )
 
@@ -340,7 +344,7 @@ def test_resnet_train_resume_loads_checkpoint_state(tmp_path: Path, monkeypatch)
 def test_resnet_val_dataloader_partitions_without_padding(tmp_path: Path, monkeypatch) -> None:
     dataset = torch.utils.data.TensorDataset(torch.arange(10), torch.arange(10))
     monkeypatch.setattr(
-        "tinyexp.examples.resnet_exp.LocalCachedImageFolder",
+        "tinyexp.examples.image_understanding.resnet_exp.LocalCachedImageFolder",
         lambda **kwargs: dataset,
     )
 

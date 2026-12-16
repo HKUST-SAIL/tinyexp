@@ -74,14 +74,14 @@ The U-Nets share a training loop. iMF also changes the architecture, gradient cl
 
 ## Sample from EMA weights
 
-Download the three `.ckpt` files and `SHA256SUMS` from the [pinned Hugging Face revision](https://huggingface.co/zengarden/tinyexp-cifar10/tree/3fa1298ae6db4d50806bdc3a169fe697f7529c96). Run the commands below in that directory with TinyExp 0.2.3 and CUDA-enabled PyTorch. Verify the checksums before loading. The three EMA files are for sampling only, not resuming training. The original training checkpoints also work with `mode=sample`.
+Download the three `.ckpt` files and `SHA256SUMS` from the [pinned Hugging Face revision](https://huggingface.co/zengarden/tinyexp-cifar10/tree/3fa1298ae6db4d50806bdc3a169fe697f7529c96). Run the commands below in that directory with [TinyExp installed from source](../../getting-started.md#from-source) and CUDA-enabled PyTorch. Verify the checksums before loading. The three EMA files are for sampling only, not resuming training. The original training checkpoints also work with `mode=sample`.
 
 ```bash
 sha256sum -c SHA256SUMS
-python -m tinyexp.examples.ddpm_exp mode=sample device=cuda resume_from=ddpm-ema.ckpt
-python -m tinyexp.examples.flow_matching_exp mode=sample device=cuda resume_from=flow_matching-ema.ckpt
-python -m tinyexp.examples.meanflow.meanflow_exp mode=sample device=cuda resume_from=meanflow-ema.ckpt sample_cfg.steps=5 sample_cfg.filename=imf-5.png
-python -m tinyexp.examples.meanflow.meanflow_exp mode=sample device=cuda resume_from=meanflow-ema.ckpt sample_cfg.steps=1 sample_cfg.filename=imf-1.png
+python -m tinyexp.examples.image_generation.ddpm_exp mode=sample device=cuda resume_from=ddpm-ema.ckpt
+python -m tinyexp.examples.image_generation.flow_matching_exp mode=sample device=cuda resume_from=flow_matching-ema.ckpt
+python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample device=cuda resume_from=meanflow-ema.ckpt sample_cfg.steps=5 sample_cfg.filename=imf-5.png
+python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample device=cuda resume_from=meanflow-ema.ckpt sample_cfg.steps=1 sample_cfg.filename=imf-1.png
 ```
 
 Look in `output/ddpm_exp/`, `output/flow_matching_exp/` and `output/meanflow_exp/`. These commands generate the grids, not the warm-up timings. The four PNGs from independent sampling processes matched the benchmark outputs byte for byte on the test machine.

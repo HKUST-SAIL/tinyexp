@@ -1,6 +1,6 @@
 # 用四段短视频微调 Wan 2.1 视频生成模型
 
-[实验代码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/wan21_lora_exp.py) · [原始模型](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers)
+[实验代码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/video_generation/wan21_lora_exp.py) · [原始模型](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers)
 
 给模型看四段圆盘向右滑动的视频，它能学会这个动作吗？Wan 2.1 T2V 1.3B 能根据文字生成视频。实验固定原有参数，只训练一小组额外参数，称为 LoRA 适配器。
 
@@ -15,9 +15,9 @@
 准备支持 BF16 的 CUDA 显卡和[兼容的 PyTorch](../../running-modes.zh-CN.md#common-requirements)。较新的 Diffusers 和本地 MiniMind 使用的 Transformers 4.57.6 对 Hugging Face Hub 的版本要求冲突，请分开安装。首次运行会下载模型权重。先训练 30 步，再生成视频。
 
 ```bash
-python -m pip install "tinyexp[video]"
-python -m tinyexp.examples.wan21_lora_exp train_cfg.steps=30
-python -m tinyexp.examples.wan21_lora_exp mode=sample
+python -m pip install "tinyexp[video] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
+python -m tinyexp.examples.video_generation.wan21_lora_exp train_cfg.steps=30
+python -m tinyexp.examples.video_generation.wan21_lora_exp mode=sample
 ```
 
 并排打开 `output/wan21_lora_exp/base.mp4` 和 `output/wan21_lora_exp/lora.mp4`。两段视频使用相同的描述和随机种子，只有第二段使用了适配器。看看圆盘有没有向右移动，它的颜色和形状是否稳定。
@@ -27,8 +27,8 @@ python -m tinyexp.examples.wan21_lora_exp mode=sample
 从第 30 步的检查点继续训练，把结果放在新目录。`train_cfg.steps=300` 表示总共训练 300 步，即**再更新 270 次**。生成每段视频的采样步数都固定为 40。
 
 ```bash
-python -m tinyexp.examples.wan21_lora_exp exp_name=wan300 resume_from=./output/wan21_lora_exp/last.ckpt train_cfg.steps=300
-python -m tinyexp.examples.wan21_lora_exp mode=sample exp_name=wan300
+python -m tinyexp.examples.video_generation.wan21_lora_exp exp_name=wan300 resume_from=./output/wan21_lora_exp/last.ckpt train_cfg.steps=300
+python -m tinyexp.examples.video_generation.wan21_lora_exp mode=sample exp_name=wan300
 ```
 
 对比 `output/wan300/lora.mp4` 和第一次生成的两段视频。两次使用的种子都是 42，两个 `base.mp4` 文件逐字节相同。观察颜色变化时，也记得看圆盘的位置。
@@ -47,6 +47,6 @@ clips/slide.mp4,A mint disc slides to the right.
 换个实验名就能保留之前的适配器和视频。采样时把提示词也换成与新视频相符的描述。
 
 ```bash
-python -m tinyexp.examples.wan21_lora_exp exp_name=my_video video_cfg.manifest=clips.csv
-python -m tinyexp.examples.wan21_lora_exp mode=sample exp_name=my_video 'sample_cfg.prompt="A mint disc slides to the right."'
+python -m tinyexp.examples.video_generation.wan21_lora_exp exp_name=my_video video_cfg.manifest=clips.csv
+python -m tinyexp.examples.video_generation.wan21_lora_exp mode=sample exp_name=my_video 'sample_cfg.prompt="A mint disc slides to the right."'
 ```

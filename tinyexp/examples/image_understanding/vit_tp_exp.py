@@ -2,20 +2,20 @@
 
 Modes : train | eval | bench | help    (eval requires resume_from=<tinyexp ckpt> or module_cfg.pretrained_from)
 Run   :
-    python -m tinyexp.examples.vit_tp_exp mode=help
-    python -m tinyexp.examples.vit_tp_exp trackio_cfg.enable_trackio=true    # local metrics in output_root/trackio
-    python -m tinyexp.examples.vit_tp_exp                 # default: full recipe, 2 Ray GPU workers, TP=2
+    python -m tinyexp.examples.image_understanding.vit_tp_exp mode=help
+    python -m tinyexp.examples.image_understanding.vit_tp_exp trackio_cfg.enable_trackio=true    # local metrics in output_root/trackio
+    python -m tinyexp.examples.image_understanding.vit_tp_exp                 # default: full recipe, 2 Ray GPU workers, TP=2
     # eval-only against the official checkpoint (accuracy cross-check):
-    python -m tinyexp.examples.vit_tp_exp mode=eval module_cfg.pretrained_from=https://dl.fbaipublicfiles.com/deit/deit_small_patch16_224-cd65a155.pth
+    python -m tinyexp.examples.image_understanding.vit_tp_exp mode=eval module_cfg.pretrained_from=https://dl.fbaipublicfiles.com/deit/deit_small_patch16_224-cd65a155.pth
     # full 300-epoch recipe on 8 GPUs with DDP and the optional Redis byte cache:
-    python -m tinyexp.examples.vit_tp_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_worker=8 redis_cfg.redis_cache_enabled=true redis_cfg.redis_cache_max_memory=300
+    python -m tinyexp.examples.image_understanding.vit_tp_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_worker=8 redis_cfg.redis_cache_enabled=true redis_cfg.redis_cache_max_memory=300
     # synthetic throughput/memory benchmark, TP vs DDP:
-    python -m tinyexp.examples.vit_tp_exp mode=bench
-    python -m tinyexp.examples.vit_tp_exp mode=bench accelerator_cfg.accelerator=ddp
+    python -m tinyexp.examples.image_understanding.vit_tp_exp mode=bench
+    python -m tinyexp.examples.image_understanding.vit_tp_exp mode=bench accelerator_cfg.accelerator=ddp
     # CPU smoke without ImageNet (2 Ray workers x 2 CPUs, gloo TP=2; batch must fit the 64 fake samples;
     # max_train_steps is only checked after each epoch, so this runs the full 8-step epoch):
-    python -m tinyexp.examples.vit_tp_exp dataloader_cfg.fake_data=true dataloader_cfg.input_size=32 dataloader_cfg.train_batch_size_per_device=8 dataloader_cfg.val_batch_size_per_device=8 module_cfg.img_size=32 module_cfg.num_classes=10 epochs=1 max_train_steps=4 ray_cfg.ray_num_gpus_per_worker=0.0 ray_cfg.ray_num_cpus_per_worker=2
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.vit_tp_exp launcher=mp accelerator_cfg.accelerator=cpu dataloader_cfg.demo_data=true dataloader_cfg.input_size=32 dataloader_cfg.repeated_aug=false dataloader_cfg.train_batch_size_per_device=5 dataloader_cfg.val_batch_size_per_device=5 dataloader_cfg.train_num_workers=0 dataloader_cfg.val_num_workers=0 module_cfg.img_size=32 module_cfg.num_classes=5 module_cfg.model_name=deit_tiny_patch16_224 loss_cfg.mixup=0 loss_cfg.cutmix=0 epochs=1
+    python -m tinyexp.examples.image_understanding.vit_tp_exp dataloader_cfg.fake_data=true dataloader_cfg.input_size=32 dataloader_cfg.train_batch_size_per_device=8 dataloader_cfg.val_batch_size_per_device=8 module_cfg.img_size=32 module_cfg.num_classes=10 epochs=1 max_train_steps=4 ray_cfg.ray_num_gpus_per_worker=0.0 ray_cfg.ray_num_cpus_per_worker=2
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_understanding.vit_tp_exp launcher=mp accelerator_cfg.accelerator=cpu dataloader_cfg.demo_data=true dataloader_cfg.input_size=32 dataloader_cfg.repeated_aug=false dataloader_cfg.train_batch_size_per_device=5 dataloader_cfg.val_batch_size_per_device=5 dataloader_cfg.train_num_workers=0 dataloader_cfg.val_num_workers=0 module_cfg.img_size=32 module_cfg.num_classes=5 module_cfg.model_name=deit_tiny_patch16_224 loss_cfg.mixup=0 loss_cfg.cutmix=0 epochs=1
 Env   : IMAGENET_HOME (or dataloader_cfg.data_root) with ImageFolder train/ and val/ (optional for bench/fake_data).
         dataloader_cfg.demo_data=true uses the bundled 10-image ImageFolder dataset.
 Needs : tinyexp[vit]; 2 CUDA GPUs for the default TP=2 run (8 for the DDP recipe); Redis cache optional

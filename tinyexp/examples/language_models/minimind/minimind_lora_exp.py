@@ -2,9 +2,9 @@
 
 Modes : train | merge | help
 Run   :
-    python -m tinyexp.examples.minimind.minimind_lora_exp mode=help
-    CUDA_VISIBLE_DEVICES=0 uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 python -m tinyexp.examples.minimind.minimind_lora_exp launcher=mp output_root=/tmp/tinyexp-lora-smoke
-    uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 python -m tinyexp.examples.minimind.minimind_lora_exp mode=merge output_root=/tmp/tinyexp-lora-smoke resume_from=/tmp/tinyexp-lora-smoke/minimind_lora_exp/last.ckpt
+    python -m tinyexp.examples.language_models.minimind.minimind_lora_exp mode=help
+    CUDA_VISIBLE_DEVICES=0 uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 python -m tinyexp.examples.language_models.minimind.minimind_lora_exp launcher=mp output_root=/tmp/tinyexp-lora-smoke
+    uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 python -m tinyexp.examples.language_models.minimind.minimind_lora_exp mode=merge output_root=/tmp/tinyexp-lora-smoke resume_from=/tmp/tinyexp-lora-smoke/minimind_lora_exp/last.ckpt
 Env   : Leave dataloader_cfg.data_path unset to use assets/minimind/sft_smoke.jsonl (4 chats, 1 epoch).
         The default full_sft_768.pth uses the Hugging Face cache. Set HF_HUB_OFFLINE=1 once cached.
         Use model_cfg.pretrain_path for local SFT weights. Reuse the same base weights and LoRA settings for resume or merge.
@@ -26,8 +26,8 @@ import torch
 from torch import nn
 
 from tinyexp import store_and_run_exp
-from tinyexp.examples.minimind.minimind_grpo_exp import Exp as GRPOExp
-from tinyexp.examples.minimind.minimind_sft_exp import Exp as SFTExp
+from tinyexp.examples.language_models.minimind.minimind_grpo_exp import Exp as GRPOExp
+from tinyexp.examples.language_models.minimind.minimind_sft_exp import Exp as SFTExp
 from tinyexp.exceptions import UnknownExperimentModeError
 
 

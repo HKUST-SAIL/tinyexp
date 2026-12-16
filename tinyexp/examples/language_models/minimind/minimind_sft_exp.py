@@ -2,8 +2,8 @@
 
 Modes : train | help
 Run   :
-    python -m tinyexp.examples.minimind.minimind_sft_exp mode=help
-    CUDA_VISIBLE_DEVICES=0 uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 python -m tinyexp.examples.minimind.minimind_sft_exp launcher=mp output_root=/tmp/tinyexp-sft-smoke
+    python -m tinyexp.examples.language_models.minimind.minimind_sft_exp mode=help
+    CUDA_VISIBLE_DEVICES=0 uv run --no-sync --with transformers==4.57.6 --with datasets==3.6.0 python -m tinyexp.examples.language_models.minimind.minimind_sft_exp launcher=mp output_root=/tmp/tinyexp-sft-smoke
 Env   : Leave dataloader_cfg.data_path unset to smoke-test on assets/minimind/sft_smoke.jsonl (4 chats, 5 epochs).
         The tokenizer is bundled. The default pretrain_768.pth uses the Hugging Face cache. Once cached, set
         HF_HUB_OFFLINE=1. For local inputs, set model_cfg.pretrain_path or dataloader_cfg.data_path (SFT JSONL).
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 @dataclass
 class MiniMindModelCfg:
     def build_model(self) -> torch.nn.Module:
-        from tinyexp.examples.minimind.model import MiniMindConfig, MiniMindForCausalLM
+        from tinyexp.examples.language_models.minimind.model import MiniMindConfig, MiniMindForCausalLM
 
         return MiniMindForCausalLM(MiniMindConfig(hidden_size=768, num_hidden_layers=8, use_moe=False))
 
@@ -104,7 +104,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         max_seq_len: int = 768
 
         def build_train_dataset(self, tokenizer: "PreTrainedTokenizerBase") -> Dataset:
-            from tinyexp.examples.minimind.dataset import SFTDataset
+            from tinyexp.examples.language_models.minimind.dataset import SFTDataset
 
             data_path = self.data_path or str(files("tinyexp.examples") / "assets" / "minimind" / "sft_smoke.jsonl")
             return SFTDataset(data_path, tokenizer, max_length=self.max_seq_len)

@@ -40,10 +40,10 @@ python -m scripts.compare_minimind --prompt "请只回答一个数字：3 加 5 
 
 | 方法 | 内置数据 | 一次更新依据什么？ |
 | --- | --- | --- |
-| [SFT](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/minimind/minimind_sft_exp.py) | [4 条示范对话](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/assets/minimind/sft_smoke.jsonl) | 给出 `2+2? → 4`，学习在助手回答位置预测正确 token。 |
-| [DPO](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/minimind/minimind_dpo_exp.py) | [4 对偏好回答](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/assets/minimind/dpo_smoke.jsonl) | 同一问题下，标注 `4` 优于 `5`。相对冻结参考模型，提高偏好回答的对数概率差，不需要奖励模型。 |
-| [PPO](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/minimind/minimind_ppo_exp.py) | [4 条提示](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/assets/minimind/rlaif_smoke.jsonl) | 每题生成 1 条回答。奖励模型打分，另训练一个价值模型，估计每一步比预期好多少。 |
-| [GRPO](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/minimind/minimind_grpo_exp.py) | 同一组 4 条提示 | 每题生成 6 条回答，按组内均值和标准差归一化奖励，不单独训练价值模型。 |
+| [SFT](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/minimind/minimind_sft_exp.py) | [4 条示范对话](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/assets/minimind/sft_smoke.jsonl) | 给出 `2+2? → 4`，学习在助手回答位置预测正确 token。 |
+| [DPO](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/minimind/minimind_dpo_exp.py) | [4 对偏好回答](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/assets/minimind/dpo_smoke.jsonl) | 同一问题下，标注 `4` 优于 `5`。相对冻结参考模型，提高偏好回答的对数概率差，不需要奖励模型。 |
+| [PPO](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/minimind/minimind_ppo_exp.py) | [4 条提示](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/assets/minimind/rlaif_smoke.jsonl) | 每题生成 1 条回答。奖励模型打分，另训练一个价值模型，估计每一步比预期好多少。 |
+| [GRPO](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/minimind/minimind_grpo_exp.py) | 同一组 4 条提示 | 每题生成 6 条回答，按组内均值和标准差归一化奖励，不单独训练价值模型。 |
 
 PPO 和 GRPO 都先去掉对话末尾的助手回答，再让模型生成。两者使用同一套奖励规则：[InternLM2](https://huggingface.co/internlm/internlm2-1_8b-reward/tree/25f3593492ab4625ce00fce8c5e67802d6e702ca) 的分数截断到 `[-3, 3]`，再加长度、格式奖励，扣除重复片段的惩罚。长度奖励可能偏好更长的回答，不等于更好的指令遵循。加载奖励模型会执行其自定义 Python 代码，请只使用可信来源。
 
@@ -55,7 +55,7 @@ TinyExp 使用 [MiniMind](https://github.com/jingyaogong/minimind) 的 Apache-2.
 
 ```bash
 python -m pip install "datasets==3.6.0"
-CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_sft_exp launcher=mp
+CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minimind_sft_exp launcher=mp
 ```
 
 只有 PPO 和 GRPO 需要额外安装奖励模型依赖，首次还会下载奖励权重。下面用 `model_cfg.pretrain_path` 指定自己的 SFT 检查点。三条分支各自建立优化器，不要用 `resume_from`。
@@ -64,9 +64,9 @@ CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_sft_exp laun
 python -m pip install "sentencepiece==0.2.1" einops
 export CUDA_VISIBLE_DEVICES=0
 SFT=./output/minimind_sft_exp/last.ckpt
-python -m tinyexp.examples.minimind.minimind_dpo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_dpo
-python -m tinyexp.examples.minimind.minimind_ppo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_ppo
-python -m tinyexp.examples.minimind.minimind_grpo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_grpo
+python -m tinyexp.examples.language_models.minimind.minimind_dpo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_dpo
+python -m tinyexp.examples.language_models.minimind.minimind_ppo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_ppo
+python -m tinyexp.examples.language_models.minimind.minimind_grpo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_grpo
 python -m scripts.compare_minimind "$SFT" ./output/from_sft_dpo/last.ckpt ./output/from_sft_ppo/last.ckpt ./output/from_sft_grpo/last.ckpt
 ```
 
@@ -77,8 +77,8 @@ python -m scripts.compare_minimind "$SFT" ./output/from_sft_dpo/last.ckpt ./outp
 如果想保留原模型的权重，可以训练一小组额外的参数来调整回答。这组参数叫作低秩适配器（LoRA）。在上面做 SFT 的环境里，先用内置的 4 条对话训练适配器，再用 CPU 将它合并到基础模型中。
 
 ```bash
-CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_lora_exp launcher=mp
-python -m tinyexp.examples.minimind.minimind_lora_exp mode=merge resume_from=./output/minimind_lora_exp/last.ckpt
+CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minimind_lora_exp launcher=mp
+python -m tinyexp.examples.language_models.minimind.minimind_lora_exp mode=merge resume_from=./output/minimind_lora_exp/last.ckpt
 ```
 
 `last.ckpt` 保存适配器和训练状态，同一目录中的 `merged.pth` 保存合并后的完整模型权重。训练和合并时要使用相同的基础权重和 LoRA 配置。只加载可信来源的检查点。
@@ -87,7 +87,7 @@ python -m tinyexp.examples.minimind.minimind_lora_exp mode=merge resume_from=./o
 
 本地 SFT 只用 4 条示范对话做了 5 次更新，训练损失从 6.4770 降到 0.4520。我们核对了三个分支的初始检查点 SHA-256，确认起点一致。三组训练后的参数都与起点不同，但**本地 SFT、DPO、PPO、GRPO 对上面三道题都只输出换行，直到 48 个 token 用完**。不能把上游 SFT 的回答当成本地训练的结果。
 
-再做一个只改输入格式的对照。即使 `open_thinking=False`，分词器也会在助手回答前插入一个空的 `<think>` 块。[训练预处理](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/minimind/dataset.py)有时会移除这段内容。保留原问题和模型，只删去这个末尾标记：
+再做一个只改输入格式的对照。即使 `open_thinking=False`，分词器也会在助手回答前插入一个空的 `<think>` 块。[训练预处理](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/minimind/dataset.py)有时会移除这段内容。保留原问题和模型，只删去这个末尾标记：
 
 ```bash
 python -m scripts.compare_minimind --strip-empty-think ./output/minimind_sft_exp/last.ckpt ./output/from_sft_dpo/last.ckpt ./output/from_sft_ppo/last.ckpt ./output/from_sft_grpo/last.ckpt

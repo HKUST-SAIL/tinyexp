@@ -142,14 +142,14 @@ def test_canonical_exp_class_prefers_importable_spec_name(monkeypatch: pytest.Mo
     by-value export crashed with "Can't pickle <built-in function print>" when a
     platform agent patched builtins.print)."""
     from tinyexp import _resolve_canonical_exp_class
-    from tinyexp.examples import vit_tp_exp
+    from tinyexp.examples.image_understanding import vit_tp_exp
 
     # A class from a normally imported module has no canonical twin to swap in.
     assert _resolve_canonical_exp_class(_CfgExp) is None
 
     # A __main__ class whose running module has a spec name resolves canonically.
     dummy_main = types.ModuleType("__main__")
-    dummy_main.__spec__ = types.SimpleNamespace(name="tinyexp.examples.vit_tp_exp")  # type: ignore[attr-defined]
+    dummy_main.__spec__ = types.SimpleNamespace(name=vit_tp_exp.__name__)  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "__main__", dummy_main)
     monkeypatch.setattr(vit_tp_exp.VitTpExp, "__module__", "__main__")
     resolved = _resolve_canonical_exp_class(vit_tp_exp.VitTpExp)

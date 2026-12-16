@@ -34,16 +34,16 @@ TinyExp 是一部可以动手运行的深度学习实验百科。每个实验的
 
 **换个没见过的角度，模型还能画出这只小鸭吗？** 左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯重建的四个新视角。留意鸭嘴是怎样逐渐成形的。
 
-在全新的 Python 环境和可写目录中运行下面两条命令，推荐 Python 3.12。安装包已包含图片，训练可以离线完成，**CPU 实测约 10 秒**。
+安装 Git 后，在全新的 Python 环境和可写目录中运行下面两条命令，推荐 Python 3.12。安装包已包含图片，训练可以离线完成，**CPU 实测约 10 秒**。
 
 ```bash
-python -m pip install "tinyexp[pytorch]>=0.2.3"
-python -m tinyexp.examples.gaussian_splat_exp
+python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 ```
 
 打开 `output/gaussian_splat_exp/comparison.png`，看第二列的鸭嘴。对照上排的目标图，中排最接近的训练照片和下排的重建图，哪一个更像？
 
-[对比 120 步和 720 步](docs/experiments/3d-vision/gaussian_splat.zh-CN.md#多训练-600-步有什么变化) · [在 Colab 旋转相机](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [训练代码](tinyexp/examples/gaussian_splat_exp.py)
+[对比 120 步和 720 步](docs/experiments/3d-vision/gaussian_splat.zh-CN.md#多训练-600-步有什么变化) · [在 Colab 旋转相机](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [训练代码](tinyexp/examples/vision_3d/gaussian_splat_exp.py)
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="cpu-quickstart"></a><a name="cpu-快速开始"></a><a name="try-mnist-on-cpu"></a><a name="在-cpu-上试跑-mnist"></a><a name="用-mnist-识别手写数字"></a><a name="第一个实验识别手写数字"></a><a name="改一个参数"></a>
 
@@ -68,7 +68,7 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 
 <a name="option-b-run-the-bundled-example-from-source-for-development"></a>
 
-[从源码安装](docs/getting-started.zh-CN.md#from-source)即可体验最新实验，包括 CLIP、U-Net 和 Tiny GPT。安装完成后，这三个实验都能在 CPU 上离线运行。
+按上面的命令安装后，CLIP、U-Net 和 Tiny GPT 都能在 CPU 上离线运行。从 0.2.3 升级时，可以对照[模块迁移表](CHANGELOG.md#breaking-changes)更新已有命令。
 
 - <a name="image-classification"></a><a name="self-supervised-learning"></a>**从图像分类到像素分割**。先[用 ResNet 分类几何图形](docs/getting-started.zh-CN.md#try-resnet-50-without-imagenet)，再[关闭 U-Net 的跳跃连接](docs/experiments/image-understanding/unet_seg.zh-CN.md)，看看模型还能否分清 3 像素宽的细条。
 - <a name="image-editing"></a>**从图文检索到图片编辑**。训练时没见过蓝色三角形，[CLIP 还能找到它吗](docs/experiments/vision-language/clip.zh-CN.md)？接下来试试[用一句话修改照片](docs/experiments/vision-language/instruct_pix2pix.zh-CN.md)。
@@ -84,10 +84,10 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
   <a href="docs/experiments/image-generation/sampling.zh-CN.md"><img src="docs/assets/cifar10-cars.png" width="520" alt="从同一批噪声生成 CIFAR-10 汽车，从上到下依次是 DDPM 1,000 步、Flow Matching 32 步、Improved MeanFlow 5 步和 1 步。"></a>
 </p>
 
-- <a name="video-generation"></a>**从图像到视频**。[用四段短视频微调 Wan 2.1](docs/experiments/image-generation/wan21.zh-CN.md)。看左上角的训练样例，圆盘一路向右滑。这次实验中，微调后生成的圆盘变小了，却几乎没有向右移动。
+- <a name="video-generation"></a>**从图像到视频**。[用四段短视频微调 Wan 2.1](docs/experiments/video-generation/wan21.zh-CN.md)。看左上角的训练样例，圆盘一路向右滑。这次实验中，微调后生成的圆盘变小了，却几乎没有向右移动。
 
 <p align="center">
-  <a href="docs/experiments/image-generation/wan21.zh-CN.md"><img src="docs/assets/wan-lora-comparison.gif" width="520" alt="训练样例中的圆盘向右滑动。原始模型和 LoRA 微调 30 步、300 步后生成的圆盘都几乎静止。"></a>
+  <a href="docs/experiments/video-generation/wan21.zh-CN.md"><img src="docs/assets/wan-lora-comparison.gif" width="520" alt="训练样例中的圆盘向右滑动。原始模型和 LoRA 微调 30 步、300 步后生成的圆盘都几乎静止。"></a>
 </p>
 
 [按主题查找](docs/index.zh-CN.md#browse-by-topic) · [按硬件和耗时选择实验](tinyexp/examples/README.md)

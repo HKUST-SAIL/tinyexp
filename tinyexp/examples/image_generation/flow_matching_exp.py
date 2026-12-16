@@ -2,13 +2,13 @@
 
 Modes : train | sample | help
 Run   :
-    python -m tinyexp.examples.flow_matching_exp mode=help
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.flow_matching_exp output_root=/tmp/tinyexp-flow-smoke dataloader_cfg.demo_data=true model_cfg.base_channels=8 train_cfg.epochs=1
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.flow_matching_exp output_root=/tmp/tinyexp-flow-smoke dataloader_cfg.demo_data=true model_cfg.base_channels=8 train_cfg.epochs=2 resume_from=/tmp/tinyexp-flow-smoke/flow_matching_exp/last.ckpt
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.flow_matching_exp mode=sample output_root=/tmp/tinyexp-flow-smoke 'sample_cfg.classes=[circle,triangle]' sample_cfg.steps=4
-    python -m tinyexp.examples.flow_matching_exp device=cuda output_root=/tmp/tinyexp-flow-cifar10
-    python -m tinyexp.examples.flow_matching_exp mode=sample device=cuda output_root=/tmp/tinyexp-flow-cifar10 sample_cfg.cfg_scale=1 sample_cfg.filename=cifar10-cfg1.png
-    python -m tinyexp.examples.flow_matching_exp mode=sample device=cuda output_root=/tmp/tinyexp-flow-cifar10 sample_cfg.cfg_scale=3 sample_cfg.filename=cifar10-cfg3.png
+    python -m tinyexp.examples.image_generation.flow_matching_exp mode=help
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.flow_matching_exp output_root=/tmp/tinyexp-flow-smoke dataloader_cfg.demo_data=true model_cfg.base_channels=8 train_cfg.epochs=1
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.flow_matching_exp output_root=/tmp/tinyexp-flow-smoke dataloader_cfg.demo_data=true model_cfg.base_channels=8 train_cfg.epochs=2 resume_from=/tmp/tinyexp-flow-smoke/flow_matching_exp/last.ckpt
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.flow_matching_exp mode=sample output_root=/tmp/tinyexp-flow-smoke 'sample_cfg.classes=[circle,triangle]' sample_cfg.steps=4
+    python -m tinyexp.examples.image_generation.flow_matching_exp device=cuda output_root=/tmp/tinyexp-flow-cifar10
+    python -m tinyexp.examples.image_generation.flow_matching_exp mode=sample device=cuda output_root=/tmp/tinyexp-flow-cifar10 sample_cfg.cfg_scale=1 sample_cfg.filename=cifar10-cfg1.png
+    python -m tinyexp.examples.image_generation.flow_matching_exp mode=sample device=cuda output_root=/tmp/tinyexp-flow-cifar10 sample_cfg.cfg_scale=3 sample_cfg.filename=cifar10-cfg3.png
 Env   : One process with launcher=mp. Training uses the DDPM U-Net, per-image label dropout and EMA.
         The CPU recipe uses five bundled shapes. CIFAR-10 downloads to dataloader_cfg.data_root on first use.
         The sampler reads class names and EMA weights from last.ckpt or resume_from. Each row is one class.
@@ -27,7 +27,7 @@ from pathlib import Path
 import torch
 
 from tinyexp import store_and_run_exp
-from tinyexp.examples.ddpm_exp import IMAGE_SIZE, ImageGenerationExp, UNet, guided_prediction
+from tinyexp.examples.image_generation.ddpm_exp import IMAGE_SIZE, ImageGenerationExp, UNet, guided_prediction
 
 
 def flow_training_batch(images: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:

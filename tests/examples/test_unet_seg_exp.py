@@ -3,7 +3,7 @@
 import torch
 from PIL import Image
 
-from tinyexp.examples.unet_seg_exp import UNet, boundary_mask, class_iou, facades
+from tinyexp.examples.image_understanding.unet_seg_exp import UNet, boundary_mask, class_iou, facades
 
 
 def test_ablation_keeps_initial_weights_and_zeros_only_skip_channels():

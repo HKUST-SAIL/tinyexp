@@ -15,9 +15,9 @@ from PIL import Image
 from torch import nn
 from torch.nn import functional as F
 
-from tinyexp.examples.ddpm_exp import IMAGE_SIZE, Exp, UNet
-from tinyexp.examples.flow_matching_exp import Exp as FlowExp
-from tinyexp.examples.meanflow.meanflow_exp import Exp as MeanFlowExp
+from tinyexp.examples.image_generation.ddpm_exp import IMAGE_SIZE, Exp, UNet
+from tinyexp.examples.image_generation.flow_matching_exp import Exp as FlowExp
+from tinyexp.examples.image_generation.meanflow.meanflow_exp import Exp as MeanFlowExp
 
 CPU = torch.device("cpu")
 

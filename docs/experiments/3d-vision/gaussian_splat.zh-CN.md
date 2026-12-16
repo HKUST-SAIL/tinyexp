@@ -10,12 +10,14 @@
 
 ## 先跑一次
 
-在可写目录里运行以下两条命令。第一条安装依赖，第二条可以离线运行。无需 CUDA、预训练权重、额外数据集或编译渲染器。
+安装 Git 后，在可写目录里运行以下两条命令。第一条从源码安装 TinyExp，第二条可以离线运行。无需 CUDA、预训练权重、额外数据集或编译渲染器。
 
 ```bash
-python -m pip install "tinyexp[pytorch]>=0.2.3"
-python -m tinyexp.examples.gaussian_splat_exp
+python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 ```
+
+如果已从 PyPI 安装 TinyExp 0.2.3，直接运行 `python -m tinyexp.examples.gaussian_splat_exp`。本页后续命令也要去掉 `vision_3d.`。
 
 打开 `output/gaussian_splat_exp/comparison.png`。每列是同一个测试视角，从上到下依次是**目标图、拍摄位置最近的训练图、模型渲染图**。
 
@@ -52,7 +54,7 @@ optimizer.step()
 保持种子 42 和高斯数量不变。换个实验名，避免覆盖第一次的结果：
 
 ```bash
-python -m tinyexp.examples.gaussian_splat_exp train_cfg.steps=120 exp_name=duck120
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp train_cfg.steps=120 exp_name=duck120
 ```
 
 ![上排训练 120 步，下排训练 720 步。](../../assets/gaussian-splat-steps.png)
@@ -72,7 +74,7 @@ python -m tinyexp.examples.gaussian_splat_exp train_cfg.steps=120 exp_name=duck1
 
 ## 把场景带走
 
-在 `output/gaussian_splat_exp/` 里，`scene.ply` 可以用 [SuperSplat](https://superspl.at/editor) 打开。它保存的是高斯，不是三角网格。`last.ckpt` 保存模型和相机，运行 `python -m tinyexp.examples.gaussian_splat_exp mode=render` 可以重新生成 `render.png`。
+在 `output/gaussian_splat_exp/` 里，`scene.ply` 可以用 [SuperSplat](https://superspl.at/editor) 打开。它保存的是高斯，不是三角网格。`last.ckpt` 保存模型和相机，运行 `python -m tinyexp.examples.vision_3d.gaussian_splat_exp mode=render` 可以重新生成 `render.png`。
 
 下面可以试试[更换相机或照片](#your-own-cameras-or-images)，也可以看看[单卡高分辨率实验](#higher-quality-on-one-gpu)和[与 gsplat 的数值对照](#what-matches-upstream)。
 
@@ -84,7 +86,7 @@ python -m tinyexp.examples.gaussian_splat_exp train_cfg.steps=120 exp_name=duck1
 
 ```bash
 duck_assets=$(python -c 'from importlib.resources import files; print(files("tinyexp.examples") / "assets/gaussian_duck")')
-python -m tinyexp.examples.gaussian_splat_exp mode=render "render_cfg.camera_path='$duck_assets/transforms_train.json'"
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp mode=render "render_cfg.camera_path='$duck_assets/transforms_train.json'"
 ```
 
 打开 `output/gaussian_splat_exp/render.png` 查看结果。想沿自己的路线观察小鸭，可以换成自己的 JSON 文件。文件需要水平视场角 `camera_angle_x` 和一个 `frames` 列表，每一帧用 `transform_matrix` 指定相机的位置和朝向。渲染时使用检查点中保存的测试图尺寸，无需提供图片路径。
@@ -103,10 +105,10 @@ python -m tinyexp.examples.gaussian_splat_exp mode=render "render_cfg.camera_pat
 
 ```bash
 OPENBLAS_NUM_THREADS=1 python scripts/render_gaussian_duck.py output/duck256
-python -m tinyexp.examples.gaussian_splat_exp device=cuda exp_name=duck256_detail \
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp device=cuda exp_name=duck256_detail \
     scene_cfg.data_root=output/duck256 scene_cfg.image_size=256 \
     train_cfg.num_gaussians=1536 train_cfg.steps=12000 train_cfg.pixels_per_step=1024
-python -m tinyexp.examples.gaussian_splat_exp mode=render device=cuda exp_name=duck256_detail
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp mode=render device=cuda exp_name=duck256_detail
 ```
 
 打开 `output/duck256_detail/comparison.png` 对比目标图、最近的训练照片和重建结果。也可以在查看器中打开 `scene.ply`。

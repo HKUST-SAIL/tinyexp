@@ -10,9 +10,9 @@ From the [TinyExp source environment](../../getting-started.md#from-source), use
 
 ```bash
 uv pip install 'diffusers==0.35.2' 'transformers==4.56.2' 'peft==0.17.1'
-python -m tinyexp.examples.instruct_pix2pix_lora_exp mode=baseline
-python -m tinyexp.examples.instruct_pix2pix_lora_exp
-python -m tinyexp.examples.instruct_pix2pix_lora_exp mode=compare
+python -m tinyexp.examples.vision_language.instruct_pix2pix_lora_exp mode=baseline
+python -m tinyexp.examples.vision_language.instruct_pix2pix_lora_exp
+python -m tinyexp.examples.vision_language.instruct_pix2pix_lora_exp mode=compare
 ```
 
 Open `output/instruct_pix2pix_lora_exp/comparison.png`: **original | pretrained edit | LoRA edit | target**. Each photo appears twice (black and white, then sepia), with the same seed for every edit. The 80-step demo used 5.39 GiB of peak allocated GPU memory for training on an H20.

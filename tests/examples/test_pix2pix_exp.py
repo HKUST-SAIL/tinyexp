@@ -15,7 +15,7 @@ import pytest
 import torch
 from PIL import Image
 
-from tinyexp.examples import pix2pix_exp as pix
+from tinyexp.examples.image_generation import pix2pix_exp as pix
 
 
 @pytest.fixture(autouse=True)
@@ -114,7 +114,7 @@ def test_alternating_updates_against_offline_reference():
 
 def run_cli(*overrides):
     subprocess.run(  # noqa: S603
-        [sys.executable, "-m", "tinyexp.examples.pix2pix_exp", *overrides],
+        [sys.executable, "-m", "tinyexp.examples.image_generation.pix2pix_exp", *overrides],
         check=True,
         cwd=Path(__file__).resolve().parents[2],
         timeout=90,
@@ -218,11 +218,15 @@ def upstream(monkeypatch):
     monkeypatch.syspath_prepend(checkout)
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
     monkeypatch.setattr(torch.backends.cudnn, "benchmark", False)
+    # These modules all come from the upstream checkout, even when data/ exists locally.
+    # isort: off
     from data import create_dataset
     from data.aligned_dataset import AlignedDataset
     from models import networks
     from models.pix2pix_model import Pix2PixModel
     from util.util import tensor2im
+
+    # isort: on
 
     return SimpleNamespace(
         loader=create_dataset, dataset=AlignedDataset, model=Pix2PixModel, networks=networks, tensor2im=tensor2im

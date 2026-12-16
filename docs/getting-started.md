@@ -103,11 +103,11 @@ To try MNIST with two local Ray workers instead, see [local Ray workers](running
 
 MiniMind is a small language model. This example starts with a base model trained to continue text and shows it four conversations to teach it how to answer questions. Training on example answers is called **supervised fine-tuning (SFT)**. You can also [train the base model yourself](experiments/language-models/minimind_pretrain.md).
 
-Use a BF16-capable CUDA GPU and CUDA-enabled PyTorch in a [dedicated MiniMind environment](experiments/language-models/minimind.md#compare-replies-on-cpu). The local recipes use Transformers 4.57.6. Do not install it into the Wan or Colab environment. For CPU-only training, [try the arithmetic lab](experiments/language-models/minimind_arithmetic.md).
+Use a BF16-capable CUDA GPU and CUDA-enabled PyTorch in a [dedicated Python 3.12 environment](experiments/language-models/minimind.md#compare-replies-on-cpu). The local recipes use Transformers 4.57.6. Do not install it into the Wan or Colab environment. For CPU-only training, [try the arithmetic lab](experiments/language-models/minimind_arithmetic.md).
 
 ```bash
 python -m pip install "datasets==3.6.0"
-CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_sft_exp launcher=mp
+CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minimind_sft_exp launcher=mp
 ```
 
 The first run downloads pretrained MiniMind-3 Dense weights (64M parameters) from Hugging Face. The tokenizer and four training chats are bundled.
@@ -123,7 +123,7 @@ From the [source checkout](#from-source), run one CPU epoch on the bundled shape
 validation. This exercises the full training loop without a dataset download or Redis server.
 
 ```bash
-OMP_NUM_THREADS=1 python -m tinyexp.examples.resnet_exp launcher=mp \
+OMP_NUM_THREADS=1 python -m tinyexp.examples.image_understanding.resnet_exp launcher=mp \
   accelerator_cfg.accelerator=cpu redis_cfg.redis_cache_enabled=false \
   dataloader_cfg.demo_data=true max_train_epochs=1 \
   dataloader_cfg.train_batch_size_per_device=5 dataloader_cfg.val_batch_size_per_device=5 \

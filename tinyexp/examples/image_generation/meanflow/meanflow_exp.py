@@ -2,15 +2,15 @@
 
 Modes : train | sample | help
 Run   :
-    python -m tinyexp.examples.meanflow.meanflow_exp mode=help
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.meanflow.meanflow_exp output_root=/tmp/tinyexp-imf-smoke dataloader_cfg.demo_data=true model_cfg.width=32 model_cfg.depth=2 train_cfg.epochs=1
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.meanflow.meanflow_exp output_root=/tmp/tinyexp-imf-smoke dataloader_cfg.demo_data=true model_cfg.width=32 model_cfg.depth=2 train_cfg.epochs=2 resume_from=/tmp/tinyexp-imf-smoke/meanflow_exp/last.ckpt
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.meanflow.meanflow_exp mode=sample output_root=/tmp/tinyexp-imf-smoke 'sample_cfg.classes=[circle,triangle]' sample_cfg.steps=1 sample_cfg.filename=one.png
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.meanflow.meanflow_exp mode=sample output_root=/tmp/tinyexp-imf-smoke 'sample_cfg.classes=[circle,triangle]' sample_cfg.steps=5 sample_cfg.filename=five.png
-    python -m tinyexp.examples.meanflow.meanflow_exp device=cuda output_root=/tmp/tinyexp-imf-cifar10
-    python -m tinyexp.examples.meanflow.meanflow_exp mode=sample device=cuda output_root=/tmp/tinyexp-imf-cifar10 sample_cfg.steps=1 sample_cfg.filename=one.png
-    python -m tinyexp.examples.meanflow.meanflow_exp mode=sample device=cuda output_root=/tmp/tinyexp-imf-cifar10 sample_cfg.steps=5 sample_cfg.filename=five.png
-    python -m tinyexp.examples.meanflow.meanflow_exp mode=sample output_root=/tmp/tinyexp-imf-reference sample_cfg.upstream_weights=/tmp/tinyexp-imf-reference/step_0200000.pt sample_cfg.steps=1 sample_cfg.cfg_scale=2
+    python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=help
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.meanflow.meanflow_exp output_root=/tmp/tinyexp-imf-smoke dataloader_cfg.demo_data=true model_cfg.width=32 model_cfg.depth=2 train_cfg.epochs=1
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.meanflow.meanflow_exp output_root=/tmp/tinyexp-imf-smoke dataloader_cfg.demo_data=true model_cfg.width=32 model_cfg.depth=2 train_cfg.epochs=2 resume_from=/tmp/tinyexp-imf-smoke/meanflow_exp/last.ckpt
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample output_root=/tmp/tinyexp-imf-smoke 'sample_cfg.classes=[circle,triangle]' sample_cfg.steps=1 sample_cfg.filename=one.png
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample output_root=/tmp/tinyexp-imf-smoke 'sample_cfg.classes=[circle,triangle]' sample_cfg.steps=5 sample_cfg.filename=five.png
+    python -m tinyexp.examples.image_generation.meanflow.meanflow_exp device=cuda output_root=/tmp/tinyexp-imf-cifar10
+    python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample device=cuda output_root=/tmp/tinyexp-imf-cifar10 sample_cfg.steps=1 sample_cfg.filename=one.png
+    python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample device=cuda output_root=/tmp/tinyexp-imf-cifar10 sample_cfg.steps=5 sample_cfg.filename=five.png
+    python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample output_root=/tmp/tinyexp-imf-reference sample_cfg.upstream_weights=/tmp/tinyexp-imf-reference/step_0200000.pt sample_cfg.steps=1 sample_cfg.cfg_scale=2
 Env   : One process with launcher=mp. The CPU smoke uses bundled shapes. CIFAR-10 downloads on first use.
         The two velocity heads share a small patch transformer. Sampling uses the EMA and one forward per interval.
         CFG is a model input during training and sampling. Use 0 for the null class or a scale from 1 to 7.5.
@@ -54,8 +54,8 @@ import torch
 from torch import nn
 
 from tinyexp import store_and_run_exp
-from tinyexp.examples.ddpm_exp import IMAGE_SIZE, ImageGenerationExp
-from tinyexp.examples.meanflow.dit import ReferenceDiT
+from tinyexp.examples.image_generation.ddpm_exp import IMAGE_SIZE, ImageGenerationExp
+from tinyexp.examples.image_generation.meanflow.dit import ReferenceDiT
 
 MAX_CFG = 7.5
 

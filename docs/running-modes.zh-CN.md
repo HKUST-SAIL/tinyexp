@@ -14,7 +14,7 @@
 | [沿用 Accelerate 的机器配置](#accelerate-launch) | `accelerate launch ... exp.py launcher=mp` | Accelerate 命令行工具启动各进程。 |
 | [用 Ray 在多台机器上分配任务](#static-ray-cluster) | `tinyexp-run-with-ray-cluster ... -- python -m pkg.exp launcher=ray` | 辅助命令启动集群，Ray 创建工作进程。 |
 
-`launcher` 决定谁启动进程。实验另外选择加速器，负责设备和进程间同步。先用 `mode=help` 检查这两项的默认值。`TinyExp` 基类默认使用 `launcher=mp`，内置的 MNIST、ResNet、圆周率和 DeiT-S 实验默认使用 `launcher=ray`。
+`launcher` 决定谁启动进程。实验另外选择加速器，负责设备和进程间同步。先用 `mode=help` 检查这两项的默认值。`TinyExp` 基类默认使用 `launcher=mp`，内置的 MNIST、ResNet、圆周率、DeiT-S 和 DINOv1 实验默认使用 `launcher=ray`。
 
 使用 `torchrun` 或 `accelerate launch` 时，外部工具已经创建了进程，所以每个进程都传 `launcher=mp`。`launcher` 字段只接受 `mp` 或 `ray`。选择 `ray` 后，主控进程会调用 `ray.init()`，再按 `ray_cfg` 的设置创建 Ray actor（执行任务的工作进程）。
 
@@ -47,7 +47,9 @@ uv pip install --python .venv/bin/python torch torchvision accelerate \
 
 已有兼容的 PyTorch 时，可以直接补装实验依赖，例如 `uv pip install --python .venv -e '.[video]'`。`make install`、常规 `uv run` 和 `uv sync --inexact` 同步核心环境时会保留可选包。通过 `uv run` 或 `uv sync` 指定加速器依赖组时，会使用锁定的 PyPI 版本。在搭载 Apple 芯片、使用 Python 3.10–3.14 的机器上，这个版本需要 macOS 14 或更高版本。
 
-源码安装后，运行 `source .venv/bin/activate` 激活环境，也可以直接使用 `.venv/bin/python`。先检查解释器、依赖版本和命令路径。
+源码安装后，运行 `source .venv/bin/activate` 激活环境，也可以直接使用 `.venv/bin/python`。下文的 ResNet 命令使用[源码仓库](getting-started.zh-CN.md#from-source)中的路径。使用 0.2.3 发布版时，去掉模块名里的 `image_understanding.` 或文件路径里的 `image_understanding/`。
+
+先检查解释器、依赖版本和命令路径。
 
 ```bash
 python -c "import sys, torch, ray, accelerate; print(sys.version); print(torch.__version__); print(ray.__version__); print(accelerate.__version__)"
@@ -165,7 +167,7 @@ uv run torchrun \
   --nproc-per-node=2 \
   --master-addr=127.0.0.1 \
   --master-port=29500 \
-  tinyexp/examples/resnet_exp.py \
+  tinyexp/examples/image_understanding/resnet_exp.py \
   launcher=mp \
   accelerator_cfg.accelerator=ddp \
   redis_cfg.redis_cache_enabled=false
@@ -204,7 +206,7 @@ CUDA 和 NCCL 可用时，可以用下面的命令启动两个 GPU 进程，并�
 uv run accelerate launch \
   --multi-gpu \
   --num-processes=2 \
-  tinyexp/examples/resnet_exp.py \
+  tinyexp/examples/image_understanding/resnet_exp.py \
   launcher=mp \
   accelerator_cfg.accelerator=ddp \
   redis_cfg.redis_cache_enabled=false
@@ -346,7 +348,7 @@ MNIST 和 ResNet 每训练 20 步及每轮结束时记录 `loss`、`lr` 和 `epo
 ```bash
 export IMAGENET_HOME=/path/to/imagenet
 tinyexp-run-with-redis -- \
-  torchrun --nproc-per-node=8 -m tinyexp.examples.resnet_exp \
+  torchrun --nproc-per-node=8 -m tinyexp.examples.image_understanding.resnet_exp \
   launcher=mp redis_cfg.redis_cache_enabled=true
 ```
 

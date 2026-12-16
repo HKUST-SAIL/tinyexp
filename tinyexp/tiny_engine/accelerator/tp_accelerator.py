@@ -17,7 +17,7 @@ outputs) are replicated on all ranks. This is the classic Megatron-style block l
   the MLP, one all-reduce per block pass.
 
 The caller supplies the ``parallelize_plan`` (the model layer layout is not the
-accelerator's business); see ``tinyexp/examples/vit_tp_exp.py::build_tp_parallelize_plan``.
+accelerator's business); see ``tinyexp/examples/image_understanding/vit_tp_exp.py::build_tp_parallelize_plan``.
 """
 
 from __future__ import annotations

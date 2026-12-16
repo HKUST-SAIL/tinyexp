@@ -17,7 +17,7 @@ import torch.multiprocessing as mp
 import torch.nn as nn
 from torch.distributed.tensor import DTensor
 
-from tinyexp.examples.vit_tp_exp import (
+from tinyexp.examples.image_understanding.vit_tp_exp import (
     Attention,
     RedisCachedImageFolder,
     VisionTransformer,

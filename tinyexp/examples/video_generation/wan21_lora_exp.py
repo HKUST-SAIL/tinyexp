@@ -2,10 +2,10 @@
 
 Modes : train | sample | help
 Run   :
-    python -m tinyexp.examples.wan21_lora_exp mode=help
-    CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.wan21_lora_exp output_root=/tmp/tinyexp-wan train_cfg.steps=30
-    CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.wan21_lora_exp output_root=/tmp/tinyexp-wan resume_from=/tmp/tinyexp-wan/wan21_lora_exp/last.ckpt train_cfg.steps=300
-    CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.wan21_lora_exp mode=sample output_root=/tmp/tinyexp-wan
+    python -m tinyexp.examples.video_generation.wan21_lora_exp mode=help
+    CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.video_generation.wan21_lora_exp output_root=/tmp/tinyexp-wan train_cfg.steps=30
+    CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.video_generation.wan21_lora_exp output_root=/tmp/tinyexp-wan resume_from=/tmp/tinyexp-wan/wan21_lora_exp/last.ckpt train_cfg.steps=300
+    CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.video_generation.wan21_lora_exp mode=sample output_root=/tmp/tinyexp-wan
 Env   : By default, train on four generated clips of a mint disc sliding across a dark background.
         For your own data, set video_cfg.manifest to a CSV with video,prompt columns. Video paths are relative
         to the CSV. Each clip is resized to the configured dimensions and must cover at least 17 frames at 16 fps

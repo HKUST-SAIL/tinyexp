@@ -52,14 +52,18 @@ data, hardware and outputs. Print it without importing the example, whose extras
 python -c "import ast,importlib.util as u,sys; print(ast.get_docstring(ast.parse(open(u.find_spec(sys.argv[1]).origin).read())))" tinyexp.examples.mnist_exp
 ```
 
-Examples (files to copy as templates are in `python -c "import tinyexp.examples as e; print(e.__path__[0])"`):
+Run `python -m tinyexp.examples.<module> mode=help` with a module name below. In a checkout, see the
+[experiment catalog](tinyexp/examples/README.md) and [module migration table](CHANGELOG.md#breaking-changes).
+For an installed package, look for `*_exp.py` recursively under the directory printed by
+`python -c "import tinyexp.examples as e; print(e.__path__[0])"`. Convert subdirectories to dotted names.
 
 - `mnist_exp`: template for a training experiment (checkpoints, resume, W&B/Trackio); CPU, or
   `accelerator_cfg.accelerator=ddp` on CUDA.
 - `pi_exp`: non-deep-learning distributed job, no data; the fastest smoke test.
-- `resnet_exp`: ImageNet; `accelerator_cfg.accelerator` is `ddp`, `fsdp`, `cpu`, or `hf` (Hugging Face Accelerate,
-  with `accelerate launch`); Redis cache.
-- `vit_tp_exp`: tensor parallelism, TP-vs-DDP benchmark; needs `tinyexp[vit]`.
+- `image_understanding.resnet_exp`: ImageNet and Redis cache; `accelerator_cfg.accelerator` is `ddp`, `fsdp`,
+  `cpu`, or `hf` (Hugging Face Accelerate, with `accelerate launch`).
+- `image_understanding.vit_tp_exp`: tensor parallelism, TP-vs-DDP benchmark; needs `tinyexp[vit]`.
+- `vision_3d.gaussian_splat_exp` and `vision_3d.mesh_fit_exp`: reconstruct a scene or fit a mesh from images.
 
 ## 2. Rules that are easy to miss
 
@@ -67,9 +71,8 @@ Examples (files to copy as templates are in `python -c "import tinyexp.examples 
   exits without starting workers. It checks key names and types, not values or resources; it imports the
   experiment (missing extras fail here) and creates `output_root`. If it fails with
   `FileExistsError: ... 'output'`, pass `output_root=/tmp/tinyexp`.
-- `TinyExp` defaults to `launcher=mp`, but every bundled example defaults to `launcher=ray` and starts local Ray
-  workers. Pass `launcher=mp` for one plain process; `torchrun` and `accelerate launch` also need `launcher=mp`, or
-  each of their processes starts its own Ray workers.
+- `TinyExp` defaults to `launcher=mp`. MNIST, pi, ResNet, DeiT-S and DINOv1 default to `launcher=ray`.
+  Pass `launcher=mp` for one plain process or when using `torchrun` or `accelerate launch`.
 - Before a `launcher=ray` run, check `ray_cfg` in the `mode=help` output: workers x CPUs/GPUs per worker must fit
   (`ray_num_worker=-1` takes what is free; `mnist_exp` needs 8 CPUs, `resnet_exp` 12 CPUs and 1 GPU per worker).
   Too large fails at once (`InsufficientCPUError`, also for GPUs; `InvalidWorkerCountError` when `-1` finds

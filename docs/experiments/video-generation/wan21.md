@@ -1,6 +1,6 @@
 # Fine-tune a video model with Wan 2.1
 
-Can a text-to-video model learn one motion from four short clips? This [single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/wan21_lora_exp.py) trains a small set of extra weights (a LoRA adapter) while keeping the original Wan 2.1 T2V 1.3B weights frozen.
+Can a text-to-video model learn one motion from four short clips? This [single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/video_generation/wan21_lora_exp.py) trains a small set of extra weights (a LoRA adapter) while keeping the original Wan 2.1 T2V 1.3B weights frozen.
 
 ![Only the training example moves to the right. The base model and both LoRA outputs show a nearly stationary disc.](../../assets/wan-lora-comparison.gif)
 
@@ -13,9 +13,9 @@ The training disc travels about 499 pixels to the right. In all three generated 
 Use a BF16-capable CUDA GPU and a [compatible PyTorch build](../../running-modes.md#common-requirements). Use a separate environment from the local MiniMind recipes: recent Diffusers and Transformers 4.57.6 require incompatible Hub versions. The first run downloads [Wan weights](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers). Start with 30 training updates to check the workflow:
 
 ```bash
-python -m pip install "tinyexp[video]"
-python -m tinyexp.examples.wan21_lora_exp train_cfg.steps=30
-python -m tinyexp.examples.wan21_lora_exp mode=sample
+python -m pip install "tinyexp[video] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
+python -m tinyexp.examples.video_generation.wan21_lora_exp train_cfg.steps=30
+python -m tinyexp.examples.video_generation.wan21_lora_exp mode=sample
 ```
 
 Open `output/wan21_lora_exp/base.mp4` and `output/wan21_lora_exp/lora.mp4` side by side. Both use the same prompt and seed. Only the second uses the adapter. Does the disc move to the right? Do its color and shape stay consistent? A short run does not guarantee an improvement.
@@ -25,8 +25,8 @@ Open `output/wan21_lora_exp/base.mp4` and `output/wan21_lora_exp/lora.mp4` side 
 Resume the 30-step checkpoint in a separate directory. `train_cfg.steps=300` means **270 more updates**. Keep the sampling budget fixed at 40 steps for each video.
 
 ```bash
-python -m tinyexp.examples.wan21_lora_exp exp_name=wan300 resume_from=./output/wan21_lora_exp/last.ckpt train_cfg.steps=300
-python -m tinyexp.examples.wan21_lora_exp mode=sample exp_name=wan300
+python -m tinyexp.examples.video_generation.wan21_lora_exp exp_name=wan300 resume_from=./output/wan21_lora_exp/last.ckpt train_cfg.steps=300
+python -m tinyexp.examples.video_generation.wan21_lora_exp mode=sample exp_name=wan300
 ```
 
 Compare `output/wan300/lora.mp4` with the two clips from the first run. Both runs use seed 42. The two `base.mp4` files were byte-identical. Watch the disc’s position, not just its color.
@@ -45,6 +45,6 @@ clips/slide.mp4,A mint disc slides to the right.
 Use a new run name to keep the first adapter and videos. Set the sampling prompt to match the new clips.
 
 ```bash
-python -m tinyexp.examples.wan21_lora_exp exp_name=my_video video_cfg.manifest=clips.csv
-python -m tinyexp.examples.wan21_lora_exp mode=sample exp_name=my_video 'sample_cfg.prompt="A mint disc slides to the right."'
+python -m tinyexp.examples.video_generation.wan21_lora_exp exp_name=my_video video_cfg.manifest=clips.csv
+python -m tinyexp.examples.video_generation.wan21_lora_exp mode=sample exp_name=my_video 'sample_cfg.prompt="A mint disc slides to the right."'
 ```

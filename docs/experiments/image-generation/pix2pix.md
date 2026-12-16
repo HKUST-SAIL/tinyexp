@@ -14,7 +14,7 @@ Train on four synthetic pairs, then use the saved model to edit one label map:
 
 ```bash
 export OMP_NUM_THREADS=1
-python -m tinyexp.examples.pix2pix_exp && python -m tinyexp.examples.pix2pix_exp mode=edit
+python -m tinyexp.examples.image_generation.pix2pix_exp && python -m tinyexp.examples.image_generation.pix2pix_exp mode=edit
 ```
 
 Open `output/pix2pix_exp/comparison.png` to see **input labels | generated image | target** for a synthetic pair.
@@ -28,7 +28,7 @@ work=/tmp/tinyexp-facades
 mkdir -p "$work"
 curl -fL https://efrosgans.eecs.berkeley.edu/pix2pix/datasets/facades.tar.gz | tar -xz -C "$work"
 curl -fL https://efrosgans.eecs.berkeley.edu/pix2pix/models-pytorch/facades_label2photo.pth -o "$work/generator.pth"
-OMP_NUM_THREADS=1 python -m tinyexp.examples.pix2pix_exp mode=edit exp_name=facades_pretrained \
+OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.pix2pix_exp mode=edit exp_name=facades_pretrained \
     dataloader_cfg.data_root="$work/facades" edit_cfg.generator_path="$work/generator.pth"
 ```
 
@@ -39,7 +39,7 @@ The generated photo is `output/facades_pretrained/edited.png`. To edit **your ow
 With the dataset downloaded above, train on all 400 pairs for 200 epochs:
 
 ```bash
-python -m tinyexp.examples.pix2pix_exp device=cuda exp_name=facades_train \
+python -m tinyexp.examples.image_generation.pix2pix_exp device=cuda exp_name=facades_train \
     dataloader_cfg.data_root=/tmp/tinyexp-facades/facades model_cfg.base_channels=64 train_cfg.epochs=200
 ```
 

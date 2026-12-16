@@ -6,7 +6,7 @@ import pytest
 import torch
 from torch import nn
 
-from tinyexp.examples.flow_matching_exp import IMAGE_SIZE, Exp, euler_sample, flow_training_batch
+from tinyexp.examples.image_generation.flow_matching_exp import IMAGE_SIZE, Exp, euler_sample, flow_training_batch
 
 
 def test_training_batch_matches_linear_path() -> None:

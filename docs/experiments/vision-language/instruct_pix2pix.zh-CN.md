@@ -10,9 +10,9 @@
 
 ```bash
 uv pip install 'diffusers==0.35.2' 'transformers==4.56.2' 'peft==0.17.1'
-python -m tinyexp.examples.instruct_pix2pix_lora_exp mode=baseline
-python -m tinyexp.examples.instruct_pix2pix_lora_exp
-python -m tinyexp.examples.instruct_pix2pix_lora_exp mode=compare
+python -m tinyexp.examples.vision_language.instruct_pix2pix_lora_exp mode=baseline
+python -m tinyexp.examples.vision_language.instruct_pix2pix_lora_exp
+python -m tinyexp.examples.vision_language.instruct_pix2pix_lora_exp mode=compare
 ```
 
 打开 `output/instruct_pix2pix_lora_exp/comparison.png`。从左到右是**原图、原模型的编辑结果、加上 LoRA 后的结果和目标图**。每张照片出现两次，先转黑白，再加暖棕色调。所有编辑使用同一个随机种子。在一张 H20 上训练 80 步，峰值分配显存为 5.39 GiB。

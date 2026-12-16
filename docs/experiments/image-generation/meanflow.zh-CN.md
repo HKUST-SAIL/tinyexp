@@ -35,15 +35,15 @@
 
 ## 复现完整训练和采样
 
-使用新的输出目录，把 `DATA_ROOT` 指向已有的 CIFAR-10 数据。训练会把 `last.ckpt` 写入 `$IMF_ROOT/meanflow_exp/`。中断后在训练命令末尾加上 `resume_from="$IMF_ROOT/meanflow_exp/last.ckpt"`，保持总轮数不变。
+[从源码安装 TinyExp](../../getting-started.zh-CN.md#from-source)，使用新的输出目录，把 `DATA_ROOT` 指向已有的 CIFAR-10 数据。训练会把 `last.ckpt` 写入 `$IMF_ROOT/meanflow_exp/`。中断后在训练命令末尾加上 `resume_from="$IMF_ROOT/meanflow_exp/last.ckpt"`，保持总轮数不变。
 
 ```bash
 export IMF_ROOT=/tmp/tinyexp-imf-cifar10
 export DATA_ROOT=/tmp/tinyexp-ddpm-cifar10/cifar10
 export CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=1
-python -m tinyexp.examples.meanflow.meanflow_exp device=cuda output_root="$IMF_ROOT" dataloader_cfg.data_root="$DATA_ROOT" train_cfg.epochs=200
-python -m tinyexp.examples.meanflow.meanflow_exp mode=sample device=cuda output_root="$IMF_ROOT" sample_cfg.steps=1 sample_cfg.cfg_scale=4.25 sample_cfg.filename=one.png
-python -m tinyexp.examples.meanflow.meanflow_exp mode=sample device=cuda output_root="$IMF_ROOT" sample_cfg.steps=5 sample_cfg.cfg_scale=4.25 sample_cfg.filename=five.png
+python -m tinyexp.examples.image_generation.meanflow.meanflow_exp device=cuda output_root="$IMF_ROOT" dataloader_cfg.data_root="$DATA_ROOT" train_cfg.epochs=200
+python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample device=cuda output_root="$IMF_ROOT" sample_cfg.steps=1 sample_cfg.cfg_scale=4.25 sample_cfg.filename=one.png
+python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample device=cuda output_root="$IMF_ROOT" sample_cfg.steps=5 sample_cfg.cfg_scale=4.25 sample_cfg.filename=five.png
 ```
 
 ### 本实验与原项目的设置
@@ -62,7 +62,7 @@ python -m tinyexp.examples.meanflow.meanflow_exp mode=sample device=cuda output_
 `sample_cfg.upstream_weights` 读取原项目训练器保存的 CIFAR-10 `state_dict`，从张量推断宽度、深度、图块大小和注意力头数，严格加载两个速度头，按 CIFAR-10 类别顺序生成。对照原项目 README 时，请显式指定引导强度。
 
 ```bash
-python -m tinyexp.examples.meanflow.meanflow_exp mode=sample sample_cfg.upstream_weights=/tmp/tinyexp-imf-reference/step_0200000.pt sample_cfg.steps=1 sample_cfg.cfg_scale=2 output_root=/tmp/tinyexp-imf-reference
+python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample sample_cfg.upstream_weights=/tmp/tinyexp-imf-reference/step_0200000.pt sample_cfg.steps=1 sample_cfg.cfg_scale=2 output_root=/tmp/tinyexp-imf-reference
 ```
 
 在 TinyExp 内训练兼容的 DiT 时，设置 `model_cfg.reference=true`。原网络的尺寸为 `model_cfg.width=512 model_cfg.depth=12 model_cfg.heads=8 model_cfg.patch=2`。优化器、调度和训练量仍沿用上表 TinyExp 一列。默认的小型 DiT 也可以继续读取原有的检查点。
@@ -89,7 +89,7 @@ PYTHONPATH=/tmp/tinyexp-imf-reference:/tmp/tinyexp-imf-reference/deps CUDA_VISIB
 下面的命令会打印实验说明，其中有在 5 张内置图片上训练、恢复检查点和生成图片的 CPU 命令。
 
 ```bash
-python -c 'from tinyexp.examples.meanflow import meanflow_exp; print(meanflow_exp.__doc__)'
+python -c 'from tinyexp.examples.image_generation.meanflow import meanflow_exp; print(meanflow_exp.__doc__)'
 ```
 
 这个实验使用宽度 32、深度 2 的模型，学习率 `0.001`，每次用全部 5 张图更新，共 4,000 次。固定 20 份噪声、种子 2026、`t=0.5`、`r=0.25` 和引导强度 1，瞬时速度的均方误差从初始的 `1.64494` 降到最终 EMA 的 `0.46794`。把类别错开后，误差升到 `0.75625`。

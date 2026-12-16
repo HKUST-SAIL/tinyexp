@@ -2,9 +2,9 @@
 
 Modes : train | help
 Run   :
-    python -m tinyexp.examples.mesh_fit_exp mode=help
-    python -m tinyexp.examples.mesh_fit_exp
-    python -m tinyexp.examples.mesh_fit_exp fit_cfg.shape_steps=2 fit_cfg.color_steps=2
+    python -m tinyexp.examples.vision_3d.mesh_fit_exp mode=help
+    python -m tinyexp.examples.vision_3d.mesh_fit_exp
+    python -m tinyexp.examples.vision_3d.mesh_fit_exp fit_cfg.shape_steps=2 fit_cfg.color_steps=2
 Env   : none. To use local tutorial assets, set fit_cfg.cow_dir to the directory containing
         cow.obj, cow.mtl and cow_texture.png. Otherwise the first run downloads them.
 Needs : tinyexp[pytorch] and a matching PyTorch3D build (https://github.com/facebookresearch/pytorch3d/blob/main/INSTALL.md).

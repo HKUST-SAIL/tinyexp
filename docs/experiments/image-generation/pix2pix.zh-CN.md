@@ -14,7 +14,7 @@
 
 ```bash
 export OMP_NUM_THREADS=1
-python -m tinyexp.examples.pix2pix_exp && python -m tinyexp.examples.pix2pix_exp mode=edit
+python -m tinyexp.examples.image_generation.pix2pix_exp && python -m tinyexp.examples.image_generation.pix2pix_exp mode=edit
 ```
 
 打开 `output/pix2pix_exp/comparison.png`，从左到右查看合成样本的输入标注、生成图片和目标图。
@@ -30,7 +30,7 @@ work=/tmp/tinyexp-facades
 mkdir -p "$work"
 curl -fL https://efrosgans.eecs.berkeley.edu/pix2pix/datasets/facades.tar.gz | tar -xz -C "$work"
 curl -fL https://efrosgans.eecs.berkeley.edu/pix2pix/models-pytorch/facades_label2photo.pth -o "$work/generator.pth"
-OMP_NUM_THREADS=1 python -m tinyexp.examples.pix2pix_exp mode=edit exp_name=facades_pretrained \
+OMP_NUM_THREADS=1 python -m tinyexp.examples.image_generation.pix2pix_exp mode=edit exp_name=facades_pretrained \
     dataloader_cfg.data_root="$work/facades" edit_cfg.generator_path="$work/generator.pth"
 ```
 
@@ -43,7 +43,7 @@ OMP_NUM_THREADS=1 python -m tinyexp.examples.pix2pix_exp mode=edit exp_name=faca
 复用刚才下载的数据，取全部 400 对训练图片，训练 200 轮。
 
 ```bash
-python -m tinyexp.examples.pix2pix_exp device=cuda exp_name=facades_train \
+python -m tinyexp.examples.image_generation.pix2pix_exp device=cuda exp_name=facades_train \
     dataloader_cfg.data_root=/tmp/tinyexp-facades/facades model_cfg.base_channels=64 train_cfg.epochs=200
 ```
 

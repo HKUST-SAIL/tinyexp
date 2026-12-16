@@ -27,9 +27,18 @@ Anything tagged with "bug" and "help wanted" is open to whoever wants to impleme
 Look through the GitHub issues for features.
 Anything tagged with "enhancement" and "help wanted" is open to whoever wants to implement it.
 
+## Add an experiment
+
+Put new experiments in `tinyexp/examples/<topic>/<name>_exp.py`. Match the tutorial directory using underscores
+instead of hyphens, except for `3d-vision`, which maps to `vision_3d`. Create the topic's `__init__.py` with its
+first experiment. Keep published module paths stable: users run them with `python -m` and import them in notebooks.
+
+Use `from importlib.resources import files` and read bundled data from `files("tinyexp.examples") / "assets"`
+so the path works at any package depth.
+
 ## Write Documentation
 
-For a new experiment, put the runnable commands in the file's header. Show what to change and how to interpret the result in a tutorial under `docs/experiments/<topic>/`. Keep `name.md` and `name.zh-CN.md` together and list them in that order under the same topic in `zensical.toml`. Link the file and tutorial once in the [hardware catalog](tinyexp/examples/README.md). Distinguish a small CPU check from a measured training run and say what the timing includes.
+For a new experiment, put the runnable commands in the file's header. Show what to change and how to interpret the result in a tutorial under `docs/experiments/<topic>/`. Keep `name.md` and `name.zh-CN.md` together and list them in that order under the same topic in `zensical.toml`. In the [experiment catalog](tinyexp/examples/README.md), update the topic list and link the file and tutorial in the hardware table. Distinguish a small CPU check from a measured training run and say what the timing includes.
 
 The [docs home](docs/index.md) and the English and Chinese READMEs highlight selected experiments. Update these when adding a new learning path or changing a featured example. Keep `README.pypi.md` runnable with the released package. Older package descriptions still load `docs/assets/task-gallery.svg` from the live site.
 

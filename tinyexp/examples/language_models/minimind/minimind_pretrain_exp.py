@@ -2,9 +2,9 @@
 
 Modes : train | eval | help
 Run   :
-    python -m tinyexp.examples.minimind.minimind_pretrain_exp mode=help
-    CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_pretrain_exp launcher=mp
-    python -m tinyexp.examples.minimind.minimind_pretrain_exp mode=eval
+    python -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp mode=help
+    CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp launcher=mp
+    python -m tinyexp.examples.language_models.minimind.minimind_pretrain_exp mode=eval
 Env   : Bundled tokenizer and separate train/validation texts. Override dataloader_cfg.data_path and
         dataloader_cfg.val_path with local JSONL files containing a text field. For resume, keep the same
         data and training settings. Each step is one update over train_cfg.accumulation_steps microbatches.
@@ -23,8 +23,8 @@ import torch
 from torch.utils.data import DataLoader, Dataset
 
 from tinyexp import store_and_run_exp
-from tinyexp.examples.minimind.minimind_sft_exp import Exp as SFTExp
-from tinyexp.examples.minimind.minimind_sft_exp import MiniMindModelCfg
+from tinyexp.examples.language_models.minimind.minimind_sft_exp import Exp as SFTExp
+from tinyexp.examples.language_models.minimind.minimind_sft_exp import MiniMindModelCfg
 from tinyexp.exceptions import UnknownExperimentModeError
 
 if TYPE_CHECKING:
@@ -54,13 +54,13 @@ class Exp(SFTExp):
         val_path: str = ""
 
         def build_train_dataset(self, tokenizer: "PreTrainedTokenizerBase") -> Dataset:
-            from tinyexp.examples.minimind.dataset import PretrainDataset
+            from tinyexp.examples.language_models.minimind.dataset import PretrainDataset
 
             path = self.data_path or str(files("tinyexp.examples") / "assets" / "minimind" / "pretrain_smoke.jsonl")
             return PretrainDataset(path, tokenizer, self.max_seq_len)
 
         def build_val_dataloader(self, tokenizer: "PreTrainedTokenizerBase") -> DataLoader:
-            from tinyexp.examples.minimind.dataset import PretrainDataset
+            from tinyexp.examples.language_models.minimind.dataset import PretrainDataset
 
             path = self.val_path or str(files("tinyexp.examples") / "assets" / "minimind" / "pretrain_val.jsonl")
             dataset = PretrainDataset(path, tokenizer, self.max_seq_len)

@@ -1,6 +1,6 @@
 # Semantic segmentation with U-Net
 
-[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/unet_seg_exp.py) · [U-Net paper](https://arxiv.org/abs/1505.04597)
+[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/image_understanding/unet_seg_exp.py) · [U-Net paper](https://arxiv.org/abs/1505.04597)
 
 **Can a network trace a three-pixel-wide bar after halving the resolution twice?** Train a U-Net to label every pixel as background, disk or bar. Then switch off its skip connections and look for the pixels it misses.
 
@@ -10,8 +10,8 @@ Run from the [source checkout](../../getting-started.md#from-source). Skip the f
 
 ```bash
 python -m pip install -e ".[pytorch]"
-python -m tinyexp.examples.unet_seg_exp
-python -m tinyexp.examples.unet_seg_exp model_cfg.skip=false exp_name=no_skip
+python -m tinyexp.examples.image_understanding.unet_seg_exp
+python -m tinyexp.examples.image_understanding.unet_seg_exp model_cfg.skip=false exp_name=no_skip
 ```
 
 Open `output/unet_seg_exp/comparison.png` and `output/no_skip/comparison.png`. Each shows the input, ground truth, prediction and mistakes. The figure below combines the first three test images from both runs. Disks are teal and bars are yellow. Red marks all misclassified pixels in the last two columns.
@@ -43,8 +43,8 @@ Overall boundary error fell at all three seeds. Bar boundary error fell at two. 
 Each run records per-class scores in `log.txt`. These commands reload `last.ckpt`, including the skip setting, to score the model and redraw the figure. The checkpoint is for evaluation only.
 
 ```bash
-python -m tinyexp.examples.unet_seg_exp mode=eval
-python -m tinyexp.examples.unet_seg_exp mode=eval exp_name=no_skip
+python -m tinyexp.examples.image_understanding.unet_seg_exp mode=eval
+python -m tinyexp.examples.image_understanding.unet_seg_exp mode=eval exp_name=no_skip
 ```
 
 ## Segment building facades on one GPU
@@ -55,11 +55,11 @@ Reverse the [pix2pix](../image-generation/pix2pix.md) task. Given the photo on t
 work=/tmp/tinyexp-facades
 mkdir -p "$work"
 curl -fL https://efrosgans.eecs.berkeley.edu/pix2pix/datasets/facades.tar.gz | tar -xz -C "$work"
-python -m tinyexp.examples.unet_seg_exp accelerator_cfg.accelerator=ddp dataloader_cfg.data_root="$work/facades" \
+python -m tinyexp.examples.image_understanding.unet_seg_exp accelerator_cfg.accelerator=ddp dataloader_cfg.data_root="$work/facades" \
     train_cfg.steps=1500 exp_name=facades
-python -m tinyexp.examples.unet_seg_exp accelerator_cfg.accelerator=ddp dataloader_cfg.data_root="$work/facades" \
+python -m tinyexp.examples.image_understanding.unet_seg_exp accelerator_cfg.accelerator=ddp dataloader_cfg.data_root="$work/facades" \
     train_cfg.steps=1500 model_cfg.skip=false exp_name=facades_no_skip
-python -m tinyexp.examples.unet_seg_exp accelerator_cfg.accelerator=ddp dataloader_cfg.data_root="$work/facades" \
+python -m tinyexp.examples.image_understanding.unet_seg_exp accelerator_cfg.accelerator=ddp dataloader_cfg.data_root="$work/facades" \
     mode=eval exp_name=facades
 ```
 

@@ -17,7 +17,7 @@ def test_cpu_fit_exports_learned_geometry_and_colors(tmp_path: Path) -> None:
     from PIL import Image
     from pytorch3d.io import IO, load_obj
 
-    from tinyexp.examples.mesh_fit_exp import Exp
+    from tinyexp.examples.vision_3d.mesh_fit_exp import Exp
 
     # A textured tetrahedron exercises the tutorial's OBJ/MTL/PNG input path offline.
     (tmp_path / "cow.obj").write_text(
@@ -61,7 +61,7 @@ def test_two_view_loss_matches_tutorial(fit_color: bool) -> None:
     )
     from pytorch3d.utils import ico_sphere
 
-    from tinyexp.examples.mesh_fit_exp import Exp, mesh_fit_loss
+    from tinyexp.examples.vision_3d.mesh_fit_exp import Exp, mesh_fit_loss
 
     # Compare the production batch with the two single-camera renders in fit_textured_mesh.ipynb.
     cfg = Exp.FitCfg(image_size=24)
@@ -129,7 +129,7 @@ def test_tutorial_cow_reconstruction(tmp_path: Path) -> None:
     from pytorch3d.ops import sample_points_from_meshes
     from pytorch3d.utils import ico_sphere
 
-    from tinyexp.examples.mesh_fit_exp import Exp
+    from tinyexp.examples.vision_3d.mesh_fit_exp import Exp
 
     exp = Exp(output_root=str(tmp_path), exp_name="cow")
     exp.fit_cfg.cow_dir = os.environ["TINYEXP_COW_DIR"]
@@ -181,7 +181,7 @@ def test_full_tutorial_parity(tmp_path: Path) -> None:
     from torchvision.utils import save_image
     from tqdm import tqdm
 
-    from tinyexp.examples.mesh_fit_exp import Exp, mesh_fit_loss
+    from tinyexp.examples.vision_3d.mesh_fit_exp import Exp, mesh_fit_loss
 
     raw = Path(os.environ["TINYEXP_MESH_NOTEBOOK"]).read_bytes()
     if hashlib.sha256(raw).hexdigest() != "a67bcab9ac5fb6738358ca935b6f4b663b1bd4071278c3fe72005a63b552e01c":

@@ -2,10 +2,10 @@
 
 Modes : train | eval | help
 Run   :
-    python -m tinyexp.examples.tiny_gpt_exp mode=help
-    python -m tinyexp.examples.tiny_gpt_exp
-    python -m tinyexp.examples.tiny_gpt_exp mode=eval short_context=2 'prompt="The Queen "'
-    python -m tinyexp.examples.tiny_gpt_exp accelerator_cfg.accelerator=ddp exp_name=gpt_gpu
+    python -m tinyexp.examples.language_models.tiny_gpt_exp mode=help
+    python -m tinyexp.examples.language_models.tiny_gpt_exp
+    python -m tinyexp.examples.language_models.tiny_gpt_exp mode=eval short_context=2 'prompt="The Queen "'
+    python -m tinyexp.examples.language_models.tiny_gpt_exp accelerator_cfg.accelerator=ddp exp_name=gpt_gpu
 Env   : Offline. Train on chapters I-XI and test on XII. Eval reads last.ckpt or resume_from.
         To resume training, set resume_from and increase train_cfg.steps (total updates).
 Needs : tinyexp[pytorch], one process (launcher=mp) on CPU or one CUDA GPU.
@@ -176,7 +176,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
     def load_checkpoint(self, path: Path) -> dict:
         if not path.is_file():
             message = (
-                f"No trained model at {path}. Train first with python -m tinyexp.examples.tiny_gpt_exp "
+                f"No trained model at {path}. Train first with python -m tinyexp.examples.language_models.tiny_gpt_exp "
                 "or set resume_from to an existing last.ckpt."
             )
             raise FileNotFoundError(message)

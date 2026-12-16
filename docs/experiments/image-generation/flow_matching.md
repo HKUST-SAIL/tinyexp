@@ -13,7 +13,7 @@ Both models use the same U-Net architecture, trained from scratch for 78,200 upd
 
 All grids use seed 42 and the final EMA weights. Times cover one batch of 40 images in a fresh process on the same RTX 4080, excluding checkpoint loading and PNG encoding. They compare sampling time at the stated step counts, not at matched image quality.
 
-- **Try the workflow on CPU:** the [DDPM quickstart](https://pypi.org/project/TinyExp/0.2.2/#description) and [Flow Matching demo commands](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.2/tinyexp/examples/flow_matching_exp.py#L3-L18) train and sample using five bundled shapes, without downloading CIFAR-10.
+- **Try the workflow on CPU:** the [DDPM](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/image_generation/ddpm_exp.py#L5-L8) and [Flow Matching](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/image_generation/flow_matching_exp.py#L5-L8) demo commands train and sample using five bundled shapes, without downloading CIFAR-10.
 - **Reproduce these grids on a GPU:** follow the [DDPM](ddpm.md#reproduce-training-and-sampling) and [Flow Matching](#reproduce-the-full-run) recipes. Each model took about 41 minutes to train on one RTX 4080 before sampling.
 
 ### Training and held-out error
@@ -31,16 +31,16 @@ At matched corruption near unit signal-to-noise ratio, clean-image reconstructio
 
 ## Reproduce the full run
 
-Use a fresh output directory. Set `DATA_ROOT` to the existing CIFAR-10 directory to reuse the DDPM download.
+[Install TinyExp from source](../../getting-started.md#from-source) and use a fresh output directory. Set `DATA_ROOT` to the existing CIFAR-10 directory to reuse the DDPM download.
 
 ```bash
 export FLOW_ROOT=/tmp/tinyexp-flow-cifar10
 export DATA_ROOT=/tmp/tinyexp-ddpm-cifar10/cifar10
 export DDPM_CKPT=/tmp/tinyexp-ddpm-cifar10/ddpm_cifar10/last.ckpt
 export CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=1
-python -m tinyexp.examples.flow_matching_exp device=cuda output_root="$FLOW_ROOT" dataloader_cfg.data_root="$DATA_ROOT" train_cfg.epochs=200
-python -m tinyexp.examples.flow_matching_exp mode=sample device=cuda output_root="$FLOW_ROOT" sample_cfg.steps=32 sample_cfg.cfg_scale=1 sample_cfg.filename=cifar10-cfg1.png
-python -m tinyexp.examples.flow_matching_exp mode=sample device=cuda output_root="$FLOW_ROOT" sample_cfg.steps=32 sample_cfg.cfg_scale=3 sample_cfg.filename=cifar10-cfg3.png
+python -m tinyexp.examples.image_generation.flow_matching_exp device=cuda output_root="$FLOW_ROOT" dataloader_cfg.data_root="$DATA_ROOT" train_cfg.epochs=200
+python -m tinyexp.examples.image_generation.flow_matching_exp mode=sample device=cuda output_root="$FLOW_ROOT" sample_cfg.steps=32 sample_cfg.cfg_scale=1 sample_cfg.filename=cifar10-cfg1.png
+python -m tinyexp.examples.image_generation.flow_matching_exp mode=sample device=cuda output_root="$FLOW_ROOT" sample_cfg.steps=32 sample_cfg.cfg_scale=3 sample_cfg.filename=cifar10-cfg3.png
 ```
 
 The default recipe trains on 32×32 images with 64 base channels, batch size 128, AdamW at `3e-4`, EMA decay `0.995` and per-image class dropout `0.1`. Seed 42 and 200 epochs give 78,200 updates.
@@ -81,8 +81,8 @@ from torch.nn import functional as F
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
 
-from tinyexp.examples.ddpm_exp import Exp as DDPM
-from tinyexp.examples.flow_matching_exp import Exp, flow_training_batch
+from tinyexp.examples.image_generation.ddpm_exp import Exp as DDPM
+from tinyexp.examples.image_generation.flow_matching_exp import Exp, flow_training_batch
 
 root = Path(os.environ['FLOW_ROOT'])
 checkpoint = Exp().checkpoint_cfg.load_checkpoint(str(root / 'flow_matching_exp/last.ckpt'), map_location='cpu')

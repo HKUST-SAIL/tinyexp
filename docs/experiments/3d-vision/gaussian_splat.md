@@ -1,6 +1,6 @@
 # 3D Gaussian Splatting on CPU: reconstruct a duck from 24 views
 
-[Run in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [Read the single-file PyTorch trainer](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/gaussian_splat_exp.py)
+[Run in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [Read the single-file PyTorch trainer](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py)
 
 **Can 96 soft, colored blobs predict a view the camera never captured for training?** Watch the beak as the camera moves. The left scene has random parameters. The other two show the same initialization after 120 and 720 updates. Each column uses a fixed 3D scene throughout the orbit.
 
@@ -8,12 +8,14 @@
 
 ## Run offline on CPU
 
-Run both commands in a writable directory. After installation, the second command works offline. No CUDA, pretrained weights, pose estimation or extra dataset download is needed.
+Run both commands in a writable directory with Git installed. After installation, the second command works offline. No CUDA, pretrained weights, pose estimation or extra dataset download is needed.
 
 ```bash
-python -m pip install "tinyexp[pytorch]>=0.2.3"
-python -m tinyexp.examples.gaussian_splat_exp
+python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 ```
+
+If you installed TinyExp 0.2.3 from PyPI, use `python -m tinyexp.examples.gaussian_splat_exp` instead. Omit `vision_3d.` in the other commands on this page too.
 
 Open `output/gaussian_splat_exp/comparison.png`. Look at the second column: is the beak in the right place?
 
@@ -26,7 +28,7 @@ One run took **9.65 s** with **883 MiB peak process RSS** on an Intel Xeon Silve
 In `output/gaussian_splat_exp/`:
 
 - `comparison.png` shows the three rows above. `log.txt` records PSNR over all test pixels and views.
-- `last.ckpt` stores the splats, optimizer, sampler state and held-out cameras. Run `python -m tinyexp.examples.gaussian_splat_exp mode=render` to write `render.png` in a fresh process without the original photos. To continue training, set `resume_from` to the checkpoint and increase `train_cfg.steps` (total updates).
+- `last.ckpt` stores the splats, optimizer, sampler state and held-out cameras. Run `python -m tinyexp.examples.vision_3d.gaussian_splat_exp mode=render` to write `render.png` in a fresh process without the original photos. To continue training, set `resume_from` to the checkpoint and increase `train_cfg.steps` (total updates).
 - `scene.ply` contains positions, degree-zero spherical-harmonic colors, opacity logits, log-scales and quaternions. Open it in a Gaussian viewer such as [SuperSplat](https://superspl.at/editor). It has no triangle faces; use the [mesh-fitting example](mesh_fit.md) if you need a triangle mesh.
 
 ## What does the model learn?
@@ -58,7 +60,7 @@ Here the cameras stay still and **the model changes**. In the orbit at the top, 
 After the default 720-step run, reduce the training budget while keeping the same seed. Use a new name so you can compare the two runs.
 
 ```bash
-python -m tinyexp.examples.gaussian_splat_exp train_cfg.steps=120 exp_name=duck120
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp train_cfg.steps=120 exp_name=duck120
 ```
 
 ![The same four unseen views after 120 steps (top) and 720 steps (bottom).](../../assets/gaussian-splat-steps.png)
@@ -77,10 +79,10 @@ From the source checkout, generate native **256×256** images (2× supersampling
 
 ```bash
 OPENBLAS_NUM_THREADS=1 python scripts/render_gaussian_duck.py output/duck256
-python -m tinyexp.examples.gaussian_splat_exp device=cuda exp_name=duck256_detail \
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp device=cuda exp_name=duck256_detail \
     scene_cfg.data_root=output/duck256 scene_cfg.image_size=256 \
     train_cfg.num_gaussians=1536 train_cfg.steps=12000 train_cfg.pixels_per_step=1024
-python -m tinyexp.examples.gaussian_splat_exp mode=render device=cuda exp_name=duck256_detail
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp mode=render device=cuda exp_name=duck256_detail
 ```
 
 The high-resolution photos are generated from the scene, not enlarged from the CPU inputs. `scene_cfg.image_size` is a downsampling limit; changing it alone on the bundled dataset cannot add detail. Open `output/duck256_detail/comparison.png` for target, nearest training photo and fitted views, or load `scene.ply` in a splat viewer.
@@ -103,7 +105,7 @@ From the directory where you trained the CPU duck, render the 24 training views 
 
 ```bash
 duck_assets=$(python -c 'from importlib.resources import files; print(files("tinyexp.examples") / "assets/gaussian_duck")')
-python -m tinyexp.examples.gaussian_splat_exp mode=render "render_cfg.camera_path='$duck_assets/transforms_train.json'"
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp mode=render "render_cfg.camera_path='$duck_assets/transforms_train.json'"
 ```
 
 Open `output/gaussian_splat_exp/render.png` for the new grid. To use your own camera trajectory, replace the JSON path with yours. It needs `camera_angle_x` and a `frames` list with a `transform_matrix` per frame. Rendering uses the test image dimensions stored in the checkpoint; `file_path` is unnecessary.

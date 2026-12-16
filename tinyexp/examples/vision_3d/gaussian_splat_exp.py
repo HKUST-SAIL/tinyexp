@@ -2,10 +2,10 @@
 
 Modes : train | render | help
 Run   :
-    python -m tinyexp.examples.gaussian_splat_exp mode=help
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.gaussian_splat_exp
-    OMP_NUM_THREADS=1 python -m tinyexp.examples.gaussian_splat_exp mode=render
-    python -m tinyexp.examples.gaussian_splat_exp device=cuda exp_name=duck256_detail scene_cfg.data_root=output/duck256 scene_cfg.image_size=256 train_cfg.num_gaussians=1536 train_cfg.steps=12000 train_cfg.pixels_per_step=1024
+    python -m tinyexp.examples.vision_3d.gaussian_splat_exp mode=help
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.vision_3d.gaussian_splat_exp
+    OMP_NUM_THREADS=1 python -m tinyexp.examples.vision_3d.gaussian_splat_exp mode=render
+    python -m tinyexp.examples.vision_3d.gaussian_splat_exp device=cuda exp_name=duck256_detail scene_cfg.data_root=output/duck256 scene_cfg.image_size=256 train_cfg.num_gaussians=1536 train_cfg.steps=12000 train_cfg.pixels_per_step=1024
 Env   : none. The bundled duck has 24 training photos and 4 held-out photos. To use a local
         NeRF Synthetic scene, set scene_cfg.data_root to its train/test transforms directory.
         For the GPU command, first generate output/duck256 with scripts/render_gaussian_duck.py.
@@ -23,6 +23,7 @@ import json
 import math
 import os
 from dataclasses import dataclass, field
+from importlib.resources import files
 from pathlib import Path
 
 import numpy as np
@@ -159,7 +160,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         image_size: int = 48  # maximum dimension; retain native aspect ratio
 
         def load_split(self, split: str) -> tuple[Tensor, dict, list[Path]]:
-            root = Path(self.data_root) if self.data_root else Path(__file__).parent / "assets/gaussian_duck"
+            root = Path(self.data_root) if self.data_root else files("tinyexp.examples") / "assets" / "gaussian_duck"
             angle, views, frames = read_cameras(root / f"transforms_{split}.json")
             images, paths = [], []
             for frame in frames:

@@ -18,15 +18,15 @@ Both models also reconstructed all 10,000 unaugmented CIFAR-10 test images from 
 
 ## Reproduce the full run
 
-Use a fresh output directory and point `DATA_ROOT` at the CIFAR-10 download used for the other recipes. Training writes `last.ckpt` under `$IMF_ROOT/meanflow_exp/`. To resume, add `resume_from="$IMF_ROOT/meanflow_exp/last.ckpt"` to the training command and keep the same epoch target.
+[Install TinyExp from source](../../getting-started.md#from-source). Use a fresh output directory and point `DATA_ROOT` at the CIFAR-10 download used for the other recipes. Training writes `last.ckpt` under `$IMF_ROOT/meanflow_exp/`. To resume, add `resume_from="$IMF_ROOT/meanflow_exp/last.ckpt"` to the training command and keep the same epoch target.
 
 ```bash
 export IMF_ROOT=/tmp/tinyexp-imf-cifar10
 export DATA_ROOT=/tmp/tinyexp-ddpm-cifar10/cifar10
 export CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=1
-python -m tinyexp.examples.meanflow.meanflow_exp device=cuda output_root="$IMF_ROOT" dataloader_cfg.data_root="$DATA_ROOT" train_cfg.epochs=200
-python -m tinyexp.examples.meanflow.meanflow_exp mode=sample device=cuda output_root="$IMF_ROOT" sample_cfg.steps=1 sample_cfg.cfg_scale=4.25 sample_cfg.filename=one.png
-python -m tinyexp.examples.meanflow.meanflow_exp mode=sample device=cuda output_root="$IMF_ROOT" sample_cfg.steps=5 sample_cfg.cfg_scale=4.25 sample_cfg.filename=five.png
+python -m tinyexp.examples.image_generation.meanflow.meanflow_exp device=cuda output_root="$IMF_ROOT" dataloader_cfg.data_root="$DATA_ROOT" train_cfg.epochs=200
+python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample device=cuda output_root="$IMF_ROOT" sample_cfg.steps=1 sample_cfg.cfg_scale=4.25 sample_cfg.filename=one.png
+python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample device=cuda output_root="$IMF_ROOT" sample_cfg.steps=5 sample_cfg.cfg_scale=4.25 sample_cfg.filename=five.png
 ```
 
 ### Recipe
@@ -45,7 +45,7 @@ Both recipes draw two logit-normal times and sort them, use learned guidance fro
 `sample_cfg.upstream_weights` reads the raw CIFAR-10 `state_dict` saved by the pinned upstream trainer. It infers width, depth, patch size and heads from the tensors, loads both velocity heads strictly, and uses CIFAR-10 dataset class order. Set guidance explicitly when comparing with the upstream README grid.
 
 ```bash
-python -m tinyexp.examples.meanflow.meanflow_exp mode=sample sample_cfg.upstream_weights=/tmp/tinyexp-imf-reference/step_0200000.pt sample_cfg.steps=1 sample_cfg.cfg_scale=2 output_root=/tmp/tinyexp-imf-reference
+python -m tinyexp.examples.image_generation.meanflow.meanflow_exp mode=sample sample_cfg.upstream_weights=/tmp/tinyexp-imf-reference/step_0200000.pt sample_cfg.steps=1 sample_cfg.cfg_scale=2 output_root=/tmp/tinyexp-imf-reference
 ```
 
 `model_cfg.reference=true` selects the compatible DiT for TinyExp training. The upstream network dimensions are `model_cfg.width=512 model_cfg.depth=12 model_cfg.heads=8 model_cfg.patch=2`. Training still uses the TinyExp optimizer schedule and budget in the table above. The default compact DiT continues to read its original checkpoints.
@@ -72,7 +72,7 @@ PYTHONPATH=/tmp/tinyexp-imf-reference:/tmp/tinyexp-imf-reference/deps CUDA_VISIB
 Print the run header for commands to train on five bundled images, resume from a checkpoint and sample on CPU.
 
 ```bash
-python -c 'from tinyexp.examples.meanflow import meanflow_exp; print(meanflow_exp.__doc__)'
+python -c 'from tinyexp.examples.image_generation.meanflow import meanflow_exp; print(meanflow_exp.__doc__)'
 ```
 
 The five-shape experiment used width 32, depth 2, LR `0.001` and 4,000 full-batch updates. With 20 fixed noise draws at seed 2026, `t=0.5`, `r=0.25` and guidance 1, the instantaneous-head velocity MSE fell from `1.64494` at initialization to `0.46794` with the final EMA. Cycling the class labels raised the EMA error to `0.75625`.
