@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% set zh = ".zh-CN/" in page.url %}
+{# Navigation pairs each English page with its translation, including the homepage. #}
+{% set en_page = page.previous_page if zh else page %}
+{% set zh_page = page if zh else page.next_page %}
+{% if en_page and zh_page and ".zh-CN/" in zh_page.url %}
+  {% set config = dict(config, extra=dict(config.extra, alternate=[
+    dict(name="English", lang="en", link=en_page.url),
+    dict(name="简体中文", lang="zh", link=zh_page.url)
+  ])) %}
+{% endif %}
+
+{% if zh %}
+  {% set sections = {
+    "Experiments": "实验教程",
+    "Image Understanding": "图像理解",
+    "Image and Video Generation": "图像与视频生成",
+    "3D Vision": "三维视觉",
+    "Language Models": "语言模型",
+    "Vision and Language": "视觉与语言"
+  } %}
+  {% set config = dict(config,
+    theme=dict(config.theme, language="zh"),
+    extra=dict(config.extra, homepage="index.zh-CN/"),
+    site_description="在一个 Python 文件中编写 PyTorch 实验，从本地训练到多机运行。"
+  ) %}
+{% endif %}
+
+{# Shared section titles appear both in the sidebar and in the mobile back buttons. #}
+{% block site_nav %}
+  {% if zh %}
+    {% set sidebar = namespace(html=super()) %}
+    {% for title in sections %}
+      {% set sidebar.html = sidebar.html | replace(title, sections[title]) %}
+    {% endfor %}
+    {{ sidebar.html }}
+  {% else %}{{ super() }}{% endif %}
+{% endblock %}
+
+{% block header %}
+  {% if zh %}
+    {{ super() | replace("Switch to dark mode", "切换到深色模式") | replace("Switch to light mode", "切换到浅色模式") }}
+  {% else %}{{ super() }}{% endif %}
+{% endblock %}
+
+{% block footer %}
+  {% if zh %}
+    {{ super() | replace("Maintained by", "维护者") | replace("</a>.", "</a>。") | replace("Made with", "构建工具") }}
+  {% else %}{{ super() }}{% endif %}
+{% endblock %}
+
+{% block content %}
+  {% if zh %}
+    {% set article = super() | replace('title="Permanent link"', 'title="永久链接"') %}
+    {% if page.url == "modules.zh-CN/" %}
+      {{ article
+        | replace("<summary>Source code in ", "<summary>源码位置 ")
+        | replace("Bases: <code>", "基类 <code>")
+        | replace(">Parameters:</span>", ">参数</span>")
+        | replace(">Returns:</span>", ">返回值</span>")
+        | replace("<th>Name</th>", "<th>名称</th>")
+        | replace("<th>Type</th>", "<th>类型</th>")
+        | replace("<th>Description</th>", "<th>说明</th>")
+        | replace("<th>Default</th>", "<th>默认值</th>")
+        | replace("<th>default</th>", "<th>默认值</th>")
+        | replace("<th>backend / device</th>", "<th>后端 / 设备</th>")
+        | replace("<th>class</th>", "<th>类</th>")
+        | replace("<th>field</th>", "<th>字段</th>")
+        | replace("<th>meaning</th>", "<th>含义</th>")
+        | replace("<th>mixin</th>", "<th>混入类</th>")
+        | replace("<th>use</th>", "<th>用途</th>")
+        | replace("<th>when to use</th>", "<th>使用场景</th>")
+        | replace("<em>required</em>", "<em>必填</em>") }}
+    {% else %}{{ article }}{% endif %}
+  {% else %}{{ super() }}{% endif %}
+{% endblock %}
+
+{% block config %}
+  {% if zh %}{{ super() | replace("Could not copy to clipboard", "复制失败") }}
+  {% else %}{{ super() }}{% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {% if zh %}
+    {# Modern search renders its own controls and section paths outside the theme templates. #}
+    <script type="module">
+      // API links are resolved after the template is rendered, against the first copy of each symbol.
+      for (const link of document.querySelectorAll('a.autorefs-internal[href^="../modules/#"]')) {
+        if (document.getElementById(link.hash.slice(1))) link.setAttribute('href', link.hash);
+      }
+
+      const labels = {
+        ...{{ sections | tojson }},
+        "Search": "查找",
+        "Close search": "关闭搜索",
+        "Search results": "搜索结果",
+        "Filters": "筛选条件",
+        "Tags": "标签",
+        "Use Up and Down arrow keys to move between tags. Press Space or Enter to toggle a tag.":
+          "用上下方向键切换标签，按空格键或回车键选中或取消选中。",
+        "Loading search…": "正在加载搜索…",
+        "Search is unavailable. Reload the page to try again.": "搜索暂时不可用，请刷新页面重试。",
+        "No results": "没有找到匹配结果"
+      };
+      const search = [...document.body.children].find(node => node.shadowRoot)?.shadowRoot;
+      if (search) {
+        function translateSearch() {
+          for (const element of search.querySelectorAll('[aria-label], [placeholder]')) {
+            for (const attr of ['aria-label', 'placeholder']) {
+              const text = element.getAttribute(attr);
+              if (Object.hasOwn(labels, text)) element.setAttribute(attr, labels[text]);
+            }
+          }
+          for (const element of search.querySelectorAll('h3, h4, span[id$="-hint"], [role="status"], menu li')) {
+            const text = element.textContent;
+            const translated = Object.hasOwn(labels, text) ? labels[text] : text.replace(/^([\d,]+) results?$/, '$1 条结果');
+            // The search component keeps a reference to the status text between queries.
+            if (translated !== text) {
+              if (element.childElementCount) element.textContent = translated;
+              else element.firstChild.data = translated;
+            }
+          }
+        }
+        translateSearch();
+        new MutationObserver(translateSearch).observe(search, {childList: true, characterData: true, subtree: true});
+      }
+    </script>
+  {% endif %}
+{% endblock %}

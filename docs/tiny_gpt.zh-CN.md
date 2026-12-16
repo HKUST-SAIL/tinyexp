@@ -1,6 +1,6 @@
 # 用 CPU 从零训练 Tiny GPT
 
-[English](tiny_gpt.md) · [查看单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/tiny_gpt_exp.py)
+[查看单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/tiny_gpt_exp.py)
 
 **读到 `Alic`，你会猜下一个字母是 `e` 吗？** 用《爱丽丝梦游仙境》英文原著的前 11 章训练一个小模型，再用第 12 章考它。它学的是逐字续写，还没学过怎样回答问题。
 

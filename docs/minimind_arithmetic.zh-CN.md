@@ -1,6 +1,6 @@
 # MiniMind 加法实验
 
-[English](minimind_arithmetic.md) · **[在 Colab 打开 Notebook](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)** · [查看 720 道题](https://huggingface.co/datasets/zengarden/tinyexp-minimind-arithmetic) · [MiniMind 基础教程](minimind.zh-CN.md)
+**[在 Colab 打开 Notebook](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)** · [查看 720 道题](https://huggingface.co/datasets/zengarden/tinyexp-minimind-arithmetic) · [MiniMind 基础教程](minimind.zh-CN.md)
 
 [MiniMind](https://github.com/jingyaogong/minimind) 是 Jingyao Gong 和其他贡献者开发的小型语言模型。做加法时，它会不会先学会「只写一个数」，再学会算对？先在 Colab 改一次评分规则，再用本地 CPU 问一道题。最后一节介绍怎样在 GPU 上复现实验。
 

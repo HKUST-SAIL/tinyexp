@@ -1,6 +1,6 @@
 # Train MiniMind, a small language model, to finish a sentence
 
-[简体中文](minimind_pretrain.zh-CN.md) · [Experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/minimind/minimind_pretrain_exp.py) · [Upstream implementation](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98)
+[Experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/minimind/minimind_pretrain_exp.py) · [Upstream implementation](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98)
 
 **How would you finish “The sun rises in the…”?** You might guess “east.” A language model makes a similar prediction. It adds one piece of text at a time and uses what it just wrote to predict the next piece.
 

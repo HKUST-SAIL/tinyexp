@@ -1,6 +1,6 @@
 # 3D Gaussian Splatting on CPU: reconstruct a duck from 24 views
 
-[简体中文](gaussian_splat.zh-CN.md) · [Run in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [Read the single-file PyTorch trainer](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/gaussian_splat_exp.py)
+[Run in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [Read the single-file PyTorch trainer](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/gaussian_splat_exp.py)
 
 **Can 96 soft, colored blobs predict a view the camera never captured for training?** Watch the beak as the camera moves. The left scene has random parameters. The other two show the same initialization after 120 and 720 updates. Each column uses a fixed 3D scene throughout the orbit.
 

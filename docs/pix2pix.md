@@ -6,6 +6,8 @@ pix2pix takes an RGB label map and generates a 256×256 facade photo. Run these 
 
 **Left to right:** input labels, generated facade, real photo. This is the first Facades test pair, edited with the published weights. [Reproduce it on CPU](#reproduce-the-published-generator-output) or [train your own model on one GPU](#train-on-facades-one-gpu).
 
+To edit an existing photo with a written instruction, try [InstructPix2Pix](instruct_pix2pix.md).
+
 ## Run on CPU, without downloads
 
 Train on four synthetic pairs, then use the saved model to edit one label map:

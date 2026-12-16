@@ -1,3 +1,10 @@
+/* Mark the current language in the theme's language menu. */
+html:lang(en) .md-select__link[hreflang="en"],
+html:lang(zh) .md-select__link[hreflang="zh"] {
+    font-weight: bold;
+    color: var(--md-accent-fg-color);
+}
+
 /* The current page links to itself without a filename. Match its active list item
    because active links also mark headings as the reader scrolls. */
 html:not(:has(link[rel="canonical"][href$=".zh-CN/"])) .md-nav__item:has(> a[href$=".zh-CN/"]),

@@ -1,6 +1,6 @@
 # MiniMind arithmetic lab
 
-[简体中文](minimind_arithmetic.zh-CN.md) · **[Open the notebook in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)** · [720 problems](https://huggingface.co/datasets/zengarden/tinyexp-minimind-arithmetic) · [MiniMind basics](minimind.md)
+**[Open the notebook in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)** · [720 problems](https://huggingface.co/datasets/zengarden/tinyexp-minimind-arithmetic) · [MiniMind basics](minimind.md)
 
 [MiniMind](https://github.com/jingyaogong/minimind) is a small language model by Jingyao Gong and contributors. Can it learn to reply with just a number before it learns to add? Start in Colab, [ask one question locally](#ask-one-question-locally), then [run the full GPU comparison](#reproduce-the-benchmark).
 

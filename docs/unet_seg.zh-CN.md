@@ -1,12 +1,12 @@
 # 用 U-Net 做语义分割
 
-[English](unet_seg.md) · [单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/unet_seg_exp.py) · [U-Net 论文](https://arxiv.org/abs/1505.04597)
+[单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/unet_seg_exp.py) · [U-Net 论文](https://arxiv.org/abs/1505.04597)
 
 **一根只有 3 像素宽的细条，分辨率连续减半两次后，还能找回它的边界吗？** 试着让 U-Net 给每个像素标上背景、圆盘或细条，再关掉跳跃连接，看看哪些像素容易分错。
 
 ## 在 CPU 上跑两组对照
 
-在[源码仓库](getting-started.md#from-source)根目录运行。已安装依赖时跳过第一行。默认离线生成数据，双线程 CPU 每组约 17 秒。
+在[源码仓库](getting-started.zh-CN.md#from-source)根目录运行。已安装依赖时跳过第一行。默认离线生成数据，双线程 CPU 每组约 17 秒。
 
 ```bash
 python -m pip install -e ".[pytorch]"
@@ -47,9 +47,11 @@ python -m tinyexp.examples.unet_seg_exp mode=eval
 python -m tinyexp.examples.unet_seg_exp mode=eval exp_name=no_skip
 ```
 
+<a id="segment-building-facades-on-one-gpu"></a>
+
 ## 在单卡上分割建筑立面
 
-这里把 [pix2pix](pix2pix.md) 的任务反过来，从左半张照片预测右半张标注图中的 12 类像素。使用支持 CUDA 的 PyTorch。首次下载约 30 MB，已有数据时把 `work` 设为 `facades/` 的上级目录，跳过创建目录和下载两行。
+这里把 [pix2pix](pix2pix.zh-CN.md) 的任务反过来，从左半张照片预测右半张标注图中的 12 类像素。使用支持 CUDA 的 PyTorch。首次下载约 30 MB，已有数据时把 `work` 设为 `facades/` 的上级目录，跳过创建目录和下载两行。
 
 ```bash
 work=/tmp/tinyexp-facades

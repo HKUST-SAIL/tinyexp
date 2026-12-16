@@ -1,6 +1,6 @@
 # Teach a small language model to follow instructions
 
-[简体中文](minimind.zh-CN.md) · [Arithmetic lab in Colab](minimind_arithmetic.md) · [Compare replies on CPU](#compare-replies-on-cpu) · [Train from one SFT checkpoint](#branch-from-one-sft-checkpoint)
+[Arithmetic lab in Colab](minimind_arithmetic.md) · [Compare replies on CPU](#compare-replies-on-cpu) · [Train from one SFT checkpoint](#branch-from-one-sft-checkpoint)
 
 [MiniMind](https://github.com/jingyaogong/minimind) is a small language model by Jingyao Gong and contributors. Its base model has learned to continue text. How do we teach it to answer a question in the format we ask for? One way is to show it conversations with good answers. This is called **supervised fine-tuning (SFT)**.
 

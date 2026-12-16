@@ -1,6 +1,6 @@
 # 从零训练小型语言模型 MiniMind，让它练习续写
 
-[English](minimind_pretrain.md) · [实验代码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/minimind/minimind_pretrain_exp.py) · [上游实现](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98)
+[实验代码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/minimind/minimind_pretrain_exp.py) · [上游实现](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98)
 
 **看到“太阳从东方”，你会接着写什么？** 你可能会想到“升起”。语言模型也在做类似的预测。它每次猜下一个文字片段，把猜出的片段接到末尾，再继续猜。
 

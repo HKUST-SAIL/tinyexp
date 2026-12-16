@@ -1,6 +1,6 @@
 # From 1,000 steps to one: what changes on CIFAR-10?
 
-[简体中文](sampling.zh-CN.md) · [Generate images in Colab](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb) · [Hugging Face weights](https://huggingface.co/zengarden/tinyexp-cifar10)
+[Generate images in Colab](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb) · [Hugging Face weights](https://huggingface.co/zengarden/tinyexp-cifar10)
 
 In Colab, select **Runtime > Run all**. Keep the seed fixed and change the number of steps in **Generate images**. The CPU demo downloads the pretrained models, not the dataset. Enable `include_ddpm` to add the slower 1,000-step sampler.
 

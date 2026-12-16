@@ -1,6 +1,6 @@
 # Pretrain a character GPT on CPU
 
-[简体中文](tiny_gpt.zh-CN.md) · [Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/tiny_gpt_exp.py)
+[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/tiny_gpt_exp.py)
 
 **What comes after `Alic`?** Train a small GPT on the first eleven chapters of *Alice's Adventures in Wonderland* and watch it learn to spell. It learns to continue text. It has never been trained to answer questions.
 

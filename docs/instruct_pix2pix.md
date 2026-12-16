@@ -2,6 +2,8 @@
 
 InstructPix2Pix edits a photo given an instruction. Try “Make the photo black and white” or “Give the photo a warm sepia tone” on the same image, then compare the pretrained model and a small LoRA adapter.
 
+To specify where the windows, walls and doors go with a color label map, try [generating a facade with pix2pix](pix2pix.md).
+
 ## Try the four edits
 
 From the [TinyExp source environment](getting-started.md#from-source), use one CUDA GPU:

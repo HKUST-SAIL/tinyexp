@@ -1,12 +1,12 @@
 # 用 CLIP 做图文检索
 
-[English](clip.md) · [单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/clip_exp.py) · [CLIP 论文](https://arxiv.org/abs/2103.00020)
+[单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/clip_exp.py) · [CLIP 论文](https://arxiv.org/abs/2103.00020)
 
 **见过蓝色圆形和红色三角形，模型能找到蓝色三角形吗？** 我们从训练集中拿走 `blue triangle` 等 6 个组合，看看模型能否把学过的颜色和形状重新组合起来。
 
 ## 先找蓝色三角形
 
-在[源码仓库](getting-started.md#from-source)根目录运行。已安装依赖时跳过第一行。程序在本地画图，无需下载数据或预训练权重。
+在[源码仓库](getting-started.zh-CN.md#from-source)根目录运行。已安装依赖时跳过第一行。程序在本地画图，无需下载数据或预训练权重。
 
 ```bash
 python -m pip install -e ".[pytorch]"

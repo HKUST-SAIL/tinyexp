@@ -1,5 +1,7 @@
 # TinyExp
 
+[简体中文](index.zh-CN.md)
+
 Train a PyTorch model, change one setting and compare the results. Each experiment keeps its commands, configuration and training loop in one Python file.
 
 **[Start with MNIST](getting-started.md#install-and-run-mnist)** · [Browse by topic](#browse-by-topic) · [All experiments by hardware](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
@@ -10,25 +12,25 @@ Train a PyTorch model, change one setting and compare the results. Each experime
 
 <div class="grid cards" markdown>
 
--   **[CLIP](clip.md)** · 8 s · [中文](clip.zh-CN.md)
+-   **[CLIP](clip.md)** · 8 s
 
     [![CLIP ranks the blue triangle first, ahead of a green triangle and a blue circle.](assets/preview-clip.png)](clip.md)
 
     Can it find a blue triangle after seeing blue circles and red triangles?
 
--   **[Gaussian splatting](gaussian_splat.md)** · 10 s · [中文](gaussian_splat.zh-CN.md)
+-   **[Gaussian splatting](gaussian_splat.md)** · 10 s
 
     [![Four new views rendered by the trained model.](assets/preview-duck.png)](gaussian_splat.md)
 
     Can 96 colored blobs render a duck from four new angles?
 
--   **[U-Net](unet_seg.md)** · 17 s · [中文](unet_seg.zh-CN.md)
+-   **[U-Net](unet_seg.md)** · 17 s
 
     [![Input, truth, predictions without and with skips, and remaining errors in red.](assets/preview-unet.png)](unet_seg.md)
 
     Can U-Net trace a three-pixel-wide bar without skip connections?
 
--   **[Tiny GPT](tiny_gpt.md)** · 35 s · [中文](tiny_gpt.zh-CN.md)
+-   **[Tiny GPT](tiny_gpt.md)** · 35 s
 
     [![The model assigns 96.38% probability to e after Alic with 64 characters of context.](assets/preview-tiny-gpt.svg)](tiny_gpt.md)
 
@@ -38,11 +40,11 @@ Train a PyTorch model, change one setting and compare the results. Each experime
 
 ## Browse by topic
 
-- **Computer vision** — Classify [digits](getting-started.md#read-the-results) or [shapes](getting-started.md#try-resnet-50-without-imagenet), then [label every pixel](unet_seg.md). Explore [DINOv1 without labels](dinov1.md) or [DeiT-S on ImageNet](vit_tp.md).
-- **Language models** — [Predict the next character with Tiny GPT](tiny_gpt.md). Then [train MiniMind, a small base language model, to continue text](minimind_pretrain.md), [teach it to follow instructions](minimind.md) and [reward correct answers to addition problems](minimind_arithmetic.md).
-- **Images and text** — [Retrieve an image with CLIP](clip.md) or [edit one with InstructPix2Pix](instruct_pix2pix.md).
-- **Image and video generation** — [Compare DDPM, Flow Matching and MeanFlow](sampling.md), [turn labels into a facade](pix2pix.md) or [teach Wan a motion](wan21.md).
-- **3D reconstruction** — Compare [Gaussian splats](gaussian_splat.md) with a [triangle mesh](mesh_fit.md) fitted from multiple views.
+- **Image Understanding** — Can a model recognize an object and trace its outline? Classify [digits](getting-started.md#read-the-results) or [shapes](getting-started.md#try-resnet-50-without-imagenet), then [label every pixel](unet_seg.md). Explore [DINOv1 without labels](dinov1.md) or [DeiT-S on ImageNet](vit_tp.md).
+- **Image and Video Generation** — How can a model turn noise into a picture or make a scene move? [Compare three methods for generating images](sampling.md), [turn a label map into a facade photo](pix2pix.md) or [teach Wan a motion](wan21.md).
+- **3D Vision** — Can you reconstruct an object from photos taken at different angles? Represent it with [Gaussian splats](gaussian_splat.md) or a [triangle mesh](mesh_fit.md), then view it from a new angle.
+- **Language Models** — How does a model go from finishing a sentence to answering a question? [Predict the next character with Tiny GPT](tiny_gpt.md). Then [train MiniMind, a small language model, to continue text](minimind_pretrain.md), [teach it to follow instructions](minimind.md) and [reward correct answers to addition problems](minimind_arithmetic.md).
+- **Vision and Language** — Can a model use a sentence to find or change a picture? [Retrieve an image with CLIP](clip.md) or [edit one with InstructPix2Pix](instruct_pix2pix.md).
 
 <a id="what-you-get"></a><a id="running-experiments"></a><a id="features"></a>
 

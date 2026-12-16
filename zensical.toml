@@ -8,18 +8,42 @@ repo_name = "HKUST-SAIL/tinyexp"
 edit_uri = "edit/main/docs/"
 copyright = 'Maintained by <a href="https://zengarden.com">zengarden</a>.'
 extra_css = ["stylesheets/navigation.css"]
-# Keep each translation immediately after its English page for the sidebar language switch.
+# The header language selector and sidebar both rely on adjacent English/Chinese pairs.
 nav = [
     { "Home" = "index.md" },
+    { "首页" = "index.zh-CN.md" },
     { "Getting Started" = "getting-started.md" },
+    { "快速入门" = "getting-started.zh-CN.md" },
     { "Experiments" = [
-        { "Computer vision" = [
+        { "Image Understanding" = [
             { "U-Net segmentation" = "unet_seg.md" },
             { "U-Net 语义分割" = "unet_seg.zh-CN.md" },
             { "Self-supervised DINOv1" = "dinov1.md" },
+            { "DINOv1 自监督学习" = "dinov1.zh-CN.md" },
             { "DeiT-S classification" = "vit_tp.md" },
+            { "DeiT-S 图像分类" = "vit_tp.zh-CN.md" },
         ] },
-        { "Language models" = [
+        { "Image and Video Generation" = [
+            { "Compare sampling methods" = "sampling.md" },
+            { "图像生成采样对比" = "sampling.zh-CN.md" },
+            { "DDPM" = "ddpm.md" },
+            { "DDPM 逐步去噪" = "ddpm.zh-CN.md" },
+            { "Flow Matching" = "flow_matching.md" },
+            { "Flow Matching 流匹配" = "flow_matching.zh-CN.md" },
+            { "Improved MeanFlow" = "meanflow.md" },
+            { "用 Improved MeanFlow 一步生成图片" = "meanflow.zh-CN.md" },
+            { "pix2pix facades" = "pix2pix.md" },
+            { "用 pix2pix 生成建筑立面" = "pix2pix.zh-CN.md" },
+            { "Wan 2.1 video LoRA" = "wan21.md" },
+            { "微调 Wan 2.1 视频生成模型" = "wan21.zh-CN.md" },
+        ] },
+        { "3D Vision" = [
+            { "Gaussian splatting" = "gaussian_splat.md" },
+            { "三维高斯泼溅" = "gaussian_splat.zh-CN.md" },
+            { "Mesh fitting with PyTorch3D" = "mesh_fit.md" },
+            { "用 PyTorch3D 拟合三维网格" = "mesh_fit.zh-CN.md" },
+        ] },
+        { "Language Models" = [
             { "Tiny GPT pretraining" = "tiny_gpt.md" },
             { "Tiny GPT 预训练" = "tiny_gpt.zh-CN.md" },
             { "Train MiniMind to continue text" = "minimind_pretrain.md" },
@@ -29,33 +53,25 @@ nav = [
             { "MiniMind arithmetic lab" = "minimind_arithmetic.md" },
             { "MiniMind 加法实验" = "minimind_arithmetic.zh-CN.md" },
         ] },
-        { "Images and text" = [
+        { "Vision and Language" = [
             { "CLIP retrieval" = "clip.md" },
             { "CLIP 图文检索" = "clip.zh-CN.md" },
             { "InstructPix2Pix editing" = "instruct_pix2pix.md" },
-        ] },
-        { "Image and video generation" = [
-            { "Compare sampling methods" = "sampling.md" },
-            { "图像生成采样对比" = "sampling.zh-CN.md" },
-            { "DDPM" = "ddpm.md" },
-            { "Flow Matching" = "flow_matching.md" },
-            { "Improved MeanFlow" = "meanflow.md" },
-            { "pix2pix facades" = "pix2pix.md" },
-            { "Wan 2.1 video LoRA" = "wan21.md" },
-        ] },
-        { "3D reconstruction" = [
-            { "Gaussian splatting" = "gaussian_splat.md" },
-            { "三维高斯泼溅" = "gaussian_splat.zh-CN.md" },
-            { "Mesh fitting with PyTorch3D" = "mesh_fit.md" },
+            { "InstructPix2Pix 指令图像编辑" = "instruct_pix2pix.zh-CN.md" },
         ] },
     ] },
     { "Running Modes" = "running-modes.md" },
+    { "运行方式与环境要求" = "running-modes.zh-CN.md" },
     { "Philosophy" = "philosophy.md" },
+    { "设计理念" = "philosophy.zh-CN.md" },
     { "Modules" = "modules.md" },
+    { "模块与接口" = "modules.zh-CN.md" },
     { "Coding Agents" = "coding-agents.md" },
+    { "使用编程助手" = "coding-agents.zh-CN.md" },
 ]
 
 [project.theme]
+custom_dir = "overrides"
 variant = "modern"
 features = ["navigation.sections"]
 icon.repo = "fontawesome/brands/github"

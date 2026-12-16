@@ -5,7 +5,7 @@
 <p align="center">
   <a href="README.md">English</a> ·
   <a href="#用两个-cpu-示例快速上手"><b>快速上手</b></a> ·
-  <a href="https://hkust-sail.github.io/tinyexp/">文档</a> ·
+  <a href="https://hkust-sail.github.io/tinyexp/index.zh-CN/">中文文档</a> ·
   <a href="#从-cpu-到多卡训练">多卡训练</a>
 </p>
 
@@ -57,10 +57,10 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 ```
 
 <p align="center">
-  <a href="docs/getting-started.md#read-the-results"><img src="docs/assets/mnist-before-after.png" width="520" alt="同样训练三轮，学习率为零时，模型把五个数字都猜成了 0。使用默认学习率时，它认出了 7、2、1、0 和 4。"></a>
+  <a href="docs/getting-started.zh-CN.md#read-the-results"><img src="docs/assets/mnist-before-after.png" width="520" alt="同样训练三轮，学习率为零时，模型把五个数字都猜成了 0。使用默认学习率时，它认出了 7、2、1、0 和 4。"></a>
 </p>
 
-对比 `output/mnist_exp/log.txt` 和 `output/mnist_frozen/log.txt` 中最后一条 `eval_metric`。实测训练三轮后，模型在 10,000 张测试图上的准确率达到 **98.83%**。学习率为零时，准确率一直停留在 **8.42%**。[查看逐轮结果](docs/getting-started.md#read-the-results) · [读训练循环](tinyexp/examples/mnist_exp.py)
+对比 `output/mnist_exp/log.txt` 和 `output/mnist_frozen/log.txt` 中最后一条 `eval_metric`。实测训练三轮后，模型在 10,000 张测试图上的准确率达到 **98.83%**。学习率为零时，准确率一直停留在 **8.42%**。[查看逐轮结果](docs/getting-started.zh-CN.md#read-the-results) · [读训练循环](tinyexp/examples/mnist_exp.py)
 
 <a name="pick-a-task"></a><a name="example-experiments"></a><a name="run-a-recipe"></a><a name="运行示例"></a><a name="recipes-by-task"></a><a name="which-recipe-should-i-try"></a><a name="从哪个示例开始"></a><a name="three-experiments-to-explore"></a><a name="三个值得动手试的实验"></a><a name="按任务查找示例"></a>
 
@@ -68,10 +68,10 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 
 <a name="option-b-run-the-bundled-example-from-source-for-development"></a>
 
-[从源码安装](docs/getting-started.md#from-source)即可体验最新实验，包括 CLIP、U-Net 和 Tiny GPT。安装完成后，这三个实验都能在 CPU 上离线运行。
+[从源码安装](docs/getting-started.zh-CN.md#from-source)即可体验最新实验，包括 CLIP、U-Net 和 Tiny GPT。安装完成后，这三个实验都能在 CPU 上离线运行。
 
-- <a name="image-classification"></a><a name="self-supervised-learning"></a>**从图像分类到像素分割**。先[用 ResNet 分类几何图形](docs/getting-started.md#try-resnet-50-without-imagenet)，再[关闭 U-Net 的跳跃连接](docs/unet_seg.zh-CN.md)，看看模型还能否分清 3 像素宽的细条。
-- <a name="image-editing"></a>**从图文检索到图片编辑**。训练时没见过蓝色三角形，[CLIP 还能找到它吗](docs/clip.zh-CN.md)？接下来试试[用一句话修改照片](docs/instruct_pix2pix.md)。
+- <a name="image-classification"></a><a name="self-supervised-learning"></a>**从图像分类到像素分割**。先[用 ResNet 分类几何图形](docs/getting-started.zh-CN.md#try-resnet-50-without-imagenet)，再[关闭 U-Net 的跳跃连接](docs/unet_seg.zh-CN.md)，看看模型还能否分清 3 像素宽的细条。
+- <a name="image-editing"></a>**从图文检索到图片编辑**。训练时没见过蓝色三角形，[CLIP 还能找到它吗](docs/clip.zh-CN.md)？接下来试试[用一句话修改照片](docs/instruct_pix2pix.zh-CN.md)。
 - <a name="language-model-pretraining"></a><a name="language-model-fine-tuning-and-alignment"></a>**从续写到算术**。先[用《爱丽丝梦游仙境》训练 Tiny GPT](docs/tiny_gpt.zh-CN.md)，再[在 Colab 修改 MiniMind 的奖励](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)。[实测中](docs/minimind_arithmetic.zh-CN.md#arithmetic-benchmark)，监督微调后的 MiniMind 每次都只回答一个整数，128 道加法却只算对了 20 道。接着用 PPO 或 GRPO 训练，都能答对 33 道。哪类题还是难倒了它？
 
 <p align="center">
@@ -84,13 +84,13 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
   <a href="docs/sampling.zh-CN.md"><img src="docs/assets/cifar10-cars.png" width="520" alt="从同一批噪声生成 CIFAR-10 汽车，从上到下依次是 DDPM 1,000 步、Flow Matching 32 步、Improved MeanFlow 5 步和 1 步。"></a>
 </p>
 
-- <a name="video-generation"></a>**从图像到视频**。[用四段短视频微调 Wan 2.1](docs/wan21.md)。看左上角的训练样例，圆盘一路向右滑。这次实验中，微调后生成的圆盘变小了，却几乎没有向右移动。
+- <a name="video-generation"></a>**从图像到视频**。[用四段短视频微调 Wan 2.1](docs/wan21.zh-CN.md)。看左上角的训练样例，圆盘一路向右滑。这次实验中，微调后生成的圆盘变小了，却几乎没有向右移动。
 
 <p align="center">
-  <a href="docs/wan21.md"><img src="docs/assets/wan-lora-comparison.gif" width="520" alt="训练样例中的圆盘向右滑动。原始模型和 LoRA 微调 30 步、300 步后生成的圆盘都几乎静止。"></a>
+  <a href="docs/wan21.zh-CN.md"><img src="docs/assets/wan-lora-comparison.gif" width="520" alt="训练样例中的圆盘向右滑动。原始模型和 LoRA 微调 30 步、300 步后生成的圆盘都几乎静止。"></a>
 </p>
 
-[按主题查找](docs/index.md#browse-by-topic) · [按硬件和耗时选择实验](tinyexp/examples/README.md)
+[按主题查找](docs/index.zh-CN.md#browse-by-topic) · [按硬件和耗时选择实验](tinyexp/examples/README.md)
 
 ## 从 CPU 到多卡训练
 
@@ -104,14 +104,14 @@ python -m tinyexp.examples.mnist_exp accelerator_cfg.accelerator=ddp ray_cfg.ray
 torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerator_cfg.accelerator=ddp exp_name=mnist_torchrun_ddp
 ```
 
-<a name="common-commands"></a><a name="run-and-inspect-an-experiment"></a>[评估检查点](docs/getting-started.md#run-and-inspect-an-experiment) · [选择启动方式](docs/running-modes.md#mode-matrix) · [多节点训练](docs/running-modes.md#static-ray-cluster)
+<a name="common-commands"></a><a name="run-and-inspect-an-experiment"></a>[评估检查点](docs/getting-started.zh-CN.md#run-and-inspect-an-experiment) · [选择启动方式](docs/running-modes.zh-CN.md#mode-matrix) · [多节点训练](docs/running-modes.zh-CN.md#static-ray-cluster)
 
 <a name="documentation"></a>
 
 ## 文档
 
-- <a name="why-tinyexp"></a><a name="how-it-works"></a>[编写实验](docs/getting-started.md#how-it-works) · <a name="design-philosophy"></a>[设计理念](docs/philosophy.md) · [API 参考](docs/modules.md)
-- <a name="choose-how-workers-are-created"></a>[环境配置](docs/running-modes.md#common-requirements) · [Redis 与实验追踪](docs/running-modes.md#optional-services) · <a name="codex-skill"></a>[编程智能体](docs/coding-agents.md#use-the-tinyexp-agent-skill)
+- <a name="why-tinyexp"></a><a name="how-it-works"></a>[编写实验](docs/getting-started.zh-CN.md#how-it-works) · <a name="design-philosophy"></a>[设计理念](docs/philosophy.zh-CN.md) · [API 参考](docs/modules.zh-CN.md)
+- <a name="choose-how-workers-are-created"></a>[环境配置](docs/running-modes.zh-CN.md#common-requirements) · [Redis 与实验追踪](docs/running-modes.zh-CN.md#optional-services) · <a name="codex-skill"></a>[编程智能体](docs/coding-agents.zh-CN.md#use-the-tinyexp-agent-skill)
 - <a name="development"></a><a name="contributing"></a>[参与贡献](CONTRIBUTING.md) · [构建与发布](CONTRIBUTING.md#build-and-release) · <a name="license"></a>[MIT 许可证](LICENSE)
 
 <p align="center">

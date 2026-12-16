@@ -1,12 +1,14 @@
 # 怎样教一个小型语言模型按要求回答问题？
 
-[English](minimind.md) · [用 Colab 做加法实验](minimind_arithmetic.zh-CN.md) · [上游代码](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98) · [上游权重](https://huggingface.co/jingyaogong/minimind-3-pytorch/tree/edba70ec15e06bc4280fbb96ac3383d73a7eab91)
+[用 Colab 做加法实验](minimind_arithmetic.zh-CN.md) · [上游代码](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98) · [上游权重](https://huggingface.co/jingyaogong/minimind-3-pytorch/tree/edba70ec15e06bc4280fbb96ac3383d73a7eab91)
 
 [MiniMind](https://github.com/jingyaogong/minimind) 是 Jingyao Gong 和其他贡献者开发的小型语言模型。它的基础模型已经练习过续写文章。怎样让它看懂问题，还能按指定格式回答？一种办法是给它看示范对话，让它模仿其中的好回答。这叫**监督微调（SFT）**。
 
 下面先用 CPU 比较微调前后两个公开模型的回答。如果想了解基础模型怎样学习续写，也可以[用一张显卡从零训练它](minimind_pretrain.zh-CN.md)。
 
 **如果要求只回答一个数字，模型答对了还写了解释，算成功吗？** 在这个实验里，算术正确和遵守格式是两件事。先在 CPU 上看看模型实际说了什么，再决定怎样教它。
+
+<a id="compare-replies-on-cpu"></a>
 
 ## 先用 CPU 问三个问题
 
@@ -68,7 +70,18 @@ python -m tinyexp.examples.minimind.minimind_grpo_exp model_cfg.pretrain_path="$
 python -m scripts.compare_minimind "$SFT" ./output/from_sft_dpo/last.ckpt ./output/from_sft_ppo/last.ckpt ./output/from_sft_grpo/last.ckpt
 ```
 
-也可以[训练并合并 LoRA 适配器](minimind.md#train-and-merge-a-lora-adapter)。只加载可信来源的检查点。
+<a id="train-and-merge-a-lora-adapter"></a>
+
+### 只训练少量参数，再把它们合并到模型中
+
+如果想保留原模型的权重，可以训练一小组额外的参数来调整回答。这组参数叫作低秩适配器（LoRA）。在上面做 SFT 的环境里，先用内置的 4 条对话训练适配器，再用 CPU 将它合并到基础模型中。
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_lora_exp launcher=mp
+python -m tinyexp.examples.minimind.minimind_lora_exp mode=merge resume_from=./output/minimind_lora_exp/last.ckpt
+```
+
+`last.ckpt` 保存适配器和训练状态，同一目录中的 `merged.pth` 保存合并后的完整模型权重。训练和合并时要使用相同的基础权重和 LoRA 配置。只加载可信来源的检查点。
 
 ## 权重变了，回答为什么没变？
 
@@ -87,6 +100,8 @@ python -m scripts.compare_minimind --strip-empty-think ./output/minimind_sft_exp
 | 用一句话解释下雨 | 重复 `雨水`（48 token，截断） | 没有解释原因 |
 
 这三道题里，改动输入模板比几次参数更新更明显地改变了贪心回答。这个观察不能推广到其他模型或任务，也不能说明删掉标记总是更好。
+
+<a id="what-did-the-runs-cost"></a>
 
 ## 单卡实测成本
 

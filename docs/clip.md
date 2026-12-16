@@ -1,6 +1,6 @@
 # Image–text retrieval with CLIP
 
-[简体中文](clip.zh-CN.md) · [Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/clip_exp.py) · [CLIP paper](https://arxiv.org/abs/2103.00020)
+[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/clip_exp.py) · [CLIP paper](https://arxiv.org/abs/2103.00020)
 
 **Can a model find a blue triangle after seeing blue circles and red triangles?** Hold back six combinations, including `blue triangle`, and see whether the model can put familiar colors and shapes together in new ways.
 
