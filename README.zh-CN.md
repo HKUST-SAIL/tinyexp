@@ -1,20 +1,40 @@
 <a name="tinyexp"></a>
 
-# TinyExp · 单文件 PyTorch 实验
+<h1 align="center">TinyExp · 单文件 PyTorch 实验</h1>
 
-[English](README.md) · 简体中文
+<p align="center">
+  <a href="README.md">English</a> · 简体中文 &nbsp; | &nbsp;
+  <a href="#用两个-cpu-示例快速上手"><b>快速上手</b></a> ·
+  <a href="https://hkust-sail.github.io/tinyexp/">文档站点</a> ·
+  <a href="#从-cpu-到多卡训练">多卡训练</a>
+</p>
 
-TinyExp 致力于成为一部可以动手运行的深度学习实验百科。每个实验的命令、配置和训练循环都在一个 Python 文件里。先跑一次，再改一个参数，看看模型在没见过的数据上表现如何。
+TinyExp 是一部可以动手运行的深度学习实验百科。每个实验的命令、配置和训练循环都在**一个 Python 文件**里。
 
-**[全部实验与硬件要求](tinyexp/examples/README.md)** · [按主题查找](docs/index.md#browse-by-topic) · [文档站点](https://hkust-sail.github.io/tinyexp/) · [多卡训练](#从-cpu-到多卡训练)
+<p align="center">
+  <b>精选实验</b> · <a href="tinyexp/examples/README.md">查看全部实验 →</a>
+</p>
 
-<a name="reconstruct-a-3d-duck-on-your-cpu"></a><a name="在-cpu-上重建一只-3d-小鸭"></a><a name="重建一只-3d-小鸭"></a><a name="3d-reconstruction"></a>
+<p align="center">
+  <a href="docs/unet_seg.zh-CN.md"><img src="docs/assets/readme-unet.png" width="23%" alt="U-Net 分割 CMP 建筑立面照片（Tyleček 和 Šára，CC BY-SA 3.0）"></a>
+  <a href="docs/tiny_gpt.zh-CN.md"><img src="docs/assets/readme-gpt.png" width="23%" alt="给定前 64 个字符，Tiny GPT 预测 Alic 后面是 e 的概率为 96.38%"></a>
+  <a href="docs/clip.zh-CN.md"><img src="docs/assets/readme-clip.png" width="23%" alt="CLIP 根据文字找出蓝色三角形"></a>
+  <a href="docs/sampling.zh-CN.md"><img src="docs/assets/readme-ddpm.png" width="23%" alt="DDPM 在 CIFAR-10 上生成的汽车和小狗"></a>
+</p>
 
-## 换个没见过的角度，模型还能画出这只小鸭吗？
+## 用两个 CPU 示例快速上手
 
-[![左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯逐渐还原四个新视角的过程。](docs/assets/gaussian-splat-training.gif)](docs/gaussian_splat.zh-CN.md)
+<a name="reconstruct-a-3d-duck-on-your-cpu"></a><a name="重建一只-3d-小鸭"></a><a name="3d-reconstruction"></a><a name="换个没见过的角度模型还能画出这只小鸭吗"></a>
 
-左侧是四张训练图，右侧展示 96 个三维高斯如何逐渐还原四个新视角。在全新的 Python 环境和可写目录中运行下面两条命令，推荐 Python 3.12。安装包已包含图片，训练可以离线完成，**CPU 实测约 10 秒**。
+### 在 CPU 上重建一只 3D 小鸭
+
+<p align="center">
+  <a href="docs/gaussian_splat.zh-CN.md"><img src="docs/assets/gaussian-splat-training.gif" width="604" alt="左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯逐渐还原四个新视角的过程。"></a>
+</p>
+
+**换个没见过的角度，模型还能画出这只小鸭吗？** 左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯重建的四个新视角。留意鸭嘴是怎样逐渐成形的。
+
+在全新的 Python 环境和可写目录中运行下面两条命令，推荐 Python 3.12。安装包已包含图片，训练可以离线完成，**CPU 实测约 10 秒**。
 
 ```bash
 python -m pip install "tinyexp[pytorch]>=0.2.3"
@@ -27,7 +47,7 @@ python -m tinyexp.examples.gaussian_splat_exp
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="cpu-quickstart"></a><a name="cpu-快速开始"></a><a name="try-mnist-on-cpu"></a><a name="在-cpu-上试跑-mnist"></a><a name="用-mnist-识别手写数字"></a><a name="第一个实验识别手写数字"></a><a name="改一个参数"></a>
 
-## 在 MNIST 上改一个参数
+### 在 MNIST 上改一个参数
 
 **把学习率设为零，模型还能学会认数字吗？** 沿用上面的环境，用单个 CPU 进程训练两次。第一次会下载 MNIST。第二次用 `exp_name=mnist_frozen` 将结果分开保存。
 
@@ -36,7 +56,9 @@ python -m tinyexp.examples.mnist_exp launcher=mp
 python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 exp_name=mnist_frozen
 ```
 
-[![训练前，模型把五个数字都猜成了 0。训练后，它认出了 7、2、1、0 和 4。](docs/assets/mnist-before-after.png)](docs/getting-started.md#read-the-results)
+<p align="center">
+  <a href="docs/getting-started.md#read-the-results"><img src="docs/assets/mnist-before-after.png" width="440" alt="训练前，模型把五个数字都猜成了 0。训练后，它认出了 7、2、1、0 和 4。"></a>
+</p>
 
 对比 `output/mnist_exp/log.txt` 和 `output/mnist_frozen/log.txt` 中最后一条 `eval_metric`。实测训练三轮后，模型在 10,000 张测试图上的准确率达到 **98.83%**。学习率为零时，准确率一直停留在 **8.42%**。[查看逐轮结果](docs/getting-started.md#read-the-results) · [读训练循环](tinyexp/examples/mnist_exp.py)
 
@@ -50,12 +72,21 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 
 - <a name="image-classification"></a><a name="self-supervised-learning"></a>**从图像分类到像素分割**。先[用 ResNet 分类几何图形](docs/getting-started.md#try-resnet-50-without-imagenet)，再[关闭 U-Net 的跳跃连接](docs/unet_seg.zh-CN.md)，看看模型还能否分清 3 像素宽的细条。
 - <a name="image-editing"></a>**从图文检索到图片编辑**。训练时没见过蓝色三角形，[CLIP 还能找到它吗](docs/clip.zh-CN.md)？接下来试试[用一句话修改照片](docs/instruct_pix2pix.md)。
-- <a name="language-model-pretraining"></a><a name="language-model-fine-tuning-and-alignment"></a>**从续写到算术**。先[用《爱丽丝梦游仙境》训练 Tiny GPT](docs/tiny_gpt.zh-CN.md)，再[在 Colab 修改 MiniMind 的奖励](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)。[一次实测中](docs/minimind_arithmetic.zh-CN.md#arithmetic-benchmark)，模型对 128 道题都只回答了整数，却只算对 20 道。
-- <a name="image-generation"></a><a name="video-generation"></a>**从噪声到图像**。[对比 DDPM、Flow Matching 和 MeanFlow](docs/sampling.zh-CN.md)，看看采样从 1,000 步缩到 32 步、5 步和 1 步，画面有什么变化。[在 Colab 直接生成图片](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb)
+- <a name="language-model-pretraining"></a><a name="language-model-fine-tuning-and-alignment"></a>**从续写到算术**。先[用《爱丽丝梦游仙境》训练 Tiny GPT](docs/tiny_gpt.zh-CN.md)，再[在 Colab 修改 MiniMind 的奖励](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)。[实测中](docs/minimind_arithmetic.zh-CN.md#arithmetic-benchmark)，监督微调后的 MiniMind 每次都只回答一个整数，128 道加法却只算对了 20 道。接着用 PPO 或 GRPO 训练，都能答对 33 道。哪类题还是难倒了它？
 
-[![上排是 DDPM 采样 1,000 步生成的汽车，下排是 Flow Matching 采样 32 步的结果。](docs/assets/cifar10-cars.png)](docs/flow_matching.md#cifar-10-results)
+<p align="center">
+  <a href="docs/minimind_arithmetic.zh-CN.md#arithmetic-benchmark"><img src="docs/assets/minimind-arithmetic.png" width="520" alt="MiniMind 的提升主要来自不进位的加法。PPO 和 GRPO 都算对了 128 道题中的 33 道。"></a>
+</p>
 
-[更多主题，包括三维重建与视频生成](docs/index.md#browse-by-topic) · [按硬件和耗时选择实验](tinyexp/examples/README.md)
+- <a name="image-generation"></a>**从噪声到图像**。[对比 DDPM、Flow Matching 和 MeanFlow](docs/sampling.zh-CN.md)，看看采样从 1,000 步缩到 32 步、5 步和 1 步，画面有什么变化。[在 Colab 直接生成图片](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb)
+
+<p align="center">
+  <a href="docs/flow_matching.md#cifar-10-results"><img src="docs/assets/cifar10-cars.png" width="520" alt="上排是 DDPM 采样 1,000 步生成的汽车，下排是 Flow Matching 采样 32 步的结果。"></a>
+</p>
+
+- <a name="video-generation"></a>**从图像到视频**。[用四段短视频微调 Wan 2.1](docs/wan21.md)。生成的圆盘变小了，它学会向右滑动了吗？
+
+[按主题查找](docs/index.md#browse-by-topic) · [按硬件和耗时选择实验](tinyexp/examples/README.md)
 
 ## 从 CPU 到多卡训练
 
@@ -79,5 +110,7 @@ torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerato
 - <a name="choose-how-workers-are-created"></a>[环境配置](docs/running-modes.md#common-requirements) · [Redis 与实验追踪](docs/running-modes.md#optional-services) · <a name="codex-skill"></a>[编程智能体](docs/coding-agents.md#use-the-tinyexp-agent-skill)
 - <a name="development"></a><a name="contributing"></a>[参与贡献](CONTRIBUTING.md) · [构建与发布](CONTRIBUTING.md#build-and-release) · <a name="license"></a>[MIT 许可证](LICENSE)
 
-[![main 分支构建状态](https://github.com/HKUST-SAIL/tinyexp/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/HKUST-SAIL/tinyexp/actions/workflows/main.yml)
-[![main 分支覆盖率](https://codecov.io/gh/HKUST-SAIL/tinyexp/branch/main/graph/badge.svg)](https://codecov.io/gh/HKUST-SAIL/tinyexp)
+<p align="center">
+  <a href="https://github.com/HKUST-SAIL/tinyexp/actions/workflows/main.yml"><img src="https://github.com/HKUST-SAIL/tinyexp/actions/workflows/main.yml/badge.svg?branch=main" alt="main 分支构建状态"></a>
+  <a href="https://codecov.io/gh/HKUST-SAIL/tinyexp"><img src="https://codecov.io/gh/HKUST-SAIL/tinyexp/branch/main/graph/badge.svg" alt="main 分支覆盖率"></a>
+</p>
