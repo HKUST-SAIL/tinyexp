@@ -116,6 +116,7 @@ python -m tinyexp.examples.gaussian_splat_exp
 | <a name="image-classification"></a>图像分类 | 从 [MNIST 手写数字](#try-mnist-on-cpu)或[用 ResNet-50 分类几何图形](docs/getting-started.md#try-resnet-50-without-imagenet)开始。完整 ImageNet 实验中，[DeiT-S 的 Top-1 准确率为 79.84%](docs/vit_tp.md#cross-check-record)，用 8 张 H200 以 DDP 从零训练了 17 小时 56 分钟。 | 数字和几何图形用 CPU；ImageNet 用 GPU |
 | <a name="self-supervised-learning"></a>自监督学习 | 用无标签图像[预训练 DINOv1](docs/dinov1.md)，再用有标签样本评估冻结后的特征。 | 几何图形用 CPU；ImageNet 用 CUDA GPU |
 | 图文检索 | [从零训练小型 CLIP](docs/clip.zh-CN.md)。见过蓝色圆形和红色三角形，模型能找到蓝色三角形吗？ | CPU 或单张 CUDA GPU，离线运行 |
+| 语义分割 | [对比有无跳跃连接的 U-Net](docs/unet_seg.zh-CN.md)，看看它能否分清只有 3 像素宽的细条边界。 | CPU 离线生成图形，或单张 CUDA GPU 训练 Facades |
 | <a name="image-generation"></a>图像生成 | [对比 CIFAR-10 上的 DDPM 和 Flow Matching](docs/flow_matching.md#cifar-10-results)：相同 U-Net 和训练预算，采样分别为 1,000 步去噪和 32 步欧拉积分。想试一步或五步采样，选 [Improved MeanFlow](docs/meanflow.md)。 | 几何图形用 CPU；CIFAR-10 用一张 CUDA GPU（实测 RTX 4080） |
 | <a name="image-editing"></a>图像编辑 | 用 [pix2pix](docs/pix2pix.md#reproduce-the-published-generator-output) 把建筑立面标签图变成照片，或用 [InstructPix2Pix LoRA](docs/instruct_pix2pix.md) 按文字指令编辑照片。 | pix2pix 演示用 CPU；LoRA 用一张 CUDA GPU |
 | <a name="language-model-pretraining"></a>语言模型预训练 | 用《爱丽丝梦游仙境》[从零训练 Tiny GPT](docs/tiny_gpt.zh-CN.md)。把前文从 8 个字符扩展到 64 个，能更准确地预测下一个字符吗？ | 从源码安装后可用 CPU 离线运行，实测约 35 秒 |

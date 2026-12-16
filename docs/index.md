@@ -9,6 +9,7 @@ New to TinyExp? [Train MNIST on CPU](getting-started.md#install-and-run-mnist). 
 | Train on CPU | [Classify MNIST digits](getting-started.md#install-and-run-mnist) or [try ResNet-50 on bundled shapes](getting-started.md#try-resnet-50-without-imagenet) |
 | Learn features from unlabeled images | [Pretrain DINOv1 and evaluate the frozen teacher with a linear probe](dinov1.md) |
 | Match images and text | [Train CLIP on colored shapes](clip.md) and search for unseen combinations · [中文教程](clip.zh-CN.md) |
+| Label each pixel | [Compare U-Net predictions with and without skip connections](unet_seg.md) on shapes and building facades · [中文教程](unet_seg.zh-CN.md) |
 | Pretrain a language model | [Train a character GPT offline on CPU](tiny_gpt.md) and compare short and long contexts · [中文教程](tiny_gpt.zh-CN.md) |
 | Fine-tune or align a language model | [Change the reward in a CPU lab](minimind_arithmetic.md), [compare MiniMind replies](minimind.md#compare-replies-on-cpu) or [choose an alignment recipe](minimind.md#choose-a-training-signal) |
 | Train an image generator | [Train DDPM](ddpm.md#reproduce-training-and-sampling) or [Flow Matching](flow_matching.md#reproduce-the-full-run) on CIFAR-10, or [try one- and five-step Improved MeanFlow](meanflow.md#cifar-10-results) |
