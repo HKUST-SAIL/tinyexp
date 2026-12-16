@@ -74,7 +74,9 @@ Compare the last `eval_metric` in `output/mnist_exp/log.txt` and `output/mnist_f
 
 - <a name="image-classification"></a><a name="self-supervised-learning"></a>**From images to pixels.** After MNIST, [classify shapes with ResNet](docs/getting-started.md#try-resnet-50-without-imagenet), then [remove U-Net's skip connections](docs/unet_seg.md). Can it still trace a three-pixel-wide bar?
 - <a name="image-editing"></a>**From text to images.** Can [CLIP find a blue triangle](docs/clip.md) when that combination was missing from training? Then [edit a photo with a sentence](docs/instruct_pix2pix.md).
-- <a name="language-model-pretraining"></a><a name="language-model-fine-tuning-and-alignment"></a>**From spelling to arithmetic.** [Train Tiny GPT on *Alice*](docs/tiny_gpt.md), then [change MiniMind's reward in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb). In [our benchmark](docs/minimind_arithmetic.md#arithmetic-benchmark), supervised fine-tuning taught MiniMind to reply with an integer every time. It got 20 of 128 sums right. After PPO or GRPO it got 33 right. Which sums still gave it trouble?
+- <a name="language-model-pretraining"></a><a name="language-model-fine-tuning-and-alignment"></a>**From finishing a sentence to answering a question.** On a CPU, [teach Tiny GPT to predict the next letter in *Alice*](docs/tiny_gpt.md). On one GPU, try [MiniMind](https://github.com/jingyaogong/minimind), a small language model by Jingyao Gong and contributors. [Train the base model to continue text](docs/minimind_pretrain.md), then [teach it to follow instructions with example conversations](docs/minimind.md).
+
+  Can a model learn to reply with just a number before it learns to add? In [our arithmetic experiment](docs/minimind_arithmetic.md#arithmetic-benchmark), MiniMind replied with a single integer every time but got only 20 of 128 sums right. After training with rewards, it got 33 right. [Try changing what earns a reward in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb).
 
 <p align="center">
   <a href="docs/minimind_arithmetic.md#arithmetic-benchmark"><img src="docs/assets/minimind-arithmetic.png" width="520" alt="MiniMind improved mostly on additions without a carry. PPO and GRPO each solved 33 of 128 sums."></a>
@@ -113,6 +115,7 @@ torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerato
 - <a name="why-tinyexp"></a><a name="how-it-works"></a>[Write an experiment](docs/getting-started.md#how-it-works) · <a name="design-philosophy"></a>[Design](docs/philosophy.md) · [API reference](docs/modules.md)
 - <a name="choose-how-workers-are-created"></a>[Environment setup](docs/running-modes.md#common-requirements) · [Redis and tracking](docs/running-modes.md#optional-services) · <a name="codex-skill"></a>[Coding agents](docs/coding-agents.md#use-the-tinyexp-agent-skill)
 - <a name="development"></a><a name="contributing"></a>[Contributing](CONTRIBUTING.md) · [Build and release](CONTRIBUTING.md#build-and-release) · <a name="license"></a>[MIT License](LICENSE)
+- The bundled [MiniMind model code, tokenizer and data processing](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98) are covered by the [Apache License 2.0](tinyexp/examples/minimind/LICENSE).
 
 <p align="center">
   <a href="https://github.com/HKUST-SAIL/tinyexp/actions/workflows/main.yml"><img src="https://github.com/HKUST-SAIL/tinyexp/actions/workflows/main.yml/badge.svg?branch=main" alt="Main branch CI"></a>

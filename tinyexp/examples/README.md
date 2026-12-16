@@ -38,15 +38,18 @@ These runs train and evaluate on separate examples. The first four work offline 
 | [InstructPix2Pix](instruct_pix2pix_lora_exp.py) | [Four bundled edits or a CSV](../../docs/instruct_pix2pix.md) | One CUDA GPU. 80 LoRA updates on H20, 5.39 GiB allocated. |
 | [Wan 2.1](wan21_lora_exp.py) | [Four motion clips or a CSV](../../docs/wan21.md) | One BF16 CUDA GPU. RTX 4080, 1.94 s/update, 10.78 GiB reserved during sampling. |
 
-### Language model fine-tuning
+### Language model training
 
-Training uses a BF16-capable CUDA GPU. On CPU, [compare MiniMind replies](../../docs/minimind.md#compare-replies-on-cpu) or [change an arithmetic reward](../../docs/minimind_arithmetic.md). [中文教程](../../docs/minimind.zh-CN.md) · [加法实验](../../docs/minimind_arithmetic.zh-CN.md)
+[MiniMind](https://github.com/jingyaogong/minimind) is a small language model by Jingyao Gong and contributors. These examples use the 64-million-parameter version under the [Apache License 2.0](minimind/LICENSE). Start by training a base model to continue text. Then use example conversations to teach it to answer questions. This second step is called **supervised fine-tuning (SFT)**.
 
-These [short RTX 4080 runs](../../docs/minimind.md#what-did-the-runs-cost) used cached weights and bundled examples. Times include loading and saving inside `Exp.run()`. The methods use different numbers of updates.
+The training examples below use one BF16-capable CUDA GPU. On CPU, [compare replies before and after fine-tuning](../../docs/minimind.md#compare-replies-on-cpu) or [change how the model earns points for addition](../../docs/minimind_arithmetic.md). [中文教程](../../docs/minimind.zh-CN.md) · [加法实验](../../docs/minimind_arithmetic.zh-CN.md)
+
+These [short RTX 4080 runs](../../docs/minimind.md#what-did-the-runs-cost) used bundled examples. Pretraining starts from random weights. The other runs used cached models. Times include loading and saving inside `Exp.run()`. The methods use different numbers of updates.
 
 | Experiment and source | Training signal | First run and peak allocation |
 | --- | --- | --- |
-| [MiniMind SFT](minimind/minimind_sft_exp.py) | [Four chats](assets/minimind/sft_smoke.jsonl) or SFT JSONL | 5 updates, 5.00 s, 2.31 GiB |
+| [MiniMind pretraining](minimind/minimind_pretrain_exp.py) | [Predict what comes next in 32 short texts](../../docs/minimind_pretrain.md) · [中文](../../docs/minimind_pretrain.zh-CN.md) | 16 updates, 6.55 s, 1.25 GiB |
+| [MiniMind SFT](minimind/minimind_sft_exp.py) | Learn from the assistant’s replies in [four conversations](assets/minimind/sft_smoke.jsonl) | 5 updates, 5.00 s, 2.31 GiB |
 | [MiniMind LoRA](minimind/minimind_lora_exp.py) | [Train a small adapter](../../docs/minimind.md#train-and-merge-a-lora-adapter) on the same chat format | GPU training, CPU merge |
 | [MiniMind DPO](minimind/minimind_dpo_exp.py) | [Rank pairs of replies](../../docs/minimind.md#learn-from-preferred-replies) after SFT | 2 updates, 3.63 s, 1.51 GiB |
 | [MiniMind PPO](minimind/minimind_ppo_exp.py) | [Score replies](../../docs/minimind.md#learn-from-a-reward-model) with a reward model and learn a value function | 4 updates, 24.69 s, 5.67 GiB |

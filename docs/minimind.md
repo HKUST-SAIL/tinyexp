@@ -1,8 +1,10 @@
-# Language model fine-tuning and alignment with MiniMind
+# Teach a small language model to follow instructions
 
 [简体中文](minimind.zh-CN.md) · [Arithmetic lab in Colab](minimind_arithmetic.md) · [Compare replies on CPU](#compare-replies-on-cpu) · [Train from one SFT checkpoint](#branch-from-one-sft-checkpoint)
 
-Curious how a language model learns to continue text before fine-tuning? [Pretrain Tiny GPT on CPU](tiny_gpt.md). MiniMind starts from its own pretrained weights.
+[MiniMind](https://github.com/jingyaogong/minimind) is a small language model by Jingyao Gong and contributors. Its base model has learned to continue text. How do we teach it to answer a question in the format we ask for? One way is to show it conversations with good answers. This is called **supervised fine-tuning (SFT)**.
+
+Start below by comparing two published models on a CPU, one before and one after fine-tuning. To see how the base model learns to continue text, [train it from scratch on one GPU](minimind_pretrain.md).
 
 **Can a model get the answer right but ignore the instruction?** Asked for just one digit, the published 64M SFT model gave the correct sum and then explained it. This is a useful distinction when deciding what to reward.
 

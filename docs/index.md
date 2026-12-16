@@ -39,7 +39,7 @@ Train a PyTorch model, change one setting and compare the results. Each experime
 ## Browse by topic
 
 - **Computer vision** — Classify [digits](getting-started.md#read-the-results) or [shapes](getting-started.md#try-resnet-50-without-imagenet), then [label every pixel](unet_seg.md). Explore [DINOv1 without labels](dinov1.md) or [DeiT-S on ImageNet](vit_tp.md).
-- **Language models** — [Pretrain Tiny GPT](tiny_gpt.md), [teach MiniMind to follow instructions](minimind.md) and [change the reward for addition](minimind_arithmetic.md).
+- **Language models** — [Predict the next character with Tiny GPT](tiny_gpt.md). Then [train MiniMind, a small base language model, to continue text](minimind_pretrain.md), [teach it to follow instructions](minimind.md) and [reward correct answers to addition problems](minimind_arithmetic.md).
 - **Images and text** — [Retrieve an image with CLIP](clip.md) or [edit one with InstructPix2Pix](instruct_pix2pix.md).
 - **Image and video generation** — [Compare DDPM, Flow Matching and MeanFlow](sampling.md), [turn labels into a facade](pix2pix.md) or [teach Wan a motion](wan21.md).
 - **3D reconstruction** — Compare [Gaussian splats](gaussian_splat.md) with a [triangle mesh](mesh_fit.md) fitted from multiple views.

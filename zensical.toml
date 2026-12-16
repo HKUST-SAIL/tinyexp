@@ -22,8 +22,10 @@ nav = [
         { "Language models" = [
             { "Tiny GPT pretraining" = "tiny_gpt.md" },
             { "Tiny GPT 预训练" = "tiny_gpt.zh-CN.md" },
-            { "MiniMind fine-tuning and alignment" = "minimind.md" },
-            { "MiniMind 微调与对齐" = "minimind.zh-CN.md" },
+            { "Train MiniMind to continue text" = "minimind_pretrain.md" },
+            { "教 MiniMind 续写句子" = "minimind_pretrain.zh-CN.md" },
+            { "Teach MiniMind to follow instructions" = "minimind.md" },
+            { "教 MiniMind 按要求回答问题" = "minimind.zh-CN.md" },
             { "MiniMind arithmetic lab" = "minimind_arithmetic.md" },
             { "MiniMind 加法实验" = "minimind_arithmetic.zh-CN.md" },
         ] },

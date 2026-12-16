@@ -101,6 +101,8 @@ To try MNIST with two local Ray workers instead, see [local Ray workers](running
 
 ## Fine-tune MiniMind on one GPU
 
+MiniMind is a small language model. This example starts with a base model trained to continue text and shows it four conversations to teach it how to answer questions. Training on example answers is called **supervised fine-tuning (SFT)**. You can also [train the base model yourself](minimind_pretrain.md).
+
 Use a BF16-capable CUDA GPU and CUDA-enabled PyTorch in a [dedicated MiniMind environment](minimind.md#compare-replies-on-cpu). The local recipes use Transformers 4.57.6. Do not install it into the Wan or Colab environment. For CPU-only training, [try the arithmetic lab](minimind_arithmetic.md).
 
 ```bash

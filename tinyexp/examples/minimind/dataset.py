@@ -1,7 +1,7 @@
-"""MiniMind chat formatting, SFT labels, DPO pairs and RLAIF prompts under Apache-2.0.
+"""MiniMind pretraining texts, SFT labels, DPO pairs and RLAIF prompts under Apache-2.0.
 
 Upstream: https://github.com/jingyaogong/minimind/blob/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98/dataset/lm_dataset.py
-Adapted for TinyExp by retaining SFT, DPO and RLAIF and formatting the source.
+Adapted for TinyExp by retaining pretraining, SFT, DPO and RLAIF and formatting the source.
 """
 
 # SPDX-License-Identifier: Apache-2.0
@@ -16,6 +16,33 @@ from datasets import Features, Value, load_dataset
 from torch.utils.data import Dataset
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
+
+
+class PretrainDataset(Dataset):
+    def __init__(self, jsonl_path: str, tokenizer, max_length: int):
+        if max_length < 3:
+            raise ValueError("Pretraining requires room for BOS, text and EOS")  # noqa: TRY003
+        self.tokenizer = tokenizer
+        self.max_length = max_length
+        self.samples = load_dataset("json", data_files=jsonl_path, split="train")
+        if "text" not in self.samples.column_names:
+            raise ValueError("Pretraining JSONL requires a text column")  # noqa: TRY003
+
+    def __len__(self) -> int:
+        return len(self.samples)
+
+    def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
+        text = self.samples[index]["text"]
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError(f"Expected non-empty text at index {index}")  # noqa: TRY003
+        tokens = self.tokenizer(
+            text, add_special_tokens=False, truncation=True, max_length=self.max_length - 2
+        ).input_ids
+        ids = [self.tokenizer.bos_token_id, *tokens, self.tokenizer.eos_token_id]
+        ids.extend([self.tokenizer.pad_token_id] * (self.max_length - len(ids)))
+        inputs = torch.tensor(ids, dtype=torch.long)
+        labels = inputs.masked_fill(inputs == self.tokenizer.pad_token_id, -100)
+        return inputs, labels
 
 
 def pre_processing_chat(conversations, add_system_ratio=0.2):

@@ -16,6 +16,7 @@ import math
 import random
 from dataclasses import dataclass, field
 from importlib.resources import files
+from itertools import islice
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -25,10 +26,42 @@ from torch.utils.data import DataLoader, Dataset
 from tinyexp import TinyExp, store_and_run_exp
 from tinyexp.exceptions import UnknownExperimentModeError
 from tinyexp.exp_mixins import CheckpointCfgMixin, LoggerCfgMixin
-from tinyexp.tiny_engine.accelerator import DDPAccelerator
+from tinyexp.tiny_engine.accelerator import AcceleratorProtocol, DDPAccelerator
 
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
+
+
+@dataclass
+class MiniMindModelCfg:
+    def build_model(self) -> torch.nn.Module:
+        from tinyexp.examples.minimind.model import MiniMindConfig, MiniMindForCausalLM
+
+        return MiniMindForCausalLM(MiniMindConfig(hidden_size=768, num_hidden_layers=8, use_moe=False))
+
+    def build_tokenizer(self) -> "PreTrainedTokenizerBase":
+        from transformers import AutoTokenizer
+
+        assets = files("tinyexp.examples") / "assets" / "minimind"
+        return AutoTokenizer.from_pretrained(str(assets), local_files_only=True)
+
+
+def backward_batch(
+    model: torch.nn.Module, batches: list[tuple[torch.Tensor, torch.Tensor]], accelerator: AcceleratorProtocol
+) -> tuple[torch.Tensor, int]:
+    # MiniMind shifts labels internally. Weight the microbatch means by actual targets, including in a short tail.
+    counts = [int((labels[:, 1:] != -100).sum()) for _, labels in batches]
+    total = sum(counts)
+    if not total:
+        raise ValueError("Batch has no supervised tokens. Check max_seq_len and data format.")  # noqa: TRY003
+    loss = torch.zeros((), device=accelerator.device)
+    for (tokens, labels), count in zip(batches, counts):
+        if count:
+            batch_loss = model(tokens.to(accelerator.device), labels=labels.to(accelerator.device)).loss
+            weighted_loss = batch_loss * (count / total)
+            accelerator.backward(weighted_loss)
+            loss += weighted_loss.detach()
+    return loss, total
 
 
 @dataclass(repr=False)
@@ -43,12 +76,10 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
     accelerator_cfg: AcceleratorCfg = field(default_factory=AcceleratorCfg)
 
     @dataclass
-    class ModelCfg:
+    class ModelCfg(MiniMindModelCfg):
         pretrain_path: str = ""
 
         def build_model(self, *, default_weight: str = "pretrain_768.pth") -> torch.nn.Module:
-            from tinyexp.examples.minimind.model import MiniMindConfig, MiniMindForCausalLM
-
             weight_path = self.pretrain_path
             if not weight_path:
                 from huggingface_hub import hf_hub_download
@@ -58,18 +89,11 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
                     default_weight,
                     revision="edba70ec15e06bc4280fbb96ac3383d73a7eab91",
                 )
-            config = MiniMindConfig(hidden_size=768, num_hidden_layers=8, use_moe=False)
-            model = MiniMindForCausalLM(config)
+            model = super().build_model()
             is_tinyexp_checkpoint = Path(weight_path).suffix == ".ckpt"
             weights = torch.load(weight_path, map_location="cpu", weights_only=not is_tinyexp_checkpoint)
             model.load_state_dict(weights["model_state_dict"] if is_tinyexp_checkpoint else weights)
             return model
-
-        def build_tokenizer(self) -> "PreTrainedTokenizerBase":
-            from transformers import AutoTokenizer
-
-            assets = files("tinyexp.examples") / "assets" / "minimind"
-            return AutoTokenizer.from_pretrained(str(assets), local_files_only=True)
 
     model_cfg: ModelCfg = field(default_factory=ModelCfg)
 
@@ -110,6 +134,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         epochs: int = 5
         seed: int = 42
         save_interval: int = 1000
+        accumulation_steps: int = 1
 
     train_cfg: TrainCfg = field(default_factory=TrainCfg)
 
@@ -118,6 +143,8 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
             raise UnknownExperimentModeError(self.mode, allowed=("train", "help"))
         if self.train_cfg.epochs < 1 or self.train_cfg.save_interval < 1:
             raise ValueError("train_cfg.epochs and train_cfg.save_interval must be positive")  # noqa: TRY003
+        if self.train_cfg.accumulation_steps < 1 or self.dataloader_cfg.train_batch_size_per_device < 1:
+            raise ValueError("Batch size and accumulation_steps must be positive")  # noqa: TRY003
 
         accelerator = self.accelerator_cfg.build_accelerator()
         try:
@@ -145,8 +172,11 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         model, optimizer = accelerator.prepare(model, optimizer)
         model_to_save = accelerator.unwrap_model(model)
         scaler = accelerator._scaler if self.accelerator_cfg.mixed_precision == "fp16" else None
-        steps_per_epoch = math.ceil(len(dataset) / self.dataloader_cfg.train_batch_size_per_device)
+        accumulation = self.train_cfg.accumulation_steps
+        batch_size = self.dataloader_cfg.train_batch_size_per_device
+        steps_per_epoch = math.ceil(len(dataset) / (batch_size * accumulation))
         total_steps = self.train_cfg.epochs * steps_per_epoch
+        schedule = {"total_steps": total_steps, "accumulation_steps": accumulation, "batch_size": batch_size}
         step = 0
         rng_state = None
         if self.resume_from:
@@ -156,33 +186,31 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
             step = checkpoint["global_step"]
             extra_state = checkpoint.get("extra_state", {})
             rng_state = extra_state.get("rng_state")
-            if extra_state.get("total_steps", total_steps) != total_steps or not 0 <= step <= total_steps:
+            if any(extra_state.get(k, v) != v for k, v in schedule.items()) or not 0 <= step <= total_steps:
                 raise ValueError("Checkpoint and run have different training schedules")  # noqa: TRY003
             del checkpoint
             logger.info(f"Resuming after step {step}/{total_steps}")
 
-        start_epoch, skip_batches = divmod(step, steps_per_epoch)
-        if skip_batches and rng_state is None:
+        start_epoch, skip_steps = divmod(step, steps_per_epoch)
+        if skip_steps and rng_state is None:
             raise ValueError("A mid-epoch checkpoint must contain RNG state")  # noqa: TRY003
         for epoch in range(start_epoch, self.train_cfg.epochs):
             random.seed(self.train_cfg.seed + epoch)
             torch.manual_seed(self.train_cfg.seed + epoch)
-            loader = iter(self.dataloader_cfg.build_train_dataloader(dataset, skip_batches))
-            if skip_batches:
+            loader = iter(self.dataloader_cfg.build_train_dataloader(dataset, skip_steps * accumulation))
+            if skip_steps:
                 self.checkpoint_cfg.restore_rng_state(rng_state)
-                skip_batches = 0
-            for tokens, targets in loader:
+                skip_steps = 0
+            while batches := list(islice(loader, accumulation)):
                 step += 1
                 lr = self.optimizer_cfg.lr_at_step(step, total_steps)
                 for group in optimizer.param_groups:
                     group["lr"] = lr
                 optimizer.zero_grad(set_to_none=True)
-                # MiniMind shifts the masked labels internally to compute next-token loss.
-                loss = model(tokens.to(accelerator.device), labels=targets.to(accelerator.device)).loss
-                accelerator.backward(loss)
+                loss, target_count = backward_batch(model, batches, accelerator)
                 accelerator.clip_grad_norm_(model.parameters(), max_norm=1.0)
                 accelerator.optimizer_step(optimizer)
-                logger.info(f"step={step} loss={loss.item():.4f} lr={lr:.8f}")
+                logger.info(f"step={step} loss={loss.item():.4f} lr={lr:.8f} tokens={target_count}")
                 if step % self.train_cfg.save_interval == 0 or step == total_steps:
                     self.checkpoint_cfg.save_checkpoint(
                         run_dir=run_dir,
@@ -194,7 +222,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
                         global_step=step,
                         exp_name=self.exp_name,
                         exp_class=self.exp_class,
-                        extra_state={"rng_state": self.checkpoint_cfg.capture_rng_state(), "total_steps": total_steps},
+                        extra_state={"rng_state": self.checkpoint_cfg.capture_rng_state(), **schedule},
                     )
 
 

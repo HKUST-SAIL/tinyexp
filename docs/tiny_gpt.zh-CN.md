@@ -101,4 +101,4 @@ python -m tinyexp.examples.tiny_gpt_exp resume_from=output/tiny_gpt_exp/last.ckp
 
 种子 42 下，64 字符的分数从 2.2794 降到 2.2648 BPC。续训请沿用原来的后端和精度。学习率默认沿用检查点里的值，可用 `train_cfg.lr` 修改。
 
-下一步可以看 [MiniMind 如何学会遵循指令](minimind.zh-CN.md)。MiniMind 使用自己的词表和预训练权重。
+Tiny GPT 每次预测一个字符。下一步可以[从零训练一个小型语言基础模型 MiniMind](minimind_pretrain.zh-CN.md)，让它预测下一个文字片段，再[用示范对话教它回答问题](minimind.zh-CN.md)。

@@ -98,4 +98,4 @@ python -m tinyexp.examples.tiny_gpt_exp resume_from=output/tiny_gpt_exp/last.ckp
 
 With seed 42, the 64-character score fell from 2.2794 to 2.2648 BPC. Resume with the same backend and precision. The saved learning rate carries over unless you set `train_cfg.lr`.
 
-Next, [teach MiniMind to follow instructions](minimind.md). It uses its own pretrained checkpoint and tokenizer.
+Tiny GPT predicts one character at a time. Next, [train a small base language model called MiniMind](minimind_pretrain.md) to predict pieces of words, then [teach it to answer questions using example conversations](minimind.md).

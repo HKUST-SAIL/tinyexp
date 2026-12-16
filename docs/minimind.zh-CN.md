@@ -1,8 +1,10 @@
-# 用 64M MiniMind 看懂 SFT、DPO、PPO 和 GRPO
+# 怎样教一个小型语言模型按要求回答问题？
 
 [English](minimind.md) · [用 Colab 做加法实验](minimind_arithmetic.zh-CN.md) · [上游代码](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98) · [上游权重](https://huggingface.co/jingyaogong/minimind-3-pytorch/tree/edba70ec15e06bc4280fbb96ac3383d73a7eab91)
 
-想知道微调之前模型如何学会续写？可以先[用 CPU 从零训练 Tiny GPT](tiny_gpt.zh-CN.md)。本页的 MiniMind 使用自己的预训练权重。
+[MiniMind](https://github.com/jingyaogong/minimind) 是 Jingyao Gong 和其他贡献者开发的小型语言模型。它的基础模型已经练习过续写文章。怎样让它看懂问题，还能按指定格式回答？一种办法是给它看示范对话，让它模仿其中的好回答。这叫**监督微调（SFT）**。
+
+下面先用 CPU 比较微调前后两个公开模型的回答。如果想了解基础模型怎样学习续写，也可以[用一张显卡从零训练它](minimind_pretrain.zh-CN.md)。
 
 **如果要求只回答一个数字，模型答对了还写了解释，算成功吗？** 在这个实验里，算术正确和遵守格式是两件事。先在 CPU 上看看模型实际说了什么，再决定怎样教它。
 
