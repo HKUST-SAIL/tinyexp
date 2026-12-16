@@ -3,9 +3,9 @@
 <h1 align="center">TinyExp · 单文件 PyTorch 实验</h1>
 
 <p align="center">
-  <a href="README.md">English</a> · 简体中文 &nbsp; | &nbsp;
+  <a href="README.md">English</a> ·
   <a href="#用两个-cpu-示例快速上手"><b>快速上手</b></a> ·
-  <a href="https://hkust-sail.github.io/tinyexp/">文档站点</a> ·
+  <a href="https://hkust-sail.github.io/tinyexp/">文档</a> ·
   <a href="#从-cpu-到多卡训练">多卡训练</a>
 </p>
 
@@ -57,7 +57,7 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 ```
 
 <p align="center">
-  <a href="docs/getting-started.md#read-the-results"><img src="docs/assets/mnist-before-after.png" width="440" alt="训练前，模型把五个数字都猜成了 0。训练后，它认出了 7、2、1、0 和 4。"></a>
+  <a href="docs/getting-started.md#read-the-results"><img src="docs/assets/mnist-before-after.png" width="520" alt="同样训练三轮，学习率为零时，模型把五个数字都猜成了 0。使用默认学习率时，它认出了 7、2、1、0 和 4。"></a>
 </p>
 
 对比 `output/mnist_exp/log.txt` 和 `output/mnist_frozen/log.txt` 中最后一条 `eval_metric`。实测训练三轮后，模型在 10,000 张测试图上的准确率达到 **98.83%**。学习率为零时，准确率一直停留在 **8.42%**。[查看逐轮结果](docs/getting-started.md#read-the-results) · [读训练循环](tinyexp/examples/mnist_exp.py)
@@ -81,10 +81,14 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 - <a name="image-generation"></a>**从噪声到图像**。[对比 DDPM、Flow Matching 和 MeanFlow](docs/sampling.zh-CN.md)，看看采样从 1,000 步缩到 32 步、5 步和 1 步，画面有什么变化。[在 Colab 直接生成图片](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb)
 
 <p align="center">
-  <a href="docs/flow_matching.md#cifar-10-results"><img src="docs/assets/cifar10-cars.png" width="520" alt="上排是 DDPM 采样 1,000 步生成的汽车，下排是 Flow Matching 采样 32 步的结果。"></a>
+  <a href="docs/sampling.zh-CN.md"><img src="docs/assets/cifar10-cars.png" width="520" alt="从同一批噪声生成 CIFAR-10 汽车，从上到下依次是 DDPM 1,000 步、Flow Matching 32 步、Improved MeanFlow 5 步和 1 步。"></a>
 </p>
 
-- <a name="video-generation"></a>**从图像到视频**。[用四段短视频微调 Wan 2.1](docs/wan21.md)。生成的圆盘变小了，它学会向右滑动了吗？
+- <a name="video-generation"></a>**从图像到视频**。[用四段短视频微调 Wan 2.1](docs/wan21.md)。看左上角的训练样例，圆盘一路向右滑。这次实验中，微调后生成的圆盘变小了，却几乎没有向右移动。
+
+<p align="center">
+  <a href="docs/wan21.md"><img src="docs/assets/wan-lora-comparison.gif" width="520" alt="训练样例中的圆盘向右滑动。原始模型和 LoRA 微调 30 步、300 步后生成的圆盘都几乎静止。"></a>
+</p>
 
 [按主题查找](docs/index.md#browse-by-topic) · [按硬件和耗时选择实验](tinyexp/examples/README.md)
 
