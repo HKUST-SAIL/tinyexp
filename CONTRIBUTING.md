@@ -29,7 +29,9 @@ Anything tagged with "enhancement" and "help wanted" is open to whoever wants to
 
 ## Write Documentation
 
-TinyExp could always use more documentation, whether as part of the official docs, in docstrings, or even on the web in blog posts, articles, and such.
+For a new experiment, put the runnable commands in the file's header. Show what to change and how to interpret the result in a tutorial under `docs/`. Add the tutorial to its topic in `zensical.toml` and link the file and tutorial once in the [hardware catalog](tinyexp/examples/README.md). Distinguish a small CPU check from a measured training run and say what the timing includes.
+
+The [docs home](docs/index.md) and the English and Chinese READMEs highlight selected experiments. Update these when adding a new learning path or changing a featured example. Keep `README.pypi.md` runnable with the released package. Older package descriptions still load `docs/assets/task-gallery.svg` from the live site.
 
 ## Submit Feedback
 

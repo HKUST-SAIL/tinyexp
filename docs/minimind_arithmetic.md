@@ -1,6 +1,6 @@
 # MiniMind arithmetic lab
 
-**[Open the notebook in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)** · [720 problems](https://huggingface.co/datasets/zengarden/tinyexp-minimind-arithmetic) · [MiniMind basics](minimind.md) · [简体中文](minimind_arithmetic.zh-CN.md)
+[简体中文](minimind_arithmetic.zh-CN.md) · **[Open the notebook in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)** · [720 problems](https://huggingface.co/datasets/zengarden/tinyexp-minimind-arithmetic) · [MiniMind basics](minimind.md)
 
 Can a 64M model learn to give just a number before it learns to add? Start in Colab, [ask one question locally](#ask-one-question-locally), then [run the full GPU comparison](#reproduce-the-benchmark).
 

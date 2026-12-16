@@ -1,11 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420" height="252" viewBox="0 0 420 252">
-  <title>Train Tiny GPT to predict the e in Alice</title>
-  <rect x="6" y="6" width="408" height="240" rx="22" fill="#fce9e8"/>
-  <rect x="56" y="36" width="216" height="116" rx="18" fill="white"/>
-  <rect x="282" y="36" width="82" height="116" rx="18" fill="#b13c50"/>
-  <g fill="#152e39" font-family="DejaVu Sans, sans-serif" font-weight="bold" text-anchor="middle">
-    <text x="164" y="122" font-size="76">Alic</text>
-    <text x="323" y="122" font-size="76" fill="white">e</text>
-    <text x="210" y="216" font-size="36">Train Tiny GPT</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="120" viewBox="0 0 600 120">
+  <title>Tiny GPT predicts the next letter with 64 characters of context</title>
+  <rect width="600" height="120" rx="6" fill="#fce9e8"/>
+  <rect x="240" y="18" width="72" height="84" rx="10" fill="#b13c50"/>
+  <g fill="#152e39" font-family="DejaVu Sans Mono, monospace" font-weight="bold" text-anchor="middle">
+    <text x="147" y="82" font-size="64">Alic</text>
+    <text x="276" y="82" font-size="64" fill="white">e</text>
+    <text x="442" y="76" font-size="46">96.38%</text>
   </g>
 </svg>

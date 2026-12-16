@@ -7,35 +7,47 @@ repo_url = "https://github.com/HKUST-SAIL/tinyexp"
 repo_name = "HKUST-SAIL/tinyexp"
 edit_uri = "edit/main/docs/"
 copyright = 'Maintained by <a href="https://zengarden.com">zengarden</a>.'
+extra_css = ["stylesheets/navigation.css"]
+# Keep each translation immediately after its English page for the sidebar language switch.
 nav = [
     { "Home" = "index.md" },
     { "Getting Started" = "getting-started.md" },
-    { "Running Modes" = "running-modes.md" },
     { "Experiments" = [
-        { "From 1,000 sampling steps to one" = "sampling.md" },
-        { "从 1,000 步到 1 步：图像生成对比" = "sampling.zh-CN.md" },
-        { "Image generation with DDPM" = "ddpm.md" },
-        { "Image generation with Flow Matching" = "flow_matching.md" },
-        { "Image generation with Improved MeanFlow" = "meanflow.md" },
-        { "Facade labels to photos with pix2pix" = "pix2pix.md" },
-        { "Instruction editing with InstructPix2Pix LoRA" = "instruct_pix2pix.md" },
-        { "Image classification with DeiT-S" = "vit_tp.md" },
-        { "Self-supervised learning with DINOv1" = "dinov1.md" },
-        { "Image–text retrieval with CLIP" = "clip.md" },
-        { "用 CLIP 做图文检索" = "clip.zh-CN.md" },
-        { "Semantic segmentation with U-Net" = "unet_seg.md" },
-        { "用 U-Net 做语义分割" = "unet_seg.zh-CN.md" },
-        { "Pretrain a character GPT on CPU" = "tiny_gpt.md" },
-        { "用 CPU 从零训练 Tiny GPT" = "tiny_gpt.zh-CN.md" },
-        { "Language model fine-tuning and alignment with MiniMind" = "minimind.md" },
-        { "用 64M MiniMind 看懂 SFT、DPO、PPO 和 GRPO" = "minimind.zh-CN.md" },
-        { "MiniMind arithmetic lab" = "minimind_arithmetic.md" },
-        { "MiniMind 加法实验" = "minimind_arithmetic.zh-CN.md" },
-        { "Video fine-tuning with Wan 2.1" = "wan21.md" },
-        { "3D reconstruction with PyTorch3D" = "mesh_fit.md" },
-        { "3D Gaussian splatting on CPU" = "gaussian_splat.md" },
-        { "在 CPU 上学习三维高斯泼溅" = "gaussian_splat.zh-CN.md" },
+        { "Computer vision" = [
+            { "U-Net segmentation" = "unet_seg.md" },
+            { "U-Net 语义分割" = "unet_seg.zh-CN.md" },
+            { "Self-supervised DINOv1" = "dinov1.md" },
+            { "DeiT-S classification" = "vit_tp.md" },
+        ] },
+        { "Language models" = [
+            { "Tiny GPT pretraining" = "tiny_gpt.md" },
+            { "Tiny GPT 预训练" = "tiny_gpt.zh-CN.md" },
+            { "MiniMind fine-tuning and alignment" = "minimind.md" },
+            { "MiniMind 微调与对齐" = "minimind.zh-CN.md" },
+            { "MiniMind arithmetic lab" = "minimind_arithmetic.md" },
+            { "MiniMind 加法实验" = "minimind_arithmetic.zh-CN.md" },
+        ] },
+        { "Images and text" = [
+            { "CLIP retrieval" = "clip.md" },
+            { "CLIP 图文检索" = "clip.zh-CN.md" },
+            { "InstructPix2Pix editing" = "instruct_pix2pix.md" },
+        ] },
+        { "Image and video generation" = [
+            { "Compare sampling methods" = "sampling.md" },
+            { "图像生成采样对比" = "sampling.zh-CN.md" },
+            { "DDPM" = "ddpm.md" },
+            { "Flow Matching" = "flow_matching.md" },
+            { "Improved MeanFlow" = "meanflow.md" },
+            { "pix2pix facades" = "pix2pix.md" },
+            { "Wan 2.1 video LoRA" = "wan21.md" },
+        ] },
+        { "3D reconstruction" = [
+            { "Gaussian splatting" = "gaussian_splat.md" },
+            { "三维高斯泼溅" = "gaussian_splat.zh-CN.md" },
+            { "Mesh fitting with PyTorch3D" = "mesh_fit.md" },
+        ] },
     ] },
+    { "Running Modes" = "running-modes.md" },
     { "Philosophy" = "philosophy.md" },
     { "Modules" = "modules.md" },
     { "Coding Agents" = "coding-agents.md" },
@@ -43,6 +55,7 @@ nav = [
 
 [project.theme]
 variant = "modern"
+features = ["navigation.sections"]
 icon.repo = "fontawesome/brands/github"
 
 [[project.theme.palette]]
@@ -73,6 +86,9 @@ link = "https://pypi.org/project/TinyExp"
 
 [project.plugins.mkdocstrings.handlers.python]
 paths = ["."]
+
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.md_in_html]
 
 [project.markdown_extensions.toc]
 permalink = true

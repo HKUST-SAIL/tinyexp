@@ -1,12 +1,12 @@
 # Semantic segmentation with U-Net
 
-[中文教程](unet_seg.zh-CN.md) · [Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/unet_seg_exp.py) · [U-Net paper](https://arxiv.org/abs/1505.04597)
+[简体中文](unet_seg.zh-CN.md) · [Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/unet_seg_exp.py) · [U-Net paper](https://arxiv.org/abs/1505.04597)
 
 **Can a network trace a three-pixel-wide bar after halving the resolution twice?** Train a U-Net to label every pixel as background, disk or bar. Then switch off its skip connections and look for the pixels it misses.
 
 ## Run both models on CPU
 
-Run these commands from the repository root. Skip the first line if the dependencies are installed. The experiment draws its own data offline and took about 17 seconds per run on two CPU threads.
+Run from the [source checkout](getting-started.md#from-source). Skip the first line if the dependencies are installed. The experiment draws its own data offline and took about 17 seconds per run on two CPU threads.
 
 ```bash
 python -m pip install -e ".[pytorch]"
@@ -30,7 +30,7 @@ Follow the lower gray bar in the first row. Without skips, the model labels the 
 
 For each class, **IoU** divides the number of pixels in the intersection of prediction and ground truth by the number in their union, pooled across the test set. **mIoU** averages the class scores, giving the bar as much weight as the background. At seed 42, adding skips raised background, disk and bar IoU from 98.89%, 86.04% and 69.84% to 100.00%, 94.01% and 84.35%.
 
-**Boundary error** measures the fraction of misclassified pixels whose true class differs from at least one neighbor above, below, left or right. This includes both sides of the boundary. **Bar boundary error** restricts that count to boundary pixels labeled as bars in the ground truth. Each arrow goes from skips off to skips on.
+A **boundary pixel** has a different ground-truth class from at least one neighbor above, below, left or right. This includes both sides of the boundary. **Boundary error** is the fraction of these pixels the model misclassifies. **Bar boundary error** uses only boundary pixels labeled as bars in the ground truth. Each arrow goes from skips off to skips on.
 
 | CPU training seed | mIoU ↑ | Boundary error ↓ | Bar boundary error ↓ |
 | ---: | ---: | ---: | ---: |

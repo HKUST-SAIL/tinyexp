@@ -6,7 +6,7 @@
 
 ## Find the blue triangle
 
-Run these commands from a checkout containing `clip_exp.py`. Skip the first line if you already installed the dependencies. The experiment draws its own images and needs no dataset or pretrained weights.
+Run from the [source checkout](getting-started.md#from-source). Skip the first line if you already installed the dependencies. The experiment draws its own images and needs no dataset or pretrained weights.
 
 ```bash
 python -m pip install -e ".[pytorch]"

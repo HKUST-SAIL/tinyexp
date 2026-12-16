@@ -1,6 +1,6 @@
 # MiniMind 加法实验
 
-**[在 Colab 打开 Notebook](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)** · [查看 720 道题](https://huggingface.co/datasets/zengarden/tinyexp-minimind-arithmetic) · [MiniMind 基础教程](minimind.zh-CN.md) · [English](minimind_arithmetic.md)
+[English](minimind_arithmetic.md) · **[在 Colab 打开 Notebook](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)** · [查看 720 道题](https://huggingface.co/datasets/zengarden/tinyexp-minimind-arithmetic) · [MiniMind 基础教程](minimind.zh-CN.md)
 
 模型会不会先学会「只写一个数」，再学会算对？先在 Colab 改一次奖励，再用本地 CPU 问一道题。最后一节介绍怎样在 GPU 上复现实验。
 

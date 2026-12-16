@@ -6,7 +6,7 @@
 
 ## 先找蓝色三角形
 
-在包含 `clip_exp.py` 的源码仓库根目录运行。已安装依赖时跳过第一行。程序在本地画图，无需下载数据或预训练权重。
+在[源码仓库](getting-started.md#from-source)根目录运行。已安装依赖时跳过第一行。程序在本地画图，无需下载数据或预训练权重。
 
 ```bash
 python -m pip install -e ".[pytorch]"

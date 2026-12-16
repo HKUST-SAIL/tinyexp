@@ -6,7 +6,7 @@
 
 ## 在 CPU 上跑两组对照
 
-在仓库根目录运行。已安装依赖时跳过第一行。默认离线生成数据，双线程 CPU 每组约 17 秒。
+在[源码仓库](getting-started.md#from-source)根目录运行。已安装依赖时跳过第一行。默认离线生成数据，双线程 CPU 每组约 17 秒。
 
 ```bash
 python -m pip install -e ".[pytorch]"

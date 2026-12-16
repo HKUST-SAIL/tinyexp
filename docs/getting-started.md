@@ -2,40 +2,44 @@
 
 ## Install and run MNIST
 
-Use a fresh Python environment (tested on 3.12) and a writable directory. Choose **one** installation below. The default MNIST command starts two Ray workers and requires eight logical CPUs, no GPU. On a smaller machine, install first and use the [single-process commands](#single-process) instead.
+Use a fresh Python environment (tested on 3.12) and a writable directory. Choose **one** installation, then [train on one CPU process](#single-process). If you already installed TinyExp for another tutorial, go straight to the training commands.
 
 ### From PyPI
 
+Use the package for MNIST accuracy and checkpoints or the [offline 3D duck](gaussian_splat.md#run-offline-on-cpu). For the MNIST prediction image and the latest examples, choose [source](#from-source).
+
 ```bash
-python -m pip install "tinyexp[pytorch]"
-python -m tinyexp.examples.mnist_exp
+python -m pip install "tinyexp[pytorch]>=0.2.3"
 ```
-
-The first run downloads MNIST. [Read the results](#read-the-results) after training. PyPI 0.2.3 logs accuracy and saves checkpoints. To generate the prediction image as well, use the source installation.
-
-TinyExp **0.2.3** also bundles the [CPU Gaussian splatting example](gaussian_splat.md#run-offline-on-cpu), including its images and camera poses. DDPM and Flow Matching are available since **0.2.2**. Upgrade older installations with `python -m pip install --upgrade "tinyexp[pytorch]"`.
 
 ### From source
 
-To edit the recipes, install the `dev` branch in an active Python environment with Git available:
+Use the `dev` branch for [CLIP](clip.md), [U-Net](unet_seg.md) and [Tiny GPT](tiny_gpt.md). These experiments were added after 0.2.3. With Git installed, run the following commands. If you already have the checkout, run only the last line from its root.
 
 ```bash
 git clone --branch dev https://github.com/HKUST-SAIL/tinyexp.git
 cd tinyexp
 python -m pip install -e ".[pytorch]"
-python -m tinyexp.examples.mnist_exp
 ```
 
-Already in the checkout? Skip the first two lines. For other experiments, stop after installation. For a specific CUDA, ROCm or vendor build, see [environment setup](running-modes.md#common-requirements).
+You can now [choose an experiment](index.md#browse-by-topic) or continue with MNIST below. For a specific CUDA, ROCm or vendor build, see [environment setup](running-modes.md#common-requirements).
 
 ## Single process
 
-Run the first two lines in a fresh Python environment, or skip the install line if TinyExp is already installed. The last command is an optional control: it uses the same seed but disables weight updates. Keep the same launcher for both runs.
+After [installation](#install-and-run-mnist), train a digit classifier. The first command downloads MNIST and trains for three epochs. The optional second run keeps the seed and launcher fixed but sets the learning rate to zero. Compare the two `eval_metric` scores in [the results](#read-the-results).
 
 ```bash
-python -m pip install "tinyexp[pytorch]"
 python -m tinyexp.examples.mnist_exp launcher=mp
 python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 exp_name=mnist_frozen
+```
+
+## Two Ray workers
+
+With eight logical CPUs, you can try the default launcher instead. Use a separate working directory if you want to keep both sets of outputs.
+
+```bash
+python -m tinyexp.examples.mnist_exp
+python -m tinyexp.examples.mnist_exp optimizer_cfg.lr_per_img=0.0 exp_name=mnist_frozen
 ```
 
 ## Read the results
@@ -50,12 +54,6 @@ In the terminal or `output/mnist_exp/log.txt`, look for:
 - `loss`: the training error on the current batch. Lower is better, but individual batches vary.
 - `lr`: the learning rate, which controls how far the model updates its weights.
 - `eval_metric`: accuracy on all 10,000 test digits. Higher is better.
-
-For the default two-worker run, try the same experiment without weight updates:
-
-```bash
-python -m tinyexp.examples.mnist_exp optimizer_cfg.lr_per_img=0.0 exp_name=mnist_frozen
-```
 
 Compare the last three `eval_metric` lines in `output/mnist_exp/log.txt` and `output/mnist_frozen/log.txt`. Reusing a name appends to the log and replaces the image and checkpoints (`last.ckpt` and `best.ckpt`). Use a new `exp_name` to keep previous files.
 

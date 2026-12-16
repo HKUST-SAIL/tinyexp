@@ -2,7 +2,7 @@
 
 ## CIFAR-10 results
 
-Both models use the same U-Net architecture, trained from scratch for 78,200 updates. [DDPM predicts noise](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.2/tinyexp/examples/ddpm_exp.py#L127-L149); [Flow Matching learns a velocity field](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.2/tinyexp/examples/flow_matching_exp.py#L33-L52). The cars in the [task gallery](index.md) are the **second row** of each CFG 3 grid below.
+Both models use the same U-Net architecture, trained from scratch for 78,200 updates. [DDPM predicts noise](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.2/tinyexp/examples/ddpm_exp.py#L127-L149) and [Flow Matching learns a velocity field](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.2/tinyexp/examples/flow_matching_exp.py#L33-L52). Compare the cars in the **second row** of each CFG 3 grid below, then [try the same comparison with MeanFlow](sampling.md).
 
 | Guidance | DDPM · 1,000 denoising steps | Flow Matching · 32 Euler steps |
 | --- | --- | --- |

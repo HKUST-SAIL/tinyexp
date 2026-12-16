@@ -91,11 +91,11 @@ The middle row re-renders the original 96-Gaussian CPU checkpoint at 256px. It i
 
 | Fit (seed 42) | Input views | Gaussians / updates | RGB PSNR at 256px | Foreground PSNR | Run time |
 | --- | --- | --- | ---: | ---: | ---: |
-| CPU smoke | 24 × 48px | 96 / 720 | 22.41 dB | 16.57 dB | — |
+| CPU, 48px training | 24 × 48px | 96 / 720 | 22.41 dB | 16.57 dB | — |
 | Single H100, short run | 96 × 256px | 768 / 4,400 | 28.24 dB | 23.64 dB | 30 s |
-| **Single H100, gallery** | **96 × 256px** | **1,536 / 12,000** | **29.65 dB** | **24.94 dB** | **68 s** |
+| **Single H100, full run** | **96 × 256px** | **1,536 / 12,000** | **29.65 dB** | **24.94 dB** | **68 s** |
 
-Times include training, checkpoint and PLY export, and held-out evaluation, excluding input generation and job startup. Peak CUDA tensor allocation was 183 MiB and 231 MiB respectively (PyTorch 2.7.1+cu126). Copying the nearest of the 96 training photos gives 22.51 dB. On the gallery checkpoint, the CUDA renderer differed from the pinned gsplat CPU reference below by at most `9.54e-7` in RGB on 192 seeded pixels (40 foreground and 8 background per test view). The GPU-exported PLY had the same header and at most `4.77e-7` difference per float versus the gsplat CPU exporter.
+Times include training, checkpoint and PLY export, and held-out evaluation, excluding input generation and job startup. Peak CUDA tensor allocation was 183 MiB and 231 MiB respectively (PyTorch 2.7.1+cu126). Copying the nearest of the 96 training photos gives 22.51 dB. On the 12,000-step checkpoint, the CUDA renderer differed from the pinned gsplat CPU reference below by at most `9.54e-7` in RGB on 192 seeded pixels (40 foreground and 8 background per test view). The GPU-exported PLY had the same header and at most `4.77e-7` difference per float versus the gsplat CPU exporter.
 
 ## Your own cameras or images
 

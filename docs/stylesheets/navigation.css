@@ -1,0 +1,6 @@
+/* The current page links to itself without a filename. Match its active list item
+   because active links also mark headings as the reader scrolls. */
+html:not(:has(link[rel="canonical"][href$=".zh-CN/"])) .md-nav__item:has(> a[href$=".zh-CN/"]),
+html:has(link[rel="canonical"][href$=".zh-CN/"]) .md-nav__item:has(+ li > a[href$=".zh-CN/"], + .md-nav__item--active > a) {
+    display: none;
+}
