@@ -1,12 +1,12 @@
 # Turn a facade label map into a photo with pix2pix
 
-pix2pix takes an RGB label map and generates a 256×256 facade photo. Run these examples from the [TinyExp source environment](getting-started.md#from-source). To reverse the task, [train U-Net to label each pixel in the same photos](unet_seg.md#segment-building-facades-on-one-gpu).
+pix2pix takes an RGB label map and generates a 256×256 facade photo. Run these examples from the [TinyExp source environment](../../getting-started.md#from-source). To reverse the task, [train U-Net to label each pixel in the same photos](../image-understanding/unet_seg.md#segment-building-facades-on-one-gpu).
 
-![Facade label map, photo generated with the published pix2pix weights, and real target photo.](assets/pix2pix-label-to-photo.jpg)
+![Facade label map, photo generated with the published pix2pix weights, and real target photo.](../../assets/pix2pix-label-to-photo.jpg)
 
 **Left to right:** input labels, generated facade, real photo. This is the first Facades test pair, edited with the published weights. [Reproduce it on CPU](#reproduce-the-published-generator-output) or [train your own model on one GPU](#train-on-facades-one-gpu).
 
-To edit an existing photo with a written instruction, try [InstructPix2Pix](instruct_pix2pix.md).
+To edit an existing photo with a written instruction, try [InstructPix2Pix](../vision-language/instruct_pix2pix.md).
 
 ## Run on CPU, without downloads
 

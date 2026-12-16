@@ -4,7 +4,7 @@ TinyExp is a growing encyclopedia of runnable deep learning experiments. Each Py
 
 ## Reconstruct a duck on CPU
 
-[![Training views on the left and four new views learned by 96 Gaussian splats on the right.](https://hkust-sail.github.io/tinyexp/assets/gaussian-splat-training.gif)](https://hkust-sail.github.io/tinyexp/gaussian_splat/)
+[![Training views on the left and four new views learned by 96 Gaussian splats on the right.](https://hkust-sail.github.io/tinyexp/assets/gaussian-splat-training.gif)](https://hkust-sail.github.io/tinyexp/experiments/3d-vision/gaussian_splat/)
 
 Use a fresh Python environment in a writable directory. TinyExp 0.2.3 includes the 24 training images and camera poses. After installation the experiment runs offline and took about 10 seconds on one CPU thread in our test.
 
@@ -13,7 +13,7 @@ python -m pip install "tinyexp[pytorch]>=0.2.3"
 python -m tinyexp.examples.gaussian_splat_exp
 ```
 
-Open `output/gaussian_splat_exp/comparison.png` to compare the model's four new views with the nearest training photos. [See what changes between 120 and 720 steps](https://hkust-sail.github.io/tinyexp/gaussian_splat/#compare-120-and-720-steps).
+Open `output/gaussian_splat_exp/comparison.png` to compare the model's four new views with the nearest training photos. [See what changes between 120 and 720 steps](https://hkust-sail.github.io/tinyexp/experiments/3d-vision/gaussian_splat/#compare-120-and-720-steps).
 
 ## Try a controlled comparison
 
@@ -28,8 +28,8 @@ Compare `eval_metric` in `output/mnist_exp/log.txt` and `output/mnist_frozen/log
 
 ## More experiments
 
-- [Compare three ways to generate CIFAR-10 images](https://hkust-sail.github.io/tinyexp/sampling/)
-- [Turn a facade label map into a photo on CPU](https://hkust-sail.github.io/tinyexp/pix2pix/#reproduce-the-published-generator-output)
-- [Fine-tune MiniMind on one GPU](https://hkust-sail.github.io/tinyexp/minimind/#train-and-merge-a-lora-adapter)
+- [Compare three ways to generate CIFAR-10 images](https://hkust-sail.github.io/tinyexp/experiments/image-generation/sampling/)
+- [Turn a facade label map into a photo on CPU](https://hkust-sail.github.io/tinyexp/experiments/image-generation/pix2pix/#reproduce-the-published-generator-output)
+- [Fine-tune MiniMind on one GPU](https://hkust-sail.github.io/tinyexp/experiments/language-models/minimind/#train-and-merge-a-lora-adapter)
 
 [Documentation](https://hkust-sail.github.io/tinyexp/) · [Examples in 0.2.3](https://github.com/HKUST-SAIL/tinyexp/tree/v0.2.3/tinyexp/examples) · [Install the latest examples from source](https://hkust-sail.github.io/tinyexp/getting-started/#from-source)

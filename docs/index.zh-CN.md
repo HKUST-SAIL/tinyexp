@@ -8,31 +8,31 @@
 
 ## 用 CPU 离线跑一个实验
 
-[从源码安装](getting-started.zh-CN.md#from-source)后，下面四个实验都可以离线运行。如果从 PyPI 安装，可以先试试[重建小鸭](gaussian_splat.zh-CN.md#run-offline-on-cpu)。下方时间来自安装后的一次实测。
+[从源码安装](getting-started.zh-CN.md#from-source)后，下面四个实验都可以离线运行。如果从 PyPI 安装，可以先试试[重建小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md#run-offline-on-cpu)。下方时间来自安装后的一次实测。
 
 <div class="grid cards" markdown>
 
--   **[用文字找图片](clip.zh-CN.md)** · CLIP · 8 秒
+-   **[用文字找图片](experiments/vision-language/clip.zh-CN.md)** · CLIP · 8 秒
 
-    [![蓝色三角形排在绿色三角形和蓝色圆形之前](assets/preview-clip.png)](clip.zh-CN.md)
+    [![蓝色三角形排在绿色三角形和蓝色圆形之前](assets/preview-clip.png)](experiments/vision-language/clip.zh-CN.md)
 
     见过蓝色圆形和红色三角形，就能找到蓝色三角形吗？
 
--   **[从照片重建小鸭](gaussian_splat.zh-CN.md)** · 三维高斯泼溅 · 10 秒
+-   **[从照片重建小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md)** · 三维高斯泼溅 · 10 秒
 
-    [![从四个新角度看到的小鸭](assets/preview-duck.png)](gaussian_splat.zh-CN.md)
+    [![从四个新角度看到的小鸭](assets/preview-duck.png)](experiments/3d-vision/gaussian_splat.zh-CN.md)
 
     用 96 团带颜色的高斯点，能画出四个新角度下的小鸭吗？
 
--   **[给每个像素分类](unet_seg.zh-CN.md)** · U-Net · 17 秒
+-   **[给每个像素分类](experiments/image-understanding/unet_seg.zh-CN.md)** · U-Net · 17 秒
 
-    [![对照输入、标准答案和两组预测，红色标出了分错的像素](assets/preview-unet.png)](unet_seg.zh-CN.md)
+    [![对照输入、标准答案和两组预测，红色标出了分错的像素](assets/preview-unet.png)](experiments/image-understanding/unet_seg.zh-CN.md)
 
     关掉跳跃连接后，模型还能找到只有 3 像素宽的细条吗？
 
--   **[预测下一个字符](tiny_gpt.zh-CN.md)** · Tiny GPT · 35 秒
+-   **[预测下一个字符](experiments/language-models/tiny_gpt.zh-CN.md)** · Tiny GPT · 35 秒
 
-    [![读完 64 个字符后，模型预测 Alic 后面是 e 的概率为 96.38%](assets/preview-tiny-gpt.svg)](tiny_gpt.zh-CN.md)
+    [![读完 64 个字符后，模型预测 Alic 后面是 e 的概率为 96.38%](assets/preview-tiny-gpt.svg)](experiments/language-models/tiny_gpt.zh-CN.md)
 
     多读几句前文，能帮模型补全 Alice 的最后一个字母吗？
 
@@ -42,15 +42,15 @@
 
 ## 按主题选实验
 
-- **图像理解**　模型能认出图里有什么，也能找出物体的轮廓吗？先识别[手写数字](getting-started.zh-CN.md#read-the-results)或[几何图形](getting-started.zh-CN.md#try-resnet-50-without-imagenet)，再[给每个像素分类](unet_seg.zh-CN.md)。还可以[让 DINOv1 从没有标签的图片中学习](dinov1.zh-CN.md)，或[用 DeiT-S 识别 ImageNet 图片](vit_tp.zh-CN.md)。
-- **图像与视频生成**　怎样从噪声画出一张图，或让画面动起来？可以[比较三种生成图片的方法](sampling.zh-CN.md)，[把标注图变成建筑照片](pix2pix.zh-CN.md)，或[教视频模型生成一个动作](wan21.zh-CN.md)。
-- **三维视觉**　从几个角度拍下一个物体，能重建出它的立体形状吗？试试用[高斯点](gaussian_splat.zh-CN.md)或[三角网格](mesh_fit.zh-CN.md)表示物体，再从新角度观察它。
-- **语言模型**　怎样让只会续写的模型学会回答问题？先[用 Tiny GPT 预测下一个字符](tiny_gpt.zh-CN.md)，再[从零训练小型语言模型 MiniMind 续写句子](minimind_pretrain.zh-CN.md)，[教它按要求回答问题](minimind.zh-CN.md)，最后试试[给算对的答案加分](minimind_arithmetic.zh-CN.md)。
-- **视觉与语言**　模型能读懂一句话，找到或修改对应的图片吗？试试[用文字描述检索图片](clip.zh-CN.md)，或[用一句话修改照片](instruct_pix2pix.zh-CN.md)。
+- **图像理解**　模型能认出图里有什么，也能找出物体的轮廓吗？先识别[手写数字](getting-started.zh-CN.md#read-the-results)或[几何图形](getting-started.zh-CN.md#try-resnet-50-without-imagenet)，再[给每个像素分类](experiments/image-understanding/unet_seg.zh-CN.md)。还可以[让 DINOv1 从没有标签的图片中学习](experiments/image-understanding/dinov1.zh-CN.md)，或[用 DeiT-S 识别 ImageNet 图片](experiments/image-understanding/vit_tp.zh-CN.md)。
+- **图像与视频生成**　怎样从噪声画出一张图，或让画面动起来？可以[比较三种生成图片的方法](experiments/image-generation/sampling.zh-CN.md)，[把标注图变成建筑照片](experiments/image-generation/pix2pix.zh-CN.md)，或[教视频模型生成一个动作](experiments/image-generation/wan21.zh-CN.md)。
+- **三维视觉**　从几个角度拍下一个物体，能重建出它的立体形状吗？试试用[高斯点](experiments/3d-vision/gaussian_splat.zh-CN.md)或[三角网格](experiments/3d-vision/mesh_fit.zh-CN.md)表示物体，再从新角度观察它。
+- **语言模型**　怎样让只会续写的模型学会回答问题？先[用 Tiny GPT 预测下一个字符](experiments/language-models/tiny_gpt.zh-CN.md)，再[从零训练小型语言模型 MiniMind 续写句子](experiments/language-models/minimind_pretrain.zh-CN.md)，[教它按要求回答问题](experiments/language-models/minimind.zh-CN.md)，最后试试[给算对的答案加分](experiments/language-models/minimind_arithmetic.zh-CN.md)。
+- **视觉与语言**　模型能读懂一句话，找到或修改对应的图片吗？试试[用文字描述检索图片](experiments/vision-language/clip.zh-CN.md)，或[用一句话修改照片](experiments/vision-language/instruct_pix2pix.zh-CN.md)。
 
 ## 运行和编写实验
 
-- 只有一张显卡？可以先看 [RTX 4080 上的图像生成训练成本](sampling.zh-CN.md#training-cost-and-limits)和 [MiniMind 的显存用量](minimind.zh-CN.md#what-did-the-runs-cost)。
+- 只有一张显卡？可以先看 [RTX 4080 上的图像生成训练成本](experiments/image-generation/sampling.zh-CN.md#training-cost-and-limits)和 [MiniMind 的显存用量](experiments/language-models/minimind.zh-CN.md#what-did-the-runs-cost)。
 - [查看配置并加载保存的模型](getting-started.zh-CN.md#run-and-inspect-an-experiment)，或[为多卡、多机训练选择启动方式](running-modes.zh-CN.md#mode-matrix)。
 - [了解 MNIST 实验的结构](getting-started.zh-CN.md#how-it-works)，阅读[设计理念](philosophy.zh-CN.md)，或[查找模块和接口](modules.zh-CN.md)。
 

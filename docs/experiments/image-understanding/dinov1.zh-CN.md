@@ -28,7 +28,7 @@
 
 ## 先用 CPU 跑完预训练和评估
 
-在[源码仓库](getting-started.zh-CN.md#from-source)里运行 `make install-pytorch EXTRAS=vit` 并激活环境。第一条命令查看配置，第二条用内置的 5 张几何图形训练一个只有两个 Transformer 块的小模型，更新一次。
+在[源码仓库](../../getting-started.zh-CN.md#from-source)里运行 `make install-pytorch EXTRAS=vit` 并激活环境。第一条命令查看配置，第二条用内置的 5 张几何图形训练一个只有两个 Transformer 块的小模型，更新一次。
 
 ```bash
 python -m tinyexp.examples.self_supervised.dinov1_exp mode=help
@@ -82,7 +82,7 @@ tinyexp-run-with-redis -- torchrun --standalone --nproc-per-node=8 \
   redis_cfg.redis_cache_enabled=true
 ```
 
-`redis_cfg.redis_cache_max_memory` 指定总缓存容量，单位是 GiB。查不到缓存时程序会读取原文件。已有外部缓存时，参见 [Redis 的启动和清理](running-modes.zh-CN.md#redis-helper-lifecycle-in-multi-node-jobs)。
+`redis_cfg.redis_cache_max_memory` 指定总缓存容量，单位是 GiB。查不到缓存时程序会读取原文件。已有外部缓存时，参见 [Redis 的启动和清理](../../running-modes.zh-CN.md#redis-helper-lifecycle-in-multi-node-jobs)。
 
 ### 恢复训练和复用评估结果
 

@@ -1,4 +1,7 @@
-"""Compare MiniMind alignment recipes on disjoint addition problems. See docs/minimind_arithmetic.md."""
+"""Compare MiniMind alignment recipes on disjoint addition problems.
+
+See docs/experiments/language-models/minimind_arithmetic.md.
+"""
 
 import argparse
 import json

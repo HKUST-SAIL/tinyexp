@@ -4,7 +4,7 @@
 
 | CFG 1 (class conditioning), 3.34 s | CFG 3 (guidance), 6.50 s |
 | --- | --- |
-| ![CIFAR-10 DDPM samples with CFG scale 1](assets/ddpm-cifar10-cfg1.png) | ![CIFAR-10 DDPM samples with CFG scale 3](assets/ddpm-cifar10-cfg3.png) |
+| ![CIFAR-10 DDPM samples with CFG scale 1](../../assets/ddpm-cifar10-cfg1.png) | ![CIFAR-10 DDPM samples with CFG scale 3](../../assets/ddpm-cifar10-cfg3.png) |
 
 Each row shows four samples from one class, from airplane to truck. Look at the cars in the second row of the CFG 3 grid. [Compare them with 32-step Flow Matching and one-step MeanFlow.](sampling.md)
 

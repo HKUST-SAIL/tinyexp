@@ -4,7 +4,7 @@
 
 ## 用 CPU 运行
 
-先激活 [TinyExp 源码环境](getting-started.zh-CN.md#from-source)。实验还需要 PyTorch3D。在装有 C++ 编译器的 Linux 机器上，可以针对当前 PyTorch 编译一次 CPU 版本。
+先激活 [TinyExp 源码环境](../../getting-started.zh-CN.md#from-source)。实验还需要 PyTorch3D。在装有 C++ 编译器的 Linux 机器上，可以针对当前 PyTorch 编译一次 CPU 版本。
 
 ```bash
 uv pip install setuptools wheel
@@ -20,11 +20,11 @@ OMP_NUM_THREADS=2 python -m tinyexp.examples.mesh_fit_exp
 
 首次运行会下载奶牛模型。打开 **`output/mesh_fit_exp/comparison.png`**，依次查看目标、初始球体、拟合出的形状和上色后的结果。用三维查看器打开同目录的 `fitted.ply`，可以旋转网格。
 
-![从训练时未使用的相机角度观察奶牛、初始球体、拟合出的形状和最终颜色](assets/mesh-fit-cow.png)
+![从训练时未使用的相机角度观察奶牛、初始球体、拟合出的形状和最终颜色](../../assets/mesh-fit-cow.png)
 
 ## 和完整的 PyTorch3D 教程对比
 
-![两个视角下的真实模型、默认 CPU 结果和使用 20 个视角的完整实验结果](assets/mesh-fit-full-comparison.png)
+![两个视角下的真实模型、默认 CPU 结果和使用 20 个视角的完整实验结果](../../assets/mesh-fit-full-comparison.png)
 
 每行从左到右依次是目标、上面的 CPU 实验结果，以及按 [PyTorch3D 教程](https://pytorch3d.org/tutorials/fit_textured_mesh)使用 20 个视角的 TinyExp 结果。
 

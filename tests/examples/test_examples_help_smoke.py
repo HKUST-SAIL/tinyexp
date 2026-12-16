@@ -33,7 +33,7 @@ HEADER_KEYS = ("Modes", "Run", "Env", "Needs")
 USER_DOCS = [
     PROJECT_ROOT / "README.md",
     PROJECT_ROOT / "SKILL.md",
-    *sorted((PROJECT_ROOT / "docs").glob("*.md")),
+    *sorted((PROJECT_ROOT / "docs").rglob("*.md")),
 ]
 CLI_TOOLS = {
     "tinyexp-run-with-ray-cluster": "tinyexp.cli.run_with_ray_cluster",
@@ -173,7 +173,12 @@ def test_user_docs_contain_checked_commands() -> None:
     """Guard against the doc scan silently finding nothing (e.g. after a docs restructure)."""
     locations = {location.split(":")[0] for location, _ in _doc_commands()}
 
-    assert {"README.md", "SKILL.md", "docs/running-modes.md", "docs/vit_tp.md"} <= locations
+    assert {
+        "README.md",
+        "SKILL.md",
+        "docs/running-modes.md",
+        "docs/experiments/image-understanding/vit_tp.md",
+    } <= locations
 
 
 def _unique_doc_commands() -> list[tuple[str, list[str]]]:

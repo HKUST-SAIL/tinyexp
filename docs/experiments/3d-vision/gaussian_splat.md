@@ -4,7 +4,7 @@
 
 **Can 96 soft, colored blobs predict a view the camera never captured for training?** Watch the beak as the camera moves. The left scene has random parameters. The other two show the same initialization after 120 and 720 updates. Each column uses a fixed 3D scene throughout the orbit.
 
-![A camera orbits the same scene at initialization, 120 and 720 steps. The beak becomes distinct in the final column.](assets/gaussian-duck-orbit.gif)
+![A camera orbits the same scene at initialization, 120 and 720 steps. The beak becomes distinct in the final column.](../../assets/gaussian-duck-orbit.gif)
 
 ## Run offline on CPU
 
@@ -17,7 +17,7 @@ python -m tinyexp.examples.gaussian_splat_exp
 
 Open `output/gaussian_splat_exp/comparison.png`. Look at the second column: is the beak in the right place?
 
-![Four held-out duck views; rows show target images, nearest training images, and the fitted Gaussian scene.](assets/gaussian-splat-duck.png)
+![Four held-out duck views; rows show target images, nearest training images, and the fitted Gaussian scene.](../../assets/gaussian-splat-duck.png)
 
 Each column shows the same camera. From top to bottom: the **target**, the training photo taken from the **nearest camera center**, and the **trained splats**. On the four 48×48 held-out views, the default seed-42 CPU run reached **22.46 dB RGB PSNR**, versus **18.64 dB** for the nearest photo. This is a single small synthetic scene, not a geometry benchmark.
 
@@ -33,7 +33,7 @@ In `output/gaussian_splat_exp/`:
 
 The [bundled data](https://github.com/HKUST-SAIL/tinyexp/tree/dev/tinyexp/examples/assets/gaussian_duck) contains the 24 synthetic 48×48 training images below and the position and orientation of each camera. The trainer never sees the original geometry. Four other images are used only for evaluation.
 
-![All 24 training views of the synthetic duck, including its sides, front and back.](assets/gaussian-duck-inputs.png)
+![All 24 training views of the synthetic duck, including its sides, front and back.](../../assets/gaussian-duck-inputs.png)
 
 The [304-line experiment](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/gaussian_splat_exp.py) includes commands, configuration, training, evaluation and PLY export. Read these three parts first:
 
@@ -49,7 +49,7 @@ loss.backward()
 optimizer.step()
 ```
 
-![Four training images on the left, and four fixed test cameras as the scene changes on the right.](assets/gaussian-splat-training.gif)
+![Four training images on the left, and four fixed test cameras as the scene changes on the right.](../../assets/gaussian-splat-training.gif)
 
 Here the cameras stay still and **the model changes**. In the orbit at the top, **the camera moves** and each model stays fixed.
 
@@ -61,7 +61,7 @@ After the default 720-step run, reduce the training budget while keeping the sam
 python -m tinyexp.examples.gaussian_splat_exp train_cfg.steps=120 exp_name=duck120
 ```
 
-![The same four unseen views after 120 steps (top) and 720 steps (bottom).](assets/gaussian-splat-steps.png)
+![The same four unseen views after 120 steps (top) and 720 steps (bottom).](../../assets/gaussian-splat-steps.png)
 
 These are the bottom rows of the two `comparison.png` files. Look at the outline of the beak and the blue wing. Higher PSNR means lower pixel error on the same four test views. It does not measure 3D geometry directly.
 
@@ -85,7 +85,7 @@ python -m tinyexp.examples.gaussian_splat_exp mode=render device=cuda exp_name=d
 
 The high-resolution photos are generated from the scene, not enlarged from the CPU inputs. `scene_cfg.image_size` is a downsampling limit; changing it alone on the bundled dataset cannot add detail. Open `output/duck256_detail/comparison.png` for target, nearest training photo and fitted views, or load `scene.ply` in a splat viewer.
 
-![Four 256px held-out views of the duck: targets, the original CPU fit re-rendered at 256px, and the single-GPU fit.](assets/gaussian-splat-duck-gpu.png)
+![Four 256px held-out views of the duck: targets, the original CPU fit re-rendered at 256px, and the single-GPU fit.](../../assets/gaussian-splat-duck-gpu.png)
 
 The middle row re-renders the original 96-Gaussian CPU checkpoint at 256px. It is not an enlarged PNG. All rows share the same cameras. The foreground column below scores target pixels with alpha above 0.5, so matching the white background cannot hide missing detail on the duck.
 

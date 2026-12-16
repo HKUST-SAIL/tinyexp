@@ -6,7 +6,7 @@
 
 ## Run both models on CPU
 
-Run from the [source checkout](getting-started.md#from-source). Skip the first line if the dependencies are installed. The experiment draws its own data offline and took about 17 seconds per run on two CPU threads.
+Run from the [source checkout](../../getting-started.md#from-source). Skip the first line if the dependencies are installed. The experiment draws its own data offline and took about 17 seconds per run on two CPU threads.
 
 ```bash
 python -m pip install -e ".[pytorch]"
@@ -16,7 +16,7 @@ python -m tinyexp.examples.unet_seg_exp model_cfg.skip=false exp_name=no_skip
 
 Open `output/unet_seg_exp/comparison.png` and `output/no_skip/comparison.png`. Each shows the input, ground truth, prediction and mistakes. The figure below combines the first three test images from both runs. Disks are teal and bars are yellow. Red marks all misclassified pixels in the last two columns.
 
-![Skip connections recover the lower bar in the first row but still miss part of the vertical bar in the third row.](assets/unet-shapes.png)
+![Skip connections recover the lower bar in the first row but still miss part of the vertical bar in the third row.](../../assets/unet-shapes.png)
 
 Follow the lower gray bar in the first row. Without skips, the model labels the right end of the bar as part of the disk. With skips, it recovers the full bar. Now look at the vertical bar touching the upper disk in the third row. Both models miss part of it.
 
@@ -49,7 +49,7 @@ python -m tinyexp.examples.unet_seg_exp mode=eval exp_name=no_skip
 
 ## Segment building facades on one GPU
 
-Reverse the [pix2pix](pix2pix.md) task. Given the photo on the left of each pair, predict the 12 classes in the label map on the right. Use a CUDA build of PyTorch. The download is about 30 MB. If you already have the data, set `work` to the parent of `facades/` and skip the `mkdir` and `curl` lines.
+Reverse the [pix2pix](../image-generation/pix2pix.md) task. Given the photo on the left of each pair, predict the 12 classes in the label map on the right. Use a CUDA build of PyTorch. The download is about 30 MB. If you already have the data, set `work` to the parent of `facades/` and skip the `mkdir` and `curl` lines.
 
 ```bash
 work=/tmp/tinyexp-facades
@@ -65,7 +65,7 @@ python -m tinyexp.examples.unet_seg_exp accelerator_cfg.accelerator=ddp dataload
 
 The experiment uses all 400 images in `train/` and scores all 106 images in `test/`. It resizes both halves to 128 × 128, using nearest-neighbor sampling for the label map. Each label pixel gets the [class ID](https://vision.csi.miamioh.edu/data/CMP-dataset/label_names.txt) of the closest palette color in RGB space. JPEG compression can shift colors at edges and affect boundary scores.
 
-![Both models identify rows of windows but miss many ground-floor shops and pillars between windows.](assets/unet-facades.png)
+![Both models identify rows of windows but miss many ground-floor shops and pillars between windows.](../../assets/unet-facades.png)
 
 Both models picked out rows of windows. With skips at seed 42, window IoU reached 53.73% but pillar IoU was only 0.65%. Boundary error fell at both seeds, by much less than on synthetic shapes.
 

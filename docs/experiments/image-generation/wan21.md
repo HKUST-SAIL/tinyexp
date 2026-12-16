@@ -2,7 +2,7 @@
 
 Can a text-to-video model learn one motion from four short clips? This [single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/wan21_lora_exp.py) trains a small set of extra weights (a LoRA adapter) while keeping the original Wan 2.1 T2V 1.3B weights frozen.
 
-![Only the training example moves to the right. The base model and both LoRA outputs show a nearly stationary disc.](assets/wan-lora-comparison.gif)
+![Only the training example moves to the right. The base model and both LoRA outputs show a nearly stationary disc.](../../assets/wan-lora-comparison.gif)
 
 **The disc got smaller, but it did not slide.** Top left is one of four synthetic training clips; the other three panels are model outputs. The preview plays at half speed and pauses on the last frame. All clips share the caption “A flat mint-green disc slides from left to right over a dark navy background, fixed camera.”
 
@@ -10,7 +10,7 @@ The training disc travels about 499 pixels to the right. In all three generated 
 
 ## Run on one GPU
 
-Use a BF16-capable CUDA GPU and a [compatible PyTorch build](running-modes.md#common-requirements). Use a separate environment from the local MiniMind recipes: recent Diffusers and Transformers 4.57.6 require incompatible Hub versions. The first run downloads [Wan weights](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers). Start with 30 training updates to check the workflow:
+Use a BF16-capable CUDA GPU and a [compatible PyTorch build](../../running-modes.md#common-requirements). Use a separate environment from the local MiniMind recipes: recent Diffusers and Transformers 4.57.6 require incompatible Hub versions. The first run downloads [Wan weights](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers). Start with 30 training updates to check the workflow:
 
 ```bash
 python -m pip install "tinyexp[video]"

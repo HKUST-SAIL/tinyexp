@@ -172,7 +172,7 @@ def test_demo_data_decodes_one_jpeg_per_class(is_train: bool) -> None:
 
 
 def test_train_dataloader_rejects_empty_epoch() -> None:
-    """docs/vit_tp.md D8: a batch larger than the per-rank data must fail fast, not train zero steps."""
+    """Fail fast if a batch exceeds the per-rank data (docs/experiments/image-understanding/vit_tp.md D8)."""
     experiment = VitTpExp()
     cfg = experiment.dataloader_cfg
     cfg.fake_data, cfg.input_size, cfg.train_num_workers = True, 32, 0

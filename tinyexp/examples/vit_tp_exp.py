@@ -20,10 +20,12 @@ Env   : IMAGENET_HOME (or dataloader_cfg.data_root) with ImageFolder train/ and 
         dataloader_cfg.demo_data=true uses the bundled 10-image ImageFolder dataset.
 Needs : tinyexp[vit]; 2 CUDA GPUs for the default TP=2 run (8 for the DDP recipe); Redis cache optional
 Out   : <output_root>/vit_tp_exp/{deit_train.log,log.txt (JSON metrics per epoch),last.ckpt,best.ckpt};
-        Trackio database in <output_root>/trackio/; details and results in docs/vit_tp.md
+        Trackio database in <output_root>/trackio/
+
+Results and numbered references below: ``docs/experiments/image-understanding/vit_tp.md``.
 
 This module is written by strict cross-checking (对拍) against upstream sources; only
-formatting-level changes are allowed (see ``docs/vit_tp.md``). The ported sources are:
+formatting-level changes are allowed (see ``vit_tp.md``). The ported sources are:
 
 - Model classes (``Mlp``/``Block``/``PatchEmbed``/``VisionTransformer``): timm's
   ``vision_transformer`` implementation, configured to retain the timm 0.3.2 DeiT
@@ -35,21 +37,21 @@ formatting-level changes are allowed (see ``docs/vit_tp.md``). The ported source
   ``main.py``, ``datasets.py`` (same commit).
 - Logging statistics (``SmoothedValue``/``MetricLogger``): deit ``utils.py`` (detr lineage).
 
-Sanctioned deviation (docs/vit_tp.md D1): the official fused ``attn.qkv`` Linear is split
+Sanctioned deviation (vit_tp.md D1): the official fused ``attn.qkv`` Linear is split
 into separate ``attn.q``/``attn.k``/``attn.v`` Linears so that ``ColwiseParallel`` can
 shard attention on head boundaries; ``convert_fused_qkv_to_split`` /
 ``convert_split_qkv_to_fused`` translate weights between the two layouts, and the unit
 tests prove numerical equivalence of the split forward against the fused original.
 
-Sanctioned deviation (docs/vit_tp.md D2): ``Attention.forward`` reshapes use ``-1``
+Sanctioned deviation (vit_tp.md D2): ``Attention.forward`` reshapes use ``-1``
 (local-shape aware) to stay correct under colwise sharding; at tp=1 the resolved shapes
 are exactly the official ones (guarded by the fused-oracle unit tests).
 
-Sanctioned deviation (docs/vit_tp.md D7): the training set can optionally be served
+Sanctioned deviation (vit_tp.md D7): the training set can optionally be served
 through a Redis raw-byte cache (``redis_cfg.redis_cache_enabled``, default off) for
 slow shared filesystems; samples stay bit-identical to ``datasets.ImageFolder``.
 
-Cross-check results (full record in ``docs/vit_tp.md``): TP=2 is numerically
+Cross-check results (full record in ``vit_tp.md``): TP=2 is numerically
 equivalent to single-rank (CI); the official checkpoint evaluates to 79.82/79.81
 top-1 at tp=1/tp=2 (official 79.8); the full 300-epoch recipe trained from scratch
 (8xH200 DDP, Redis cache on) reached **79.84% top-1 / 94.99% top-5**
@@ -230,7 +232,7 @@ def deit_small_patch16_224(pretrained: bool = False, **kwargs: Any) -> VisionTra
     """Build DeiT-S with the official hyper-parameters (facebookresearch/deit models.py).
 
     With ``pretrained=True`` the official checkpoint is loaded through the qkv-split
-    converter of docs/vit_tp.md D1.
+    converter of vit_tp.md D1.
     """
     model = VisionTransformer(
         patch_size=16,
@@ -251,11 +253,11 @@ def deit_small_patch16_224(pretrained: bool = False, **kwargs: Any) -> VisionTra
 
 
 def build_tp_parallelize_plan(module: VisionTransformer, tp_size: int) -> dict[str, ParallelStyle]:
-    """Build the Megatron-style colwise/rowwise plan for the ported VisionTransformer (docs/vit_tp.md).
+    """Build the Megatron-style colwise/rowwise plan for the ported VisionTransformer (vit_tp.md).
 
     Head divisibility is the hard structural requirement of TP attention: ColwiseParallel
     shards the ``q``/``k``/``v`` output dim, and a shard boundary must not fall inside a
-    head (that is exactly why the fused ``qkv`` Linear had to be split, docs/vit_tp.md D1).
+    head (that is exactly why the fused ``qkv`` Linear had to be split, vit_tp.md D1).
     """
     num_heads = module.blocks[0].attn.num_heads
     if tp_size < 1:
@@ -529,7 +531,7 @@ class MetricLogger:
 class RedisCachedImageFolder:
     """ImageFolder wrapper caching raw JPEG bytes in Redis (resnet_exp pattern).
 
-    Authorized deviation (docs/vit_tp.md D7): IO layer only — cache stores the exact
+    Authorized deviation (vit_tp.md D7): IO layer only — cache stores the exact
     file bytes and the decode/transform pipeline is unchanged, so samples are
     bit-identical to ``datasets.ImageFolder``. First epoch fills the cache from
     disk (misses), later epochs read from Redis (hits).
@@ -580,7 +582,7 @@ class RedisCachedImageFolder:
         return len(self.dataset)
 
 
-# ------------------------------ experiment (docs/vit_tp.md) ------------------------------ #
+# ------------------------------ experiment (vit_tp.md) ------------------------------ #
 # The Exp wiring below maps facebookresearch/deit main.py/engine.py/datasets.py onto the
 # tinyexp Cfg-component layout; recipe defaults are the official argparse defaults.
 
@@ -606,7 +608,7 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
     seed: int = 0  # official --seed
     # DDP offsets the seed per rank (official: seed + rank) for data shuffling. TP ranks
     # consume the *same* batches and must keep identical RNG state, so all ranks share
-    # the seed under accelerator="tp" (docs/vit_tp.md D6).
+    # the seed under accelerator="tp" (vit_tp.md D6).
 
     @dataclass
     class RayCfg(RayCfgMixin.RayCfg):
@@ -622,7 +624,7 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
     class RedisCfg(RedisCfgMixin.RedisCfg):
         # Opt-in (resnet_exp defaults to True): the official deit pipeline is the
         # verbatim default; the Redis byte cache is enabled per run for slow
-        # filesystems (docs/vit_tp.md D7). No effect on fake_data runs.
+        # filesystems (vit_tp.md D7). No effect on fake_data runs.
         redis_cache_enabled: bool = False
 
     redis_cfg: VitTpExp.RedisCfg = field(default_factory=RedisCfg)
@@ -689,7 +691,7 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
         demo_data: bool = False
         input_size: int = 224
         # 256/rank * 2 ranks = 512 global batch -> lr 5e-4 via the official linear rule
-        # (docs/vit_tp.md), the same scaling point as the official 1024 @ lr 1e-3.
+        # (vit_tp.md), the same scaling point as the official 1024 @ lr 1e-3.
         train_batch_size_per_device: int = 256
         val_batch_size_per_device: int = 384  # int(1.5 * batch), official main.py
         train_num_workers: int = 10
@@ -753,7 +755,7 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
             root = os.path.join(data_root, "train" if is_train else "val")
             transform = self._build_transform(is_train)
             if is_train and redis_cfg is not None and redis_cfg.redis_cache_enabled:
-                # docs/vit_tp.md D7: Redis byte cache for slow filesystems; samples are
+                # vit_tp.md D7: Redis byte cache for slow filesystems; samples are
                 # bit-identical to datasets.ImageFolder (bytes are cached verbatim).
                 return RedisCachedImageFolder(
                     redis_host=redis_cfg.redis_cluster_host,
@@ -792,7 +794,7 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
                 persistent_workers=self.train_num_workers > 0,
             )
             if len(loader) == 0:
-                # docs/vit_tp.md D8: fail fast instead of training zero steps per epoch.
+                # vit_tp.md D8: fail fast instead of training zero steps per epoch.
                 raise ValueError(
                     f"The train dataloader has no training batch: {len(sampler)} samples per rank < "
                     f"dataloader_cfg.train_batch_size_per_device={self.train_batch_size_per_device} with "
@@ -931,14 +933,14 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
 
     @dataclass
     class EmaCfg:
-        model_ema: bool = True  # official default on; forced off at tp>1 (docs/vit_tp.md D4)
+        model_ema: bool = True  # official default on; forced off at tp>1 (vit_tp.md D4)
         model_ema_decay: float = 0.99996
 
     ema_cfg: VitTpExp.EmaCfg = field(default_factory=EmaCfg)
 
     @dataclass
     class BenchCfg:
-        # docs/vit_tp.md D3: throughput/memory check on synthetic batches (no dataset IO)
+        # vit_tp.md D3: throughput/memory check on synthetic batches (no dataset IO)
         warmup_steps: int = 10
         measure_steps: int = 50
 
@@ -962,7 +964,7 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
 
         if accelerator.device.type == "cuda":
             _set_cudnn_benchmark()  # official main.py
-        # official seeds seed + rank; TP keeps all ranks on one seed (docs/vit_tp.md D6)
+        # official seeds seed + rank; TP keeps all ranks on one seed (vit_tp.md D6)
         seed = self.seed + (accelerator.rank if self.accelerator_cfg.accelerator == "ddp" else 0)
         torch.manual_seed(seed)
         np.random.seed(seed)
@@ -971,7 +973,7 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
             self._bench(accelerator=accelerator, logger=logger)
             return
 
-        # docs/vit_tp.md D9: publish existing epoch/eval statistics through optional trackers.
+        # vit_tp.md D9: publish existing epoch/eval statistics through optional trackers.
         with ExitStack() as tracker_cleanup:
             trackers = []
             for build in (
@@ -1028,7 +1030,7 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
         model_ema = None
         if self.ema_cfg.model_ema:
             if accelerator.world_size > 1 and self.accelerator_cfg.accelerator == "tp":
-                logger.info("model_ema disabled under tp>1 (docs/vit_tp.md D4)")
+                logger.info("model_ema disabled under tp>1 (docs/experiments/image-understanding/vit_tp.md D4)")
             else:
                 # Important to create EMA model after cuda() but before TP/DDP wrapper
                 model_ema = ModelEma(model, decay=self.ema_cfg.model_ema_decay, device="", resume="")
@@ -1299,7 +1301,7 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
         return test_stats["acc1"]
 
     def _bench(self, accelerator, logger) -> None:
-        """Synthetic throughput/memory check (docs/vit_tp.md L4). No dataset involved."""
+        """Synthetic throughput/memory check (vit_tp.md L4). No dataset involved."""
         model = self.module_cfg.build_module()
         model.to(accelerator.device)
         if accelerator.device.type == "cuda":

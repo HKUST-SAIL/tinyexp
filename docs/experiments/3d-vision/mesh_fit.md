@@ -4,7 +4,7 @@ Fit a sphere to 12 views of a cow, then inspect the colored mesh from a new angl
 
 ## Run on CPU
 
-Activate the [TinyExp source environment](getting-started.md#from-source). This example needs one extra package, PyTorch3D. On Linux with a C++ compiler, build it once against the installed PyTorch:
+Activate the [TinyExp source environment](../../getting-started.md#from-source). This example needs one extra package, PyTorch3D. On Linux with a C++ compiler, build it once against the installed PyTorch:
 
 ```bash
 uv pip install setuptools wheel
@@ -20,11 +20,11 @@ OMP_NUM_THREADS=2 python -m tinyexp.examples.mesh_fit_exp
 
 The first run downloads the cow. Open **`output/mesh_fit_exp/comparison.png`** to see the target, starting sphere, fitted shape and final colors. Open `fitted.ply` in the same directory to rotate the mesh.
 
-![The four stages viewed from a camera held out of training.](assets/mesh-fit-cow.png)
+![The four stages viewed from a camera held out of training.](../../assets/mesh-fit-cow.png)
 
 ## Full tutorial comparison
 
-![Two views, each showing the target cow, default CPU fit and full 20-view TinyExp fit from left to right.](assets/mesh-fit-full-comparison.png)
+![Two views, each showing the target cow, default CPU fit and full 20-view TinyExp fit from left to right.](../../assets/mesh-fit-full-comparison.png)
 
 From left to right, each row shows the target, the CPU result above and a 20-view fit following the [PyTorch3D tutorial](https://pytorch3d.org/tutorials/fit_textured_mesh).
 

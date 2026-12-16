@@ -6,11 +6,11 @@ In Colab, select **Runtime > Run all**. Keep the seed fixed and change the numbe
 
 **The cleanest comparison is on the right.** Both columns use the same Improved MeanFlow (iMF) weights and starting noise. In one step, the airplanes have recognizable silhouettes but speckled backgrounds. In five, the wings and sky separate more clearly. On the left, DDPM and Flow Matching use the same U-Net architecture but learn different targets.
 
-![All 40 samples per setting: DDPM, Flow Matching, then five-step and one-step Improved MeanFlow.](assets/cifar10-sampling.png)
+![All 40 samples per setting: DDPM, Flow Matching, then five-step and one-step Improved MeanFlow.](../../assets/cifar10-sampling.png)
 
 Each row shows four 32×32 samples per setting for one class, enlarged without smoothing. We retrained all three models and included every sample from each 40-image batch. All four samplers started from the same noise tensor. DDPM also draws noise during the reverse process.
 
-![The same starting noise evolves into an airplane, car, dog, ship and truck under the four sampling schedules.](assets/cifar10-trajectory.gif)
+![The same starting noise evolves into an airplane, car, dog, ship and truck under the four sampling schedules.](../../assets/cifar10-trajectory.gif)
 
 The animation aligns **fraction of steps completed**, not wall time. Each column shows the first sample from that class. We captured actual sampler states in a separate run, without interpolation. One-step iMF jumps directly from noise to its final prediction. The PNG above preserves the full colors; the GIF uses a limited palette.
 
@@ -54,7 +54,7 @@ Read the implementations: [DDPM noise schedule](https://github.com/HKUST-SAIL/ti
 
 ## Try one controlled change
 
-![A 32-step Flow Matching trajectory on five bundled shapes, from noise to a circle, cross, diamond, square and triangle.](assets/flow-shapes-trajectory.gif)
+![A 32-step Flow Matching trajectory on five bundled shapes, from noise to a circle, cross, diamond, square and triangle.](../../assets/flow-shapes-trajectory.gif)
 
 The [CPU notebook](https://github.com/HKUST-SAIL/tinyexp/blob/dev/notebooks/flow_matching.ipynb) trains a small U-Net for 1,200 updates on five bundled shapes. It compares **three complete runs** of 1, 5 and 32 Euler steps from the same noise. The animation instead shows **one run**: the starting noise and all 32 updates. After five updates, this run has covered only 5/32 of the time interval. A five-step sampler has already covered the entire interval. This toy experiment does not use the CIFAR-10 weights.
 

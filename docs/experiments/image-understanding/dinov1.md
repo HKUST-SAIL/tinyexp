@@ -78,7 +78,7 @@ tinyexp-run-with-redis -- torchrun --standalone --nproc-per-node=8 \
   redis_cfg.redis_cache_enabled=true
 ```
 
-Set `redis_cfg.redis_cache_max_memory` to the total cache budget in GiB. A missing or unavailable entry falls back to the image file. See [Redis ownership](running-modes.md#redis-helper-lifecycle-in-multi-node-jobs) for externally managed caches.
+Set `redis_cfg.redis_cache_max_memory` to the total cache budget in GiB. A missing or unavailable entry falls back to the image file. See [Redis ownership](../../running-modes.md#redis-helper-lifecycle-in-multi-node-jobs) for externally managed caches.
 
 ### Checkpoints and evaluation
 

@@ -12,7 +12,7 @@ MNIST 是一套手写数字图片，每张图都标出了正确答案，范围�
 
 ### 从 PyPI 安装
 
-如果想查看准确率、保存模型，或试试[离线重建三维小鸭](gaussian_splat.zh-CN.md#run-offline-on-cpu)，用这一条命令就够了。要生成下文的预测对比图或运行最新实验，请[从源码安装](#from-source)。
+如果想查看准确率、保存模型，或试试[离线重建三维小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md#run-offline-on-cpu)，用这一条命令就够了。要生成下文的预测对比图或运行最新实验，请[从源码安装](#from-source)。
 
 ```bash
 python -m pip install "tinyexp[pytorch]>=0.2.3"
@@ -30,7 +30,7 @@ cd tinyexp
 python -m pip install -e ".[pytorch]"
 ```
 
-源码包含 0.2.3 之后新增的[图文检索](clip.zh-CN.md)、[图像分割](unet_seg.zh-CN.md)和[字符预测](tiny_gpt.zh-CN.md)实验。你可以[按兴趣选一个](index.zh-CN.md#browse-by-topic)，也可以继续下面的手写数字实验。需要特定版本的 CUDA、ROCm 或厂商提供的 PyTorch 时，请看[环境要求](running-modes.zh-CN.md#common-requirements)。
+源码包含 0.2.3 之后新增的[图文检索](experiments/vision-language/clip.zh-CN.md)、[图像分割](experiments/image-understanding/unet_seg.zh-CN.md)和[字符预测](experiments/language-models/tiny_gpt.zh-CN.md)实验。你可以[按兴趣选一个](index.zh-CN.md#browse-by-topic)，也可以继续下面的手写数字实验。需要特定版本的 CUDA、ROCm 或厂商提供的 PyTorch 时，请看[环境要求](running-modes.zh-CN.md#common-requirements)。
 
 <a id="single-process"></a>
 
@@ -123,9 +123,9 @@ python -m tinyexp.examples.mnist_exp launcher=mp mode=eval resume_from=./output/
 
 ## 用一张显卡教语言模型回答问题
 
-[MiniMind](https://github.com/jingyaogong/minimind) 是 Jingyao Gong 和其他贡献者开发的小型语言模型。这个实验从学过续写的基础模型出发，用四段示范对话教它回答问题。这种学习方式叫**监督微调（SFT）**。也可以[自己从零训练基础模型](minimind_pretrain.zh-CN.md)。
+[MiniMind](https://github.com/jingyaogong/minimind) 是 Jingyao Gong 和其他贡献者开发的小型语言模型。这个实验从学过续写的基础模型出发，用四段示范对话教它回答问题。这种学习方式叫**监督微调（SFT）**。也可以[自己从零训练基础模型](experiments/language-models/minimind_pretrain.zh-CN.md)。
 
-准备一张支持 BF16 的 CUDA 显卡和 CUDA 版 PyTorch，按 [MiniMind 教程](minimind.zh-CN.md#compare-replies-on-cpu)创建独立环境。本地实验使用 Transformers 4.57.6，请与 Wan 和 Colab 的环境分开。只有 CPU 时可以先试试[加法实验](minimind_arithmetic.zh-CN.md)。
+准备一张支持 BF16 的 CUDA 显卡和 CUDA 版 PyTorch，按 [MiniMind 教程](experiments/language-models/minimind.zh-CN.md#compare-replies-on-cpu)创建独立环境。本地实验使用 Transformers 4.57.6，请与 Wan 和 Colab 的环境分开。只有 CPU 时可以先试试[加法实验](experiments/language-models/minimind_arithmetic.zh-CN.md)。
 
 ```bash
 python -m pip install "datasets==3.6.0"
@@ -134,7 +134,7 @@ CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.minimind.minimind_sft_exp laun
 
 首次运行会从 Hugging Face 下载 MiniMind-3 Dense 的预训练权重（约 6,400 万个参数）。分词器和四段对话已随包提供。每步的损失记录在 `./output/minimind_sft_exp/log.txt`，同目录的 `last.ckpt` 保存微调后的模型。
 
-想用自己的对话，可以参照 `tinyexp/examples/assets/minimind/sft_smoke.jsonl` 准备每行一条记录的 JSONL 文件，把 `dataloader_cfg.data_path` 设为文件路径。想试试只训练少量附加参数、比较两个回答或给回答打分，请看[怎样教模型按要求回答问题](minimind.zh-CN.md)。
+想用自己的对话，可以参照 `tinyexp/examples/assets/minimind/sft_smoke.jsonl` 准备每行一条记录的 JSONL 文件，把 `dataloader_cfg.data_path` 设为文件路径。想试试只训练少量附加参数、比较两个回答或给回答打分，请看[怎样教模型按要求回答问题](experiments/language-models/minimind.zh-CN.md)。
 
 <a id="try-resnet-50-without-imagenet"></a>
 

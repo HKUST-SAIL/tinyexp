@@ -2,11 +2,11 @@
 
 如果只告诉模型窗户、墙壁和门分别在哪里，它能画出一栋楼吗？pix2pix 是一个把一类图像转换为另一类图像的模型。这里输入用不同颜色标记各个区域的 RGB 图，生成一张 256 × 256 的建筑立面照片。
 
-![从左到右依次为建筑立面标注图、用公开权重生成的照片和真实照片](assets/pix2pix-label-to-photo.jpg)
+![从左到右依次为建筑立面标注图、用公开权重生成的照片和真实照片](../../assets/pix2pix-label-to-photo.jpg)
 
-上图使用 Facades 测试集的第一组图片。从左到右是**输入标注、模型生成的立面和真实照片**。在 [TinyExp 源码环境](getting-started.zh-CN.md#from-source)中可以[用 CPU 复现这张图](#reproduce-the-published-generator-output)，也可以[在一张显卡上训练自己的模型](#train-on-facades-one-gpu)。反过来，从照片预测每个像素的类别，可以试试 [U-Net 分割实验](unet_seg.zh-CN.md#segment-building-facades-on-one-gpu)。
+上图使用 Facades 测试集的第一组图片。从左到右是**输入标注、模型生成的立面和真实照片**。在 [TinyExp 源码环境](../../getting-started.zh-CN.md#from-source)中可以[用 CPU 复现这张图](#reproduce-the-published-generator-output)，也可以[在一张显卡上训练自己的模型](#train-on-facades-one-gpu)。反过来，从照片预测每个像素的类别，可以试试 [U-Net 分割实验](../image-understanding/unet_seg.zh-CN.md#segment-building-facades-on-one-gpu)。
 
-如果手头已有一张照片，想用一句话告诉模型怎么改，可以试试 [InstructPix2Pix](instruct_pix2pix.zh-CN.md)。
+如果手头已有一张照片，想用一句话告诉模型怎么改，可以试试 [InstructPix2Pix](../vision-language/instruct_pix2pix.zh-CN.md)。
 
 ## 先用 CPU 离线试跑
 

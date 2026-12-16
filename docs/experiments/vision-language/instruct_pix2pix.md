@@ -2,11 +2,11 @@
 
 InstructPix2Pix edits a photo given an instruction. Try “Make the photo black and white” or “Give the photo a warm sepia tone” on the same image, then compare the pretrained model and a small LoRA adapter.
 
-To specify where the windows, walls and doors go with a color label map, try [generating a facade with pix2pix](pix2pix.md).
+To specify where the windows, walls and doors go with a color label map, try [generating a facade with pix2pix](../image-generation/pix2pix.md).
 
 ## Try the four edits
 
-From the [TinyExp source environment](getting-started.md#from-source), use one CUDA GPU:
+From the [TinyExp source environment](../../getting-started.md#from-source), use one CUDA GPU:
 
 ```bash
 uv pip install 'diffusers==0.35.2' 'transformers==4.56.2' 'peft==0.17.1'
@@ -17,7 +17,7 @@ python -m tinyexp.examples.instruct_pix2pix_lora_exp mode=compare
 
 Open `output/instruct_pix2pix_lora_exp/comparison.png`: **original | pretrained edit | LoRA edit | target**. Each photo appears twice (black and white, then sepia), with the same seed for every edit. The 80-step demo used 5.39 GiB of peak allocated GPU memory for training on an H20.
 
-![Coffee and cat photos: original, pretrained edit, LoRA edit after 80 updates, and target.](assets/instruct-pix2pix-photo-edits.jpg)
+![Coffee and cat photos: original, pretrained edit, LoRA edit after 80 updates, and target.](../../assets/instruct-pix2pix-photo-edits.jpg)
 
 The first run downloads the [pretrained editor](https://huggingface.co/timbrooks/instruct-pix2pix); the four pairs are bundled. To try the base model alone, run just `mode=baseline` and open `baseline.png`.
 

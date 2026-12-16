@@ -5,7 +5,7 @@ site_description = "One-file PyTorch experiment recipes, from local training to 
 site_author = "Zeming LI"
 repo_url = "https://github.com/HKUST-SAIL/tinyexp"
 repo_name = "HKUST-SAIL/tinyexp"
-edit_uri = "edit/main/docs/"
+edit_uri = "edit/dev/docs/"
 copyright = 'Maintained by <a href="https://zengarden.com">zengarden</a>.'
 extra_css = ["stylesheets/navigation.css"]
 # The header language selector and sidebar both rely on adjacent English/Chinese pairs.
@@ -16,48 +16,48 @@ nav = [
     { "快速入门" = "getting-started.zh-CN.md" },
     { "Experiments" = [
         { "Image Understanding" = [
-            { "U-Net segmentation" = "unet_seg.md" },
-            { "U-Net 语义分割" = "unet_seg.zh-CN.md" },
-            { "Self-supervised DINOv1" = "dinov1.md" },
-            { "DINOv1 自监督学习" = "dinov1.zh-CN.md" },
-            { "DeiT-S classification" = "vit_tp.md" },
-            { "DeiT-S 图像分类" = "vit_tp.zh-CN.md" },
+            { "U-Net segmentation" = "experiments/image-understanding/unet_seg.md" },
+            { "U-Net 语义分割" = "experiments/image-understanding/unet_seg.zh-CN.md" },
+            { "Self-supervised DINOv1" = "experiments/image-understanding/dinov1.md" },
+            { "DINOv1 自监督学习" = "experiments/image-understanding/dinov1.zh-CN.md" },
+            { "DeiT-S classification" = "experiments/image-understanding/vit_tp.md" },
+            { "DeiT-S 图像分类" = "experiments/image-understanding/vit_tp.zh-CN.md" },
         ] },
         { "Image and Video Generation" = [
-            { "Compare sampling methods" = "sampling.md" },
-            { "图像生成采样对比" = "sampling.zh-CN.md" },
-            { "DDPM" = "ddpm.md" },
-            { "DDPM 逐步去噪" = "ddpm.zh-CN.md" },
-            { "Flow Matching" = "flow_matching.md" },
-            { "Flow Matching 流匹配" = "flow_matching.zh-CN.md" },
-            { "Improved MeanFlow" = "meanflow.md" },
-            { "用 Improved MeanFlow 一步生成图片" = "meanflow.zh-CN.md" },
-            { "pix2pix facades" = "pix2pix.md" },
-            { "用 pix2pix 生成建筑立面" = "pix2pix.zh-CN.md" },
-            { "Wan 2.1 video LoRA" = "wan21.md" },
-            { "微调 Wan 2.1 视频生成模型" = "wan21.zh-CN.md" },
+            { "Compare sampling methods" = "experiments/image-generation/sampling.md" },
+            { "图像生成采样对比" = "experiments/image-generation/sampling.zh-CN.md" },
+            { "DDPM" = "experiments/image-generation/ddpm.md" },
+            { "DDPM 逐步去噪" = "experiments/image-generation/ddpm.zh-CN.md" },
+            { "Flow Matching" = "experiments/image-generation/flow_matching.md" },
+            { "Flow Matching 流匹配" = "experiments/image-generation/flow_matching.zh-CN.md" },
+            { "Improved MeanFlow" = "experiments/image-generation/meanflow.md" },
+            { "用 Improved MeanFlow 一步生成图片" = "experiments/image-generation/meanflow.zh-CN.md" },
+            { "pix2pix facades" = "experiments/image-generation/pix2pix.md" },
+            { "用 pix2pix 生成建筑立面" = "experiments/image-generation/pix2pix.zh-CN.md" },
+            { "Wan 2.1 video LoRA" = "experiments/image-generation/wan21.md" },
+            { "微调 Wan 2.1 视频生成模型" = "experiments/image-generation/wan21.zh-CN.md" },
         ] },
         { "3D Vision" = [
-            { "Gaussian splatting" = "gaussian_splat.md" },
-            { "三维高斯泼溅" = "gaussian_splat.zh-CN.md" },
-            { "Mesh fitting with PyTorch3D" = "mesh_fit.md" },
-            { "用 PyTorch3D 拟合三维网格" = "mesh_fit.zh-CN.md" },
+            { "Gaussian splatting" = "experiments/3d-vision/gaussian_splat.md" },
+            { "三维高斯泼溅" = "experiments/3d-vision/gaussian_splat.zh-CN.md" },
+            { "Mesh fitting with PyTorch3D" = "experiments/3d-vision/mesh_fit.md" },
+            { "用 PyTorch3D 拟合三维网格" = "experiments/3d-vision/mesh_fit.zh-CN.md" },
         ] },
         { "Language Models" = [
-            { "Tiny GPT pretraining" = "tiny_gpt.md" },
-            { "Tiny GPT 预训练" = "tiny_gpt.zh-CN.md" },
-            { "Train MiniMind to continue text" = "minimind_pretrain.md" },
-            { "教 MiniMind 续写句子" = "minimind_pretrain.zh-CN.md" },
-            { "Teach MiniMind to follow instructions" = "minimind.md" },
-            { "教 MiniMind 按要求回答问题" = "minimind.zh-CN.md" },
-            { "MiniMind arithmetic lab" = "minimind_arithmetic.md" },
-            { "MiniMind 加法实验" = "minimind_arithmetic.zh-CN.md" },
+            { "Tiny GPT pretraining" = "experiments/language-models/tiny_gpt.md" },
+            { "Tiny GPT 预训练" = "experiments/language-models/tiny_gpt.zh-CN.md" },
+            { "Train MiniMind to continue text" = "experiments/language-models/minimind_pretrain.md" },
+            { "教 MiniMind 续写句子" = "experiments/language-models/minimind_pretrain.zh-CN.md" },
+            { "Teach MiniMind to follow instructions" = "experiments/language-models/minimind.md" },
+            { "教 MiniMind 按要求回答问题" = "experiments/language-models/minimind.zh-CN.md" },
+            { "MiniMind arithmetic lab" = "experiments/language-models/minimind_arithmetic.md" },
+            { "MiniMind 加法实验" = "experiments/language-models/minimind_arithmetic.zh-CN.md" },
         ] },
         { "Vision and Language" = [
-            { "CLIP retrieval" = "clip.md" },
-            { "CLIP 图文检索" = "clip.zh-CN.md" },
-            { "InstructPix2Pix editing" = "instruct_pix2pix.md" },
-            { "InstructPix2Pix 指令图像编辑" = "instruct_pix2pix.zh-CN.md" },
+            { "CLIP retrieval" = "experiments/vision-language/clip.md" },
+            { "CLIP 图文检索" = "experiments/vision-language/clip.zh-CN.md" },
+            { "InstructPix2Pix editing" = "experiments/vision-language/instruct_pix2pix.md" },
+            { "InstructPix2Pix 指令图像编辑" = "experiments/vision-language/instruct_pix2pix.zh-CN.md" },
         ] },
     ] },
     { "Running Modes" = "running-modes.md" },
@@ -101,6 +101,42 @@ icon = "fontawesome/brands/python"
 link = "https://pypi.org/project/TinyExp"
 
 [project.plugins.search]
+
+[project.plugins.redirects.redirect_maps]
+"unet_seg.md" = "experiments/image-understanding/unet_seg.md"
+"unet_seg.zh-CN.md" = "experiments/image-understanding/unet_seg.zh-CN.md"
+"dinov1.md" = "experiments/image-understanding/dinov1.md"
+"dinov1.zh-CN.md" = "experiments/image-understanding/dinov1.zh-CN.md"
+"vit_tp.md" = "experiments/image-understanding/vit_tp.md"
+"vit_tp.zh-CN.md" = "experiments/image-understanding/vit_tp.zh-CN.md"
+"sampling.md" = "experiments/image-generation/sampling.md"
+"sampling.zh-CN.md" = "experiments/image-generation/sampling.zh-CN.md"
+"ddpm.md" = "experiments/image-generation/ddpm.md"
+"ddpm.zh-CN.md" = "experiments/image-generation/ddpm.zh-CN.md"
+"flow_matching.md" = "experiments/image-generation/flow_matching.md"
+"flow_matching.zh-CN.md" = "experiments/image-generation/flow_matching.zh-CN.md"
+"meanflow.md" = "experiments/image-generation/meanflow.md"
+"meanflow.zh-CN.md" = "experiments/image-generation/meanflow.zh-CN.md"
+"pix2pix.md" = "experiments/image-generation/pix2pix.md"
+"pix2pix.zh-CN.md" = "experiments/image-generation/pix2pix.zh-CN.md"
+"wan21.md" = "experiments/image-generation/wan21.md"
+"wan21.zh-CN.md" = "experiments/image-generation/wan21.zh-CN.md"
+"gaussian_splat.md" = "experiments/3d-vision/gaussian_splat.md"
+"gaussian_splat.zh-CN.md" = "experiments/3d-vision/gaussian_splat.zh-CN.md"
+"mesh_fit.md" = "experiments/3d-vision/mesh_fit.md"
+"mesh_fit.zh-CN.md" = "experiments/3d-vision/mesh_fit.zh-CN.md"
+"tiny_gpt.md" = "experiments/language-models/tiny_gpt.md"
+"tiny_gpt.zh-CN.md" = "experiments/language-models/tiny_gpt.zh-CN.md"
+"minimind_pretrain.md" = "experiments/language-models/minimind_pretrain.md"
+"minimind_pretrain.zh-CN.md" = "experiments/language-models/minimind_pretrain.zh-CN.md"
+"minimind.md" = "experiments/language-models/minimind.md"
+"minimind.zh-CN.md" = "experiments/language-models/minimind.zh-CN.md"
+"minimind_arithmetic.md" = "experiments/language-models/minimind_arithmetic.md"
+"minimind_arithmetic.zh-CN.md" = "experiments/language-models/minimind_arithmetic.zh-CN.md"
+"clip.md" = "experiments/vision-language/clip.md"
+"clip.zh-CN.md" = "experiments/vision-language/clip.zh-CN.md"
+"instruct_pix2pix.md" = "experiments/vision-language/instruct_pix2pix.md"
+"instruct_pix2pix.zh-CN.md" = "experiments/vision-language/instruct_pix2pix.zh-CN.md"
 
 [project.plugins.mkdocstrings.handlers.python]
 paths = ["."]

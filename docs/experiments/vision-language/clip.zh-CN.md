@@ -6,7 +6,7 @@
 
 ## 先找蓝色三角形
 
-在[源码仓库](getting-started.zh-CN.md#from-source)根目录运行。已安装依赖时跳过第一行。程序在本地画图，无需下载数据或预训练权重。
+在[源码仓库](../../getting-started.zh-CN.md#from-source)根目录运行。已安装依赖时跳过第一行。程序在本地画图，无需下载数据或预训练权重。
 
 ```bash
 python -m pip install -e ".[pytorch]"
@@ -15,7 +15,7 @@ python -m tinyexp.examples.clip_exp
 
 双线程 CPU 实测约 8 秒。打开 `output/clip_exp/retrieval.png`，左侧每行是按文字检索出的前五张图，绿框标出正确答案。数字是余弦相似度，越大越相似。
 
-![400 步后，蓝色三角形排名第一，右侧矩阵的对角线明显加深](assets/clip-400.png)
+![400 步后，蓝色三角形排名第一，右侧矩阵的对角线明显加深](../../assets/clip-400.png)
 
 第一行，蓝色三角形以 **0.82** 排在第一，绿色三角形排第二。第二行也找对了绿色方块。反过来，给模型看这个方块，让它挑一句描述，结果怎样？
 
@@ -33,7 +33,7 @@ green square -> green cross 0.67, green square 0.63, green circle 0.60, ...
 python -m tinyexp.examples.clip_exp train_cfg.steps=50 exp_name=clip_short
 ```
 
-![50 步时前五张图都是蓝色，正确的三角形只排第四，矩阵中同色的方块很明显](assets/clip-50.png)
+![50 步时前五张图都是蓝色，正确的三角形只排第四，矩阵中同色的方块很明显](../../assets/clip-50.png)
 
 这次前五张图都是蓝色，三角形只排第四。矩阵按颜色分组，每组依次为三角形、圆形、正方形、菱形和十字。50 步时同色的 5 × 5 方块很明显，到 400 步时，颜色和形状都匹配的对角线更突出。
 

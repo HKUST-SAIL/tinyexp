@@ -6,8 +6,8 @@ Both models use the same U-Net architecture, trained from scratch for 78,200 upd
 
 | Guidance | DDPM · 1,000 denoising steps | Flow Matching · 32 Euler steps |
 | --- | --- | --- |
-| **CFG 3** | ![DDPM CFG 3 samples](assets/ddpm-cifar10-cfg3.png)<br>2,000 forwards · 5.53 s | ![Flow Matching CFG 3 samples](assets/flow-matching-cifar10-cfg3.png)<br>64 forwards · 0.45 s |
-| **CFG 1** | ![DDPM CFG 1 samples](assets/ddpm-cifar10-cfg1.png)<br>1,000 forwards · 3.19 s | ![Flow Matching CFG 1 samples](assets/flow-matching-cifar10-cfg1.png)<br>32 forwards · 0.42 s |
+| **CFG 3** | ![DDPM CFG 3 samples](../../assets/ddpm-cifar10-cfg3.png)<br>2,000 forwards · 5.53 s | ![Flow Matching CFG 3 samples](../../assets/flow-matching-cifar10-cfg3.png)<br>64 forwards · 0.45 s |
+| **CFG 1** | ![DDPM CFG 1 samples](../../assets/ddpm-cifar10-cfg1.png)<br>1,000 forwards · 3.19 s | ![Flow Matching CFG 1 samples](../../assets/flow-matching-cifar10-cfg1.png)<br>32 forwards · 0.42 s |
 
 **Reading the grids:** each row contains four samples. From top to bottom: airplane, automobile, bird, cat, deer, dog, frog, horse, ship and truck. In the Flow Matching grids, CFG 3 gives airplanes and horses clearer outlines. Some birds and deer are hard to distinguish from their backgrounds.
 

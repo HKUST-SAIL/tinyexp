@@ -1,4 +1,7 @@
-"""Optional Clean-FID evaluation of TinyExp CIFAR-10 EMA checkpoints. See docs/sampling.md."""
+"""Optional Clean-FID evaluation of TinyExp CIFAR-10 EMA checkpoints.
+
+See docs/experiments/image-generation/sampling.md.
+"""
 
 import argparse
 import logging
@@ -21,7 +24,10 @@ def evaluate(preset: str, checkpoint: Path, device: torch.device) -> float:
     except ModuleNotFoundError as exc:
         if exc.name != "cleanfid":
             raise
-        message = "Install the optional clean-fid dependencies first; see docs/sampling.md#optional-fid-50k"
+        message = (
+            "Install the optional clean-fid dependencies first; "
+            "see docs/experiments/image-generation/sampling.md#optional-fid-50k"
+        )
         raise SystemExit(message) from exc
 
     exp = PRESETS[preset](resume_from=str(checkpoint))

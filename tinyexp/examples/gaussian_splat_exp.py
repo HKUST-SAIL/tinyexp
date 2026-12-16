@@ -14,7 +14,8 @@ Out   : last.ckpt, scene.ply (degree-zero 3DGS), comparison.png and log.txt. Ren
         render.png from the checkpoint alone; render_cfg.camera_path can supply new camera poses.
 
 The Gaussian count is fixed and colors are view-independent. Projection and front-to-back compositing
-are cross-checked against nerfstudio-project/gsplat; see docs/gaussian_splat.md for reference versions.
+are cross-checked against nerfstudio-project/gsplat. See docs/experiments/3d-vision/gaussian_splat.md
+for reference versions.
 """
 
 import hashlib

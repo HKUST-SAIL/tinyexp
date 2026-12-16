@@ -2,11 +2,11 @@
 
 给同一张照片两条不同的指令，试试「把照片变成黑白的」和「给照片加上暖棕色调」。[InstructPix2Pix](https://huggingface.co/timbrooks/instruct-pix2pix) 是一个按文字指令修改图片的模型。这个实验先看原模型的效果，再额外训练一小组参数（LoRA 适配器），比较两次结果。
 
-如果想用不同颜色标出窗户、墙壁和门的位置，再让模型画出一栋楼，可以试试[用 pix2pix 生成建筑照片](pix2pix.zh-CN.md)。
+如果想用不同颜色标出窗户、墙壁和门的位置，再让模型画出一栋楼，可以试试[用 pix2pix 生成建筑照片](../image-generation/pix2pix.zh-CN.md)。
 
 ## 试试四组照片和指令
 
-准备一张 CUDA 显卡，激活 [TinyExp 源码环境](getting-started.zh-CN.md#from-source)。安装依赖后，依次运行原模型、训练适配器、生成对比图。
+准备一张 CUDA 显卡，激活 [TinyExp 源码环境](../../getting-started.zh-CN.md#from-source)。安装依赖后，依次运行原模型、训练适配器、生成对比图。
 
 ```bash
 uv pip install 'diffusers==0.35.2' 'transformers==4.56.2' 'peft==0.17.1'
@@ -17,7 +17,7 @@ python -m tinyexp.examples.instruct_pix2pix_lora_exp mode=compare
 
 打开 `output/instruct_pix2pix_lora_exp/comparison.png`。从左到右是**原图、原模型的编辑结果、加上 LoRA 后的结果和目标图**。每张照片出现两次，先转黑白，再加暖棕色调。所有编辑使用同一个随机种子。在一张 H20 上训练 80 步，峰值分配显存为 5.39 GiB。
 
-![咖啡和猫的照片，逐列对比原图、原模型、训练 80 步的 LoRA 和目标图](assets/instruct-pix2pix-photo-edits.jpg)
+![咖啡和猫的照片，逐列对比原图、原模型、训练 80 步的 LoRA 和目标图](../../assets/instruct-pix2pix-photo-edits.jpg)
 
 首次运行会下载预训练模型。四组训练样本已经随包提供。只想试用原模型时，安装依赖后只运行带 `mode=baseline` 的命令，打开 `baseline.png` 即可。
 

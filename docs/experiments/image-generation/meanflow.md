@@ -6,7 +6,7 @@ Improved MeanFlow (iMF) generates a class-conditional image in one forward pass 
 
 | iMF, 1 step | iMF, 5 steps | Flow Matching, 32 steps |
 | --- | --- | --- |
-| ![meanflow 1-step CIFAR-10 samples](assets/meanflow-cifar10-1step-cfg425.png)<br>1 forward, 0.29 s | ![meanflow 5-step CIFAR-10 samples](assets/meanflow-cifar10-5step-cfg425.png)<br>5 forwards, 0.25 s | ![flow_matching 32-step CIFAR-10 samples](assets/flow-matching-cifar10-32step-cfg425.png)<br>64 forwards, 0.45 s |
+| ![meanflow 1-step CIFAR-10 samples](../../assets/meanflow-cifar10-1step-cfg425.png)<br>1 forward, 0.29 s | ![meanflow 5-step CIFAR-10 samples](../../assets/meanflow-cifar10-5step-cfg425.png)<br>5 forwards, 0.25 s | ![flow_matching 32-step CIFAR-10 samples](../../assets/flow-matching-cifar10-32step-cfg425.png)<br>64 forwards, 0.45 s |
 
 All three grids use the final EMA, seed 42 and guidance 4.25, with four samples per class in dataset order. The five-step airplanes and trucks have clearer outlines and less speckled noise than the one-step samples from the same initial noise. Timings cover one fresh-process batch of 40 images on an RTX 4080, excluding checkpoint load and PNG encoding. A second process reproduced the iMF one-step PNG byte for byte in 0.24 s.
 
@@ -79,6 +79,6 @@ The five-shape experiment used width 32, depth 2, LR `0.001` and 4,000 full-batc
 
 | One forward, 0.01 s | Five forwards, 0.05 s |
 | --- | --- |
-| ![One-step geometry samples](assets/meanflow-shapes-1.png) | ![Five-step geometry samples](assets/meanflow-shapes-5.png) |
+| ![One-step geometry samples](../../assets/meanflow-shapes-1.png) | ![Five-step geometry samples](../../assets/meanflow-shapes-5.png) |
 
 The two grids use the same EMA, seed 42 and guidance 4.25. Each row shows four samples for one class in dataset order. Timings cover one single-threaded CPU batch of 20 images.

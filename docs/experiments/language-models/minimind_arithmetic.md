@@ -37,7 +37,7 @@ This downloads the two published models (about 275 MB total) and compares replie
 
 **Getting the format right was much easier than getting the sum right.** On 128 held-out questions, arithmetic SFT produced a bare integer every time, but only 20 were correct. Further PPO and GRPO training each reached 33 correct. Only 25 of those successes were shared.
 
-![Exact answers split by carry: SFT 15 and 5; then DPO 16 and 8, PPO 29 and 4, GRPO 31 and 2.](assets/minimind-arithmetic.png)
+![Exact answers split by carry: SFT 15 and 5; then DPO 16 and 8, PPO 29 and 4, GRPO 31 and 2.](../../assets/minimind-arithmetic.png)
 
 The gain came mostly from **questions without a carry**. On the 62 questions requiring a carry, PPO and GRPO after SFT got only 4 and 2 right. A rule that ignores the second operand and always adds five would score 19/128 overall. This run does not demonstrate reliable addition.
 

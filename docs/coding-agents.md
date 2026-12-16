@@ -16,7 +16,7 @@ python -c "import tinyexp.examples.mnist_exp as m; print(m.__doc__)"
 
 | Test | What it checks |
 | --- | --- |
-| `tests/examples/test_examples_help_smoke.py` | Every example has a run header and handles its listed modes in `run()`. Static checks validate config keys and types in the headers, `README.md`, `SKILL.md` and `docs/*.md`. |
+| `tests/examples/test_examples_help_smoke.py` | Every example has a run header and handles its listed modes in `run()`. Static checks validate config keys and types in the headers, `README.md`, `SKILL.md` and `docs/**/*.md`. |
 | `tests/test_tinyexp_artifacts.py` | Public modules have docstrings. In a fresh process, `import tinyexp` leaves torch, wandb, trackio and swanlab unloaded. |
 
 Invariants the docs rely on:

@@ -6,7 +6,7 @@
 
 ## Find the blue triangle
 
-Run from the [source checkout](getting-started.md#from-source). Skip the first line if you already installed the dependencies. The experiment draws its own images and needs no dataset or pretrained weights.
+Run from the [source checkout](../../getting-started.md#from-source). Skip the first line if you already installed the dependencies. The experiment draws its own images and needs no dataset or pretrained weights.
 
 ```bash
 python -m pip install -e ".[pytorch]"
@@ -15,7 +15,7 @@ python -m tinyexp.examples.clip_exp
 
 This took about eight seconds on two CPU threads. Open `output/clip_exp/retrieval.png`. Each row on the left shows the top five images for a caption. The green frame marks the correct image. Higher cosine similarity means a closer match.
 
-![After 400 steps the blue triangle ranks first and the matrix shows a clear diagonal](assets/clip-400.png)
+![After 400 steps the blue triangle ranks first and the matrix shows a clear diagonal](../../assets/clip-400.png)
 
 The blue triangle ranks first at **0.82**, followed by a green triangle. The model also finds the green square in the second row. What happens if we give it that same square and ask for a caption?
 
@@ -33,7 +33,7 @@ Keep seed 42 and the test images fixed. Reduce training from 400 to 50 steps and
 python -m tinyexp.examples.clip_exp train_cfg.steps=50 exp_name=clip_short
 ```
 
-![After 50 steps all five results are blue but the triangle ranks fourth. Same-color blocks stand out in the matrix.](assets/clip-50.png)
+![After 50 steps all five results are blue but the triangle ranks fourth. Same-color blocks stand out in the matrix.](../../assets/clip-50.png)
 
 All five results are blue, but the triangle comes fourth. The matrix groups items by color, with triangle, circle, square, diamond and cross in that order. At 50 steps, the 5 × 5 blocks of matching colors stand out. At 400 steps the diagonal, where both color and shape match, is much clearer.
 

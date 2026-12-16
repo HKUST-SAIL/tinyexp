@@ -6,7 +6,7 @@
 
 ## 在 CPU 上跑两组对照
 
-在[源码仓库](getting-started.zh-CN.md#from-source)根目录运行。已安装依赖时跳过第一行。默认离线生成数据，双线程 CPU 每组约 17 秒。
+在[源码仓库](../../getting-started.zh-CN.md#from-source)根目录运行。已安装依赖时跳过第一行。默认离线生成数据，双线程 CPU 每组约 17 秒。
 
 ```bash
 python -m pip install -e ".[pytorch]"
@@ -16,7 +16,7 @@ python -m tinyexp.examples.unet_seg_exp model_cfg.skip=false exp_name=no_skip
 
 打开 `output/unet_seg_exp/comparison.png` 和 `output/no_skip/comparison.png`。每张图依次展示输入、真值、预测和错分像素。下图把两次运行的前三张测试图放在一起。青色代表圆盘，黄色代表细条，最后两列用红色标出所有错分像素。
 
-![第一行的下方横条在开启跳跃连接后恢复完整，第三行的竖条仍有一段被误判为圆盘](assets/unet-shapes.png)
+![第一行的下方横条在开启跳跃连接后恢复完整，第三行的竖条仍有一段被误判为圆盘](../../assets/unet-shapes.png)
 
 先看第一行靠下的灰色横条。关闭跳跃连接时，模型把伸进圆盘的右端判成了圆盘。开启后，横条的右端恢复了。再看第三行，左上角的竖条紧贴圆盘，两组都没能完整分开它们。
 
@@ -51,7 +51,7 @@ python -m tinyexp.examples.unet_seg_exp mode=eval exp_name=no_skip
 
 ## 在单卡上分割建筑立面
 
-这里把 [pix2pix](pix2pix.zh-CN.md) 的任务反过来，从左半张照片预测右半张标注图中的 12 类像素。使用支持 CUDA 的 PyTorch。首次下载约 30 MB，已有数据时把 `work` 设为 `facades/` 的上级目录，跳过创建目录和下载两行。
+这里把 [pix2pix](../image-generation/pix2pix.zh-CN.md) 的任务反过来，从左半张照片预测右半张标注图中的 12 类像素。使用支持 CUDA 的 PyTorch。首次下载约 30 MB，已有数据时把 `work` 设为 `facades/` 的上级目录，跳过创建目录和下载两行。
 
 ```bash
 work=/tmp/tinyexp-facades
@@ -67,7 +67,7 @@ python -m tinyexp.examples.unet_seg_exp accelerator_cfg.accelerator=ddp dataload
 
 按原划分用 `train/` 的 400 张图训练，在 `test/` 的 106 张图上评分。两半都缩到 128 × 128。标注用最近邻缩放，再按 RGB 距离匹配调色板中最近的颜色，得到[类别编号](https://vision.csi.miamioh.edu/data/CMP-dataset/label_names.txt)。JPEG 压缩会改变边缘颜色，边界评分也会受影响。
 
-![两组都能辨认成排的窗户，但仍然漏掉了底层店铺和窗间立柱](assets/unet-facades.png)
+![两组都能辨认成排的窗户，但仍然漏掉了底层店铺和窗间立柱](../../assets/unet-facades.png)
 
 两组都找到了成排的窗户。图中开启跳跃连接后，窗户 IoU 达到 53.73%，立柱却只有 0.65%。两个种子的整体边界错误率都有所下降，改善幅度比合成图形小。
 

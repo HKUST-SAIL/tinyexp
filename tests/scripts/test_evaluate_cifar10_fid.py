@@ -59,5 +59,5 @@ def test_rejects_shape_checkpoint_before_feature_extraction(tmp_path, monkeypatc
 
 def test_missing_optional_dependency_points_to_setup(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "cleanfid", None)
-    with pytest.raises(SystemExit, match="docs/sampling.md#optional-fid-50k"):
+    with pytest.raises(SystemExit, match="docs/experiments/image-generation/sampling.md#optional-fid-50k"):
         evaluation.evaluate("ddpm", tmp_path / "ddpm-ema.ckpt", torch.device("cpu"))

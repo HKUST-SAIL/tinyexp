@@ -12,8 +12,8 @@
 
 | 类别引导强度 | DDPM 去噪 1,000 步 | 流匹配用欧拉法前进 32 步 |
 | --- | --- | --- |
-| **CFG 3** | ![DDPM 加强引导后的样本](assets/ddpm-cifar10-cfg3.png)<br>计算 2,000 次，5.53 秒 | ![流匹配加强引导后的样本](assets/flow-matching-cifar10-cfg3.png)<br>计算 64 次，0.45 秒 |
-| **CFG 1** | ![DDPM 使用普通类别提示的样本](assets/ddpm-cifar10-cfg1.png)<br>计算 1,000 次，3.19 秒 | ![流匹配使用普通类别提示的样本](assets/flow-matching-cifar10-cfg1.png)<br>计算 32 次，0.42 秒 |
+| **CFG 3** | ![DDPM 加强引导后的样本](../../assets/ddpm-cifar10-cfg3.png)<br>计算 2,000 次，5.53 秒 | ![流匹配加强引导后的样本](../../assets/flow-matching-cifar10-cfg3.png)<br>计算 64 次，0.45 秒 |
+| **CFG 1** | ![DDPM 使用普通类别提示的样本](../../assets/ddpm-cifar10-cfg1.png)<br>计算 1,000 次，3.19 秒 | ![流匹配使用普通类别提示的样本](../../assets/flow-matching-cifar10-cfg1.png)<br>计算 32 次，0.42 秒 |
 
 每行四张，从上到下依次是飞机、汽车、鸟、猫、鹿、狗、青蛙、马、船和卡车。流匹配在 CFG 3 下生成的飞机和马轮廓更清楚，有些鸟和鹿仍然很难与背景分开。
 

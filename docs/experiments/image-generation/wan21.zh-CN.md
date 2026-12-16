@@ -4,7 +4,7 @@
 
 给模型看四段圆盘向右滑动的视频，它能学会这个动作吗？Wan 2.1 T2V 1.3B 能根据文字生成视频。实验固定原有参数，只训练一小组额外参数，称为 LoRA 适配器。
 
-![左上角的训练样本中圆盘向右移动，原始模型和两次微调生成的圆盘几乎静止](assets/wan-lora-comparison.gif)
+![左上角的训练样本中圆盘向右移动，原始模型和两次微调生成的圆盘几乎静止](../../assets/wan-lora-comparison.gif)
 
 **圆盘变小了，却没有滑动。** 左上角是四段合成训练视频之一，其余三格是生成结果。预览以半速播放，最后一帧稍作停留。所有视频使用同一段描述，意思是「固定镜头下，一块薄荷绿色的扁圆盘在深蓝色背景上从左向右滑动」。
 
@@ -12,7 +12,7 @@
 
 ## 用一张显卡运行
 
-准备支持 BF16 的 CUDA 显卡和[兼容的 PyTorch](running-modes.zh-CN.md#common-requirements)。较新的 Diffusers 和本地 MiniMind 使用的 Transformers 4.57.6 对 Hugging Face Hub 的版本要求冲突，请分开安装。首次运行会下载模型权重。先训练 30 步，再生成视频。
+准备支持 BF16 的 CUDA 显卡和[兼容的 PyTorch](../../running-modes.zh-CN.md#common-requirements)。较新的 Diffusers 和本地 MiniMind 使用的 Transformers 4.57.6 对 Hugging Face Hub 的版本要求冲突，请分开安装。首次运行会下载模型权重。先训练 30 步，再生成视频。
 
 ```bash
 python -m pip install "tinyexp[video]"

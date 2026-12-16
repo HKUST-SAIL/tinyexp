@@ -6,11 +6,11 @@
 
 先看最右边的两列。**同一份 Improved MeanFlow（iMF）权重，从同一批噪声出发，只改变采样步数。** 一步已经能看出飞机的轮廓，但天空里还有不少杂色。多走四步，机翼和背景分得更开。再看最下面一行，卡车的车身也更容易辨认。
 
-![从左到右是 DDPM 1,000 步、Flow Matching 32 步、iMF 5 步和 1 步，每组每类四张。](assets/cifar10-sampling.png)
+![从左到右是 DDPM 1,000 步、Flow Matching 32 步、iMF 5 步和 1 步，每组每类四张。](../../assets/cifar10-sampling.png)
 
 我们重新训练了三个模型，图中是本轮四组采样的全部 160 张图片。每行对应一个类别，每组四张，原图为 32×32 像素，放大时没有平滑处理。已核对四组的初始噪声张量完全相同。DDPM 在后续去噪时还会引入随机噪声。
 
-![从同一批噪声出发，四种采样设置分别生成飞机、汽车、狗、轮船和卡车。](assets/cifar10-trajectory.gif)
+![从同一批噪声出发，四种采样设置分别生成飞机、汽车、狗、轮船和卡车。](../../assets/cifar10-trajectory.gif)
 
 动图对齐的是**已完成步数占比，不是真实耗时**。每列取该类别的第一张样本，单独运行采样器记录真实状态，不插帧。最后一行的一步 iMF 直接从噪声跳到结果，中间没有其他状态。GIF 的颜色有限，细节请看上面的 PNG。
 
@@ -54,7 +54,7 @@ loss = adaptive_l2(estimate - target) + adaptive_l2(instant - target)
 
 ## 亲手试一次：跑到第 5 步，等于只用 5 步生成吗？
 
-![Flow Matching 在内置几何图上从噪声生成圆、十字、菱形、正方形和三角形。](assets/flow-shapes-trajectory.gif)
+![Flow Matching 在内置几何图上从噪声生成圆、十字、菱形、正方形和三角形。](../../assets/flow-shapes-trajectory.gif)
 
 这段动图记录了一次 32 步采样的起点和每次更新。**第 5 次更新只走完了 5/32 的路；独立跑 5 步，每步走 1/5，最后已经走完全程。**
 

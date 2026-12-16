@@ -6,7 +6,7 @@ Use a fresh Python environment (tested on 3.12) and a writable directory. Choose
 
 ### From PyPI
 
-Use the package for MNIST accuracy and checkpoints or the [offline 3D duck](gaussian_splat.md#run-offline-on-cpu). For the MNIST prediction image and the latest examples, choose [source](#from-source).
+Use the package for MNIST accuracy and checkpoints or the [offline 3D duck](experiments/3d-vision/gaussian_splat.md#run-offline-on-cpu). For the MNIST prediction image and the latest examples, choose [source](#from-source).
 
 ```bash
 python -m pip install "tinyexp[pytorch]>=0.2.3"
@@ -14,7 +14,7 @@ python -m pip install "tinyexp[pytorch]>=0.2.3"
 
 ### From source
 
-Use the `dev` branch for [CLIP](clip.md), [U-Net](unet_seg.md) and [Tiny GPT](tiny_gpt.md). These experiments were added after 0.2.3. With Git installed, run the following commands. If you already have the checkout, run only the last line from its root.
+Use the `dev` branch for [CLIP](experiments/vision-language/clip.md), [U-Net](experiments/image-understanding/unet_seg.md) and [Tiny GPT](experiments/language-models/tiny_gpt.md). These experiments were added after 0.2.3. With Git installed, run the following commands. If you already have the checkout, run only the last line from its root.
 
 ```bash
 git clone --branch dev https://github.com/HKUST-SAIL/tinyexp.git
@@ -101,9 +101,9 @@ To try MNIST with two local Ray workers instead, see [local Ray workers](running
 
 ## Fine-tune MiniMind on one GPU
 
-MiniMind is a small language model. This example starts with a base model trained to continue text and shows it four conversations to teach it how to answer questions. Training on example answers is called **supervised fine-tuning (SFT)**. You can also [train the base model yourself](minimind_pretrain.md).
+MiniMind is a small language model. This example starts with a base model trained to continue text and shows it four conversations to teach it how to answer questions. Training on example answers is called **supervised fine-tuning (SFT)**. You can also [train the base model yourself](experiments/language-models/minimind_pretrain.md).
 
-Use a BF16-capable CUDA GPU and CUDA-enabled PyTorch in a [dedicated MiniMind environment](minimind.md#compare-replies-on-cpu). The local recipes use Transformers 4.57.6. Do not install it into the Wan or Colab environment. For CPU-only training, [try the arithmetic lab](minimind_arithmetic.md).
+Use a BF16-capable CUDA GPU and CUDA-enabled PyTorch in a [dedicated MiniMind environment](experiments/language-models/minimind.md#compare-replies-on-cpu). The local recipes use Transformers 4.57.6. Do not install it into the Wan or Colab environment. For CPU-only training, [try the arithmetic lab](experiments/language-models/minimind_arithmetic.md).
 
 ```bash
 python -m pip install "datasets==3.6.0"
@@ -115,7 +115,7 @@ Look for the per-step loss in `./output/minimind_sft_exp/log.txt` and the fine-t
 alongside it. To use your own conversations, set `dataloader_cfg.data_path` to a JSONL file in the same format as
 `tinyexp/examples/assets/minimind/sft_smoke.jsonl`.
 
-For adapter training, preference pairs or reward-scored replies, see [Language model fine-tuning and alignment with MiniMind](minimind.md).
+For adapter training, preference pairs or reward-scored replies, see [Language model fine-tuning and alignment with MiniMind](experiments/language-models/minimind.md).
 
 ## Try ResNet-50 without ImageNet
 

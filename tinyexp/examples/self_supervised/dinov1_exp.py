@@ -17,7 +17,8 @@ Needs : tinyexp[vit]. CPU for the smoke commands; CUDA for the default ImageNet 
 Out   : <output_root>/<exp_name>/{log.txt,last.ckpt}; linear_eval writes linear_probe/best.ckpt and logs top-1/top-5.
 
 Based on Emerging Properties in Self-Supervised Vision Transformers (Caron et al., 2021) and
-facebookresearch/dino at 7c446df. See docs/dinov1.md for the recipe and checkpoint contents.
+facebookresearch/dino at 7c446df. See docs/experiments/image-understanding/dinov1.md for the recipe
+and checkpoint contents.
 """
 
 import io

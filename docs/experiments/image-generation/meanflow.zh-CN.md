@@ -10,7 +10,7 @@
 
 | iMF 一步 | iMF 五步 | 流匹配 32 步 |
 | --- | --- | --- |
-| ![一步生成的图片](assets/meanflow-cifar10-1step-cfg425.png)<br>计算 1 次，0.29 秒 | ![五步生成的图片](assets/meanflow-cifar10-5step-cfg425.png)<br>计算 5 次，0.25 秒 | ![流匹配 32 步生成的图片](assets/flow-matching-cifar10-32step-cfg425.png)<br>计算 64 次，0.45 秒 |
+| ![一步生成的图片](../../assets/meanflow-cifar10-1step-cfg425.png)<br>计算 1 次，0.29 秒 | ![五步生成的图片](../../assets/meanflow-cifar10-5step-cfg425.png)<br>计算 5 次，0.25 秒 | ![流匹配 32 步生成的图片](../../assets/flow-matching-cifar10-32step-cfg425.png)<br>计算 64 次，0.45 秒 |
 
 三组都使用最终的指数移动平均权重（EMA）、种子 42 和引导强度 4.25，按数据集顺序每类展示四张图。比较前两列的飞机和卡车。初始噪声相同，五步生成的轮廓更清楚，杂色也更少。
 
@@ -96,6 +96,6 @@ python -c 'from tinyexp.examples.meanflow import meanflow_exp; print(meanflow_ex
 
 | 计算一次，0.01 秒 | 计算五次，0.05 秒 |
 | --- | --- |
-| ![一步生成的几何图形](assets/meanflow-shapes-1.png) | ![五步生成的几何图形](assets/meanflow-shapes-5.png) |
+| ![一步生成的几何图形](../../assets/meanflow-shapes-1.png) | ![五步生成的几何图形](../../assets/meanflow-shapes-5.png) |
 
 两组图使用相同的 EMA 权重、种子 42 和引导强度 4.25。每行展示同一类的四张图，按数据集类别顺序排列。计时使用单线程 CPU，一批生成 20 张图片。

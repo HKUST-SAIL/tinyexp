@@ -4,7 +4,7 @@
 
 换个角度看小鸭，直接找一张拍摄位置最近的训练图行不行？下面三列分别是随机初始化、训练 120 步和训练 720 步的场景。相机绕着它们转一圈，留意鸭嘴什么时候露出来，翅膀什么时候被身体挡住。
 
-![同一条环绕路径下，初始场景是一团灰色，120 步出现轮廓，720 步能分辨鸭嘴和翅膀。](assets/gaussian-duck-orbit.gif)
+![同一条环绕路径下，初始场景是一团灰色，120 步出现轮廓，720 步能分辨鸭嘴和翅膀。](../../assets/gaussian-duck-orbit.gif)
 
 <a id="run-offline-on-cpu"></a>
 
@@ -19,7 +19,7 @@ python -m tinyexp.examples.gaussian_splat_exp
 
 打开 `output/gaussian_splat_exp/comparison.png`。每列是同一个测试视角，从上到下依次是**目标图、拍摄位置最近的训练图、模型渲染图**。
 
-![四个测试视角，逐列比较目标、最近训练图和高斯重建结果。](assets/gaussian-splat-duck.png)
+![四个测试视角，逐列比较目标、最近训练图和高斯重建结果。](../../assets/gaussian-splat-duck.png)
 
 看第二列：中间那张图很清晰，但鸭嘴的朝向不对。下排虽然模糊，位置却更接近目标。四个测试视角合起来，直接复制最近训练图得到 **18.64 dB**，训练 720 步后得到 **22.46 dB**。这里的 PSNR 越高，说明像素误差越小，不代表已经恢复了精确的三维几何。
 
@@ -27,7 +27,7 @@ python -m tinyexp.examples.gaussian_splat_exp
 
 这是全部 24 张训练图，每张 48×48 像素。[安装包](https://github.com/HKUST-SAIL/tinyexp/tree/dev/tinyexp/examples/assets/gaussian_duck)还给出了拍摄每张图时相机的位置、朝向和视场角。小鸭是合成场景，但训练器拿不到原始几何。另有四张测试图，只用于评估，不参与参数更新。
 
-![全部 24 张训练图，包含正面、侧面和背面。](assets/gaussian-duck-inputs.png)
+![全部 24 张训练图，包含正面、侧面和背面。](../../assets/gaussian-duck-inputs.png)
 
 从这三个地方读代码：
 
@@ -43,7 +43,7 @@ loss.backward()
 optimizer.step()
 ```
 
-![相机固定时，右侧四个未见视角的渲染结果随训练逐渐成形。](assets/gaussian-splat-training.gif)
+![相机固定时，右侧四个未见视角的渲染结果随训练逐渐成形。](../../assets/gaussian-splat-training.gif)
 
 两段动画分别改变了一个条件：开头固定模型、转动相机；这里固定相机、更新模型。
 
@@ -55,7 +55,7 @@ optimizer.step()
 python -m tinyexp.examples.gaussian_splat_exp train_cfg.steps=120 exp_name=duck120
 ```
 
-![上排训练 120 步，下排训练 720 步。](assets/gaussian-splat-steps.png)
+![上排训练 120 步，下排训练 720 步。](../../assets/gaussian-splat-steps.png)
 
 | 四个测试视角 | 随机初始化 | 最近训练图 | 120 步 | 360 步 | 720 步 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -111,7 +111,7 @@ python -m tinyexp.examples.gaussian_splat_exp mode=render device=cuda exp_name=d
 
 打开 `output/duck256_detail/comparison.png` 对比目标图、最近的训练照片和重建结果。也可以在查看器中打开 `scene.ply`。
 
-![四个测试视角下的目标图、CPU 模型重新渲染的图片和单卡训练结果](assets/gaussian-splat-duck-gpu.png)
+![四个测试视角下的目标图、CPU 模型重新渲染的图片和单卡训练结果](../../assets/gaussian-splat-duck-gpu.png)
 
 中间一行用原来 96 个高斯的 CPU 检查点重新渲染到 256 × 256。为了看清小鸭本身的重建质量，表中还单独统计了目标图中透明度通道值大于 0.5 的前景像素，排除大片白色背景的影响。
 

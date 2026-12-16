@@ -1,4 +1,6 @@
-"""Tensor-parallel accelerator built on ``torch.distributed.tensor.parallel`` (docs/vit_tp.md).
+"""Tensor-parallel accelerator built on ``torch.distributed.tensor.parallel``.
+
+See docs/experiments/image-understanding/vit_tp.md.
 
 V1 scope is pure tensor parallelism: ``tp_size == world_size``. Every rank receives the
 same input batch; the sharded Linear layers compute partial results that are combined by
@@ -101,7 +103,7 @@ class TPAccelerator(BaseAccelerator):
         # annotate inputs/outputs at module boundaries; the tensors between a colwise
         # output and its paired rowwise input are plain local tensors sharded on the
         # last dim, which the model's forward must account for with local-shape math
-        # (see the reshape(-1) adjustments in vit_tp_exp.Attention, docs/vit_tp.md D2).
+        # (see the reshape(-1) adjustments in vit_tp_exp.Attention, vit_tp.md D2).
         return module
 
     def prepare_optimizer(self, optimizer: Any) -> Any:
