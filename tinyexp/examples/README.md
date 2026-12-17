@@ -70,6 +70,7 @@ These [short RTX 4080 runs](../../docs/experiments/language-models/minimind.md#w
 | [MiniMind DPO](language_models/minimind/minimind_dpo_exp.py) | [Rank pairs of replies](../../docs/experiments/language-models/minimind.md#learn-from-preferred-replies) after SFT | 2 updates, 3.63 s, 1.51 GiB |
 | [MiniMind PPO](language_models/minimind/minimind_ppo_exp.py) | [Score replies](../../docs/experiments/language-models/minimind.md#learn-from-a-reward-model) with a reward model and learn a value function | 4 updates, 24.69 s, 5.67 GiB |
 | [MiniMind GRPO](language_models/minimind/minimind_grpo_exp.py) | [Compare rewards within each group](../../docs/experiments/language-models/minimind.md#learn-from-a-reward-model) after SFT | 2 updates, 8.90 s, 5.58 GiB |
+| [MiniMind Agentic RL](language_models/minimind/minimind_agent_exp.py) | [Call a multiplication tool](../../docs/experiments/language-models/minimind.md#train-with-a-tool) and compare four attempts per problem with GRPO | 2 updates, 18.01 s, 3.46 GiB |
 
 ### ImageNet and distributed training
 

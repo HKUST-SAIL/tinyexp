@@ -31,6 +31,7 @@ from torch.optim.lr_scheduler import CosineAnnealingLR
 from tinyexp import TinyExp, store_and_run_exp
 from tinyexp.examples.language_models.minimind.minimind_grpo_exp import Exp as GRPOExp
 from tinyexp.examples.language_models.minimind.minimind_sft_exp import Exp as SFTExp
+from tinyexp.examples.language_models.minimind.rollout import RolloutEngine
 from tinyexp.exceptions import UnknownExperimentModeError
 from tinyexp.exp_mixins import CheckpointCfgMixin, LoggerCfgMixin
 from tinyexp.tiny_engine.accelerator import DDPAccelerator
@@ -268,35 +269,15 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
             max_length=self.dataloader_cfg.max_seq_len,
             return_token_type_ids=False,
         ).to(accelerator.device)
-        with torch.no_grad(), accelerator.autocast():
-            tokens = actor.generate(
-                input_ids=encoded.input_ids,
-                attention_mask=encoded.attention_mask,
-                max_new_tokens=self.rollout_cfg.max_gen_len,
-                temperature=0.8,
-                pad_token_id=tokenizer.pad_token_id,
-                eos_token_id=tokenizer.eos_token_id,
-            ).clone()
+        result = RolloutEngine(actor, tokenizer, accelerator).rollout(
+            encoded.input_ids, encoded.attention_mask, max_new_tokens=self.rollout_cfg.max_gen_len
+        )
+        tokens, full_mask = result.tokens, result.attention_mask
         prompt_len = encoded.input_ids.size(1)
-        completions = tokens[:, prompt_len:]
-        completion_len = completions.size(1)
-        positions = (prompt_len - 1 + torch.arange(completion_len, device=tokens.device)).expand_as(completions)
-        rollout_mask = torch.cat([encoded.attention_mask, torch.ones_like(completions)], dim=1)
-        full_mask = (tokens != tokenizer.pad_token_id).long()
-        full_mask[:, prompt_len:] = 1
-        eos = completions.eq(tokenizer.eos_token_id)
-        # The upstream rollout attends to all completion positions but only scores through the first EOS.
-        completion_mask = (eos.cumsum(1) - eos.long() == 0).float()
+        positions = torch.arange(prompt_len - 1, tokens.size(1) - 1, device=tokens.device).expand_as(result.action_mask)
+        completion_mask = result.action_mask.float()
         with torch.no_grad():
-            with accelerator.autocast():
-                logits = actor(tokens, attention_mask=rollout_mask, logits_to_keep=completion_len + 1).logits
-                old_logps = torch.stack(
-                    [
-                        row.log_softmax(-1).gather(1, ids.unsqueeze(1)).squeeze(1)
-                        for row, ids in zip(logits[:, :-1], completions)
-                    ]
-                )
-            rewards = reward(prompts, tokenizer.batch_decode(completions, skip_special_tokens=True), 1)
+            rewards = reward(prompts, result.completions, 1)
             old_values = critic(tokens, full_mask).gather(1, positions)
             ref_logps = _completion_logps(reference, tokens, full_mask, positions)
             advantages, returns = compute_gae(rewards, old_values, completion_mask.bool(), cfg.gamma, cfg.lam)
@@ -311,7 +292,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
                 values = critic(tokens[inds], full_mask[inds]).gather(1, positions[inds])
                 with accelerator.autocast():
                     logps = _completion_logps(actor, tokens[inds], full_mask[inds], positions[inds])
-                log_ratio = logps - old_logps[inds]
+                log_ratio = logps - result.old_logps[inds]
                 approx_kl = ((0.5 * log_ratio.detach().square() * mask).sum() / mask.sum().clamp(min=1)).item()
                 stop_ppo = stop_ppo or approx_kl > cfg.early_stop_kl
                 policy_loss, value_loss, kl_ref, clipfrac = ppo_losses(

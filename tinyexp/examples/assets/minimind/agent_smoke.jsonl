@@ -1,0 +1,4 @@
+{"messages":[{"role":"user","content":"请调用 multiply 工具计算 12 × 7，得到工具结果后只输出整数。"}],"gt":"84"}
+{"messages":[{"role":"user","content":"用 multiply 工具算出 23 × 9，拿到结果后只回答一个整数。"}],"gt":"207"}
+{"messages":[{"role":"user","content":"请先调用 multiply 计算 31 × 6。工具返回后，只输出结果数字。"}],"gt":"186"}
+{"messages":[{"role":"user","content":"用 multiply 工具计算 14 × 8，最后只写整数。"}],"gt":"112"}

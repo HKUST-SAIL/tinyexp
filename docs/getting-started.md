@@ -115,7 +115,7 @@ Look for the per-step loss in `./output/minimind_sft_exp/log.txt` and the fine-t
 alongside it. To use your own conversations, set `dataloader_cfg.data_path` to a JSONL file in the same format as
 `tinyexp/examples/assets/minimind/sft_smoke.jsonl`.
 
-For adapter training, preference pairs or reward-scored replies, see [Language model fine-tuning and alignment with MiniMind](experiments/language-models/minimind.md).
+Next, [compare ways to reward a reply](experiments/language-models/minimind.md#choose-a-training-signal) or [let MiniMind call a multiplication tool](experiments/language-models/minimind.md#train-with-a-tool).
 
 ## Try ResNet-50 without ImageNet
 

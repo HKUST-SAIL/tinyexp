@@ -82,4 +82,4 @@ python -m scripts.compare_minimind --local-only "$BASE" "$SFT" ./output/local_dp
 
 第一条对比命令使用 BOS 和正文，第二条使用聊天模板。两个命令都只读取本地权重。在上游 256 条的实验里，SFT 更新了 5 次，再从同一份 SFT 分别训练 DPO、PPO 和 GRPO。检查点权重都变了，但对“太阳从东方”的续写都重复逗号直到长度上限。短训练验证了权重传递，学会流畅续写仍需更多训练。
 
-也可以把同一份 `$SFT` 传给 [LoRA、PPO 或 GRPO](minimind.zh-CN.md)。PPO 和 GRPO 还需要奖励模型。省略 `model_cfg.pretrain_path` 时，下游示例默认使用上游公开权重。
+也可以把同一份 `$SFT` 传给 [LoRA、PPO 或 GRPO](minimind.zh-CN.md)。PPO 和 GRPO 示例还需要奖励模型，[调用乘法工具的示例](minimind.zh-CN.md#train-with-a-tool)直接在本地核对答案。省略 `model_cfg.pretrain_path` 时，下游示例默认使用上游公开权重。

@@ -32,6 +32,7 @@ from torch.utils.data import Dataset
 
 from tinyexp import TinyExp, store_and_run_exp
 from tinyexp.examples.language_models.minimind.minimind_sft_exp import Exp as SFTExp
+from tinyexp.examples.language_models.minimind.rollout import RolloutEngine, RolloutResult
 from tinyexp.exceptions import UnknownExperimentModeError
 from tinyexp.exp_mixins import CheckpointCfgMixin, LoggerCfgMixin
 from tinyexp.tiny_engine.accelerator import DDPAccelerator
@@ -55,7 +56,10 @@ def grpo_loss(
     advantages = advantages.unsqueeze(1)
     surrogate = torch.minimum(ratio * advantages, ratio.clamp(1 - epsilon, 1 + epsilon) * advantages)
     per_token_loss = -(surrogate - beta * kl)
-    return ((per_token_loss * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1)).mean()
+    # An agent can emit only EOS. Such rows have no actions and must not dilute the other gradients.
+    counts = mask.sum(dim=1)
+    losses = (per_token_loss * mask).sum(dim=1) / counts.clamp(min=1)
+    return losses.sum() / (counts > 0).sum().clamp(min=1)
 
 
 def _repetition_penalty(text: str) -> float:
@@ -149,39 +153,6 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         num_generations: int = 6
         max_gen_len: int = 128
 
-        @torch.no_grad()
-        def rollout(self, model, tokenizer, prompts: list[str], max_seq_len: int, accelerator: DDPAccelerator):
-            encoded = tokenizer(
-                prompts,
-                return_tensors="pt",
-                padding=True,
-                padding_side="left",
-                return_token_type_ids=False,
-                add_special_tokens=False,
-            ).to(accelerator.device)
-            inputs = encoded.input_ids[:, -max_seq_len:].repeat_interleave(self.num_generations, dim=0)
-            mask = encoded.attention_mask[:, -max_seq_len:].repeat_interleave(self.num_generations, dim=0)
-            with accelerator.autocast():
-                outputs = model.generate(
-                    input_ids=inputs,
-                    attention_mask=mask,
-                    max_new_tokens=self.max_gen_len,
-                    temperature=0.8,
-                    pad_token_id=tokenizer.pad_token_id,
-                    eos_token_id=tokenizer.eos_token_id,
-                ).clone()
-                prompt_len = inputs.size(1)
-                completion_ids = outputs[:, prompt_len:]
-                rollout_mask = torch.cat([mask, torch.ones_like(completion_ids)], dim=1)
-                logits = model(outputs, attention_mask=rollout_mask, logits_to_keep=completion_ids.size(1) + 1).logits
-                old_logps = torch.stack(
-                    [
-                        logits_row.log_softmax(dim=-1).gather(1, ids.unsqueeze(1)).squeeze(1)
-                        for logits_row, ids in zip(logits[:, :-1], completion_ids)
-                    ]
-                )
-            return outputs, completion_ids, old_logps
-
     rollout_cfg: RolloutCfg = field(default_factory=RolloutCfg)
 
     @dataclass
@@ -270,22 +241,35 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
             exp_class=self.exp_class,
         )
 
-    def _step(self, model, reference, reward, tokenizer, prompts: list[str], accelerator: DDPAccelerator):
-        outputs, completion_ids, old_logps = self.rollout_cfg.rollout(
-            model, tokenizer, prompts, self.dataloader_cfg.max_seq_len, accelerator
+    def _sample(
+        self, engine: RolloutEngine, prompts: list[str], reward: Callable
+    ) -> tuple[RolloutResult, torch.Tensor]:
+        encoded = engine.tokenizer(
+            prompts,
+            return_tensors="pt",
+            padding=True,
+            padding_side="left",
+            return_token_type_ids=False,
+            add_special_tokens=False,
+        ).to(engine.accelerator.device)
+        limit = self.dataloader_cfg.max_seq_len
+        result = engine.rollout(
+            encoded.input_ids[:, -limit:],
+            encoded.attention_mask[:, -limit:],
+            max_new_tokens=self.rollout_cfg.max_gen_len,
+            num_generations=self.rollout_cfg.num_generations,
         )
-        group_size = self.rollout_cfg.num_generations
-        completion_start = outputs.size(1) - completion_ids.size(1)
-        completions = tokenizer.batch_decode(completion_ids, skip_special_tokens=True)
-        rewards = reward(prompts, completions, group_size)
-        grouped = rewards.view(-1, group_size)
+        return result, reward(prompts, result.completions, self.rollout_cfg.num_generations)
+
+    def _step(self, model, reference, reward, tokenizer, prompts, accelerator: DDPAccelerator):
+        result, rewards = self._sample(RolloutEngine(model, tokenizer, accelerator), prompts, reward)
+        grouped = rewards.view(-1, self.rollout_cfg.num_generations)
         advantages = (grouped - grouped.mean(1, keepdim=True)) / (grouped.std(1, unbiased=False, keepdim=True) + 1e-4)
         advantages = advantages.flatten()
 
-        full_mask = (outputs != tokenizer.pad_token_id).long()
-        full_mask[:, completion_start:] = 1
-        eos = completion_ids == tokenizer.eos_token_id
-        completion_mask = (eos.cumsum(1) - eos.long() == 0).int()
+        outputs, full_mask = result.tokens, result.attention_mask
+        completion_mask = result.action_mask
+        completion_start = outputs.size(1) - completion_mask.size(1)
         targets = outputs[:, 1:].unsqueeze(-1)
         with accelerator.autocast():
             logits = model(outputs, attention_mask=full_mask).logits
@@ -297,7 +281,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
             )
             kl_ref = ((ref_logps - logps) * completion_mask).sum().item() / max(completion_mask.sum().item(), 1)
         loss = grpo_loss(
-            logps, old_logps, ref_logps, advantages, completion_mask, self.train_cfg.beta, self.train_cfg.epsilon
+            logps, result.old_logps, ref_logps, advantages, completion_mask, self.train_cfg.beta, self.train_cfg.epsilon
         )
         return (
             loss,

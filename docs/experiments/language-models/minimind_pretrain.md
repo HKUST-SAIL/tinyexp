@@ -82,4 +82,4 @@ python -m scripts.compare_minimind --local-only "$BASE" "$SFT" ./output/local_dp
 
 The first comparison uses BOS and a text prefix. The second uses the chat template. Both read only local checkpoints. In the 256-text run, we trained SFT for five updates, then branched into DPO, PPO and GRPO. The weights changed in each branch, but all five checkpoints continued `太阳从东方` with commas up to the token limit. The short run checks the handoff. Fluent generation needs more training.
 
-You can also pass the same `$SFT` to [LoRA, PPO or GRPO](minimind.md). PPO and GRPO require a reward model. Omitting `model_cfg.pretrain_path` selects the published weights in downstream examples.
+You can also pass the same `$SFT` to [LoRA, PPO or GRPO](minimind.md). The PPO and GRPO examples use a reward model. The [tool example](minimind.md#train-with-a-tool) checks the answer locally. Omitting `model_cfg.pretrain_path` selects the published weights in downstream examples.

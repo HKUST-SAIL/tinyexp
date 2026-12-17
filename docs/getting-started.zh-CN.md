@@ -134,7 +134,7 @@ CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minim
 
 首次运行会从 Hugging Face 下载 MiniMind-3 Dense 的预训练权重（约 6,400 万个参数）。分词器和四段对话已随包提供。每步的损失记录在 `./output/minimind_sft_exp/log.txt`，同目录的 `last.ckpt` 保存微调后的模型。
 
-想用自己的对话，可以参照 `tinyexp/examples/assets/minimind/sft_smoke.jsonl` 准备每行一条记录的 JSONL 文件，把 `dataloader_cfg.data_path` 设为文件路径。想试试只训练少量附加参数、比较两个回答或给回答打分，请看[怎样教模型按要求回答问题](experiments/language-models/minimind.zh-CN.md)。
+想用自己的对话，可以参照 `tinyexp/examples/assets/minimind/sft_smoke.jsonl` 准备每行一条记录的 JSONL 文件，把 `dataloader_cfg.data_path` 设为文件路径。接下来可以[比较给回答打分的几种方法](experiments/language-models/minimind.zh-CN.md#choose-a-training-signal)，也可以[让 MiniMind 调用乘法工具](experiments/language-models/minimind.zh-CN.md#train-with-a-tool)。
 
 <a id="try-resnet-50-without-imagenet"></a>
 

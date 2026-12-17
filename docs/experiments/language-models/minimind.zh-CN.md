@@ -34,9 +34,11 @@ python -m scripts.compare_minimind --prompt "请只回答一个数字：3 加 5 
 
 [对比脚本](https://github.com/HKUST-SAIL/tinyexp/blob/dev/scripts/compare_minimind.py)统一使用聊天模板、`open_thinking=False` 和贪心解码，最多生成 48 个新 token。`EOS` 表示模型主动结束，`limit` 表示被截断。实测环境为 PyTorch 2.11.0 CPU、Transformers 4.57.6。基础模型未针对聊天模板做指令微调。三道题不在内置样本里，但无法排除上游训练见过这些题。这里观察的是这套模板下的行为，不是通用能力排名。
 
-## 四种方法分别从哪里获得反馈？
+<a id="choose-a-training-signal"></a>
 
-从同一个基础模型开始，先训练 SFT，再从同一份 SFT 权重分别尝试 DPO、PPO 或 GRPO。后三者是并列分支，不必依次运行。
+## 模型从哪里获得反馈？
+
+先用示范对话做 SFT。有了 SFT 权重，可以按手头的数据选择一种方法继续训练。比如，有人给两个回答排过名，就可以用 DPO。如果有能核对答案的工具，还可以给模型使用工具的过程打分。
 
 | 方法 | 内置数据 | 一次更新依据什么？ |
 | --- | --- | --- |
@@ -44,21 +46,57 @@ python -m scripts.compare_minimind --prompt "请只回答一个数字：3 加 5 
 | [DPO](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/minimind/minimind_dpo_exp.py) | [4 对偏好回答](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/assets/minimind/dpo_smoke.jsonl) | 同一问题下，标注 `4` 优于 `5`。相对冻结参考模型，提高偏好回答的对数概率差，不需要奖励模型。 |
 | [PPO](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/minimind/minimind_ppo_exp.py) | [4 条提示](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/assets/minimind/rlaif_smoke.jsonl) | 每题生成 1 条回答。奖励模型打分，另训练一个价值模型，估计每一步比预期好多少。 |
 | [GRPO](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/minimind/minimind_grpo_exp.py) | 同一组 4 条提示 | 每题生成 6 条回答，按组内均值和标准差归一化奖励，不单独训练价值模型。 |
+| [Agentic RL](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/minimind/minimind_agent_exp.py) | [4 道乘法题](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/assets/minimind/agent_smoke.jsonl) | 每题让模型尝试 4 次，用 GRPO 比较每次尝试的总分。工具算对和最终按要求答对分别得分。 |
 
 PPO 和 GRPO 都先去掉对话末尾的助手回答，再让模型生成。两者使用同一套奖励规则：[InternLM2](https://huggingface.co/internlm/internlm2-1_8b-reward/tree/25f3593492ab4625ce00fce8c5e67802d6e702ca) 的分数截断到 `[-3, 3]`，再加长度、格式奖励，扣除重复片段的惩罚。长度奖励可能偏好更长的回答，不等于更好的指令遵循。加载奖励模型会执行其自定义 Python 代码，请只使用可信来源。
 
+<a id="train-with-a-tool"></a>
+
+## 工具算出了 186，模型会只回答 186 吗？
+
+实测中，MiniMind 调用 `multiply(31, 6)` 得到了 `186`。它又调用了一次工具，最后回答 `The product of 31 × 6 is 186.`。这句话算对了，但题目要求只写整数，因此它只拿到调用工具的 1 分，没拿到最终答案的 2 分。
+
+用[前面配好的环境](#compare-replies-on-cpu)和一张支持 BF16 的 CUDA 显卡就能试。示例默认从公开的 SFT 权重开始，乘法和评分都在本地完成，无需下载奖励模型。
+
+```bash
+python -m tinyexp.examples.language_models.minimind.minimind_agent_exp mode=help
+CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minimind_agent_exp launcher=mp
+```
+
+每轮模型可以把两个整数交给 `multiply`，也可以直接回答。工具把结果交还给模型，模型再决定下一步。一次尝试中发生的调用、工具反馈和回答合起来叫一条**轨迹**。GRPO 比较同一道题的 4 条轨迹，训练模型生成调用和回答。工具反馈和每轮结束标记只留在上下文里，不参与损失计算。
+
+打开 `./output/minimind_agent_exp/log.txt`。每次更新处理 2 道题，共 8 条轨迹。训练结束后，同目录的 `last.ckpt` 保存模型权重和训练状态。
+
+| 一条轨迹中发生了什么？ | 日志中的轨迹数 | 每条得分 |
+| --- | --- | ---: |
+| 工具至少一次返回正确结果 | `tool_hits` | +1 |
+| 最终只回答了正确整数 | `answer_hits` | +2 |
+| 用完轮数或 token 仍未答完 | `unfinished` | −1 |
+
+同一条轨迹的分数相加。如果拿到 `186` 后一直调用工具，直到用完轮数，就得 0 分。实测的 16 条轨迹里，7 条从工具拿到了正确结果，9 条用完轮数或 token，没有一条最终只回答了正确整数。前两项可以重叠。`tool_observations` 则统计收到工具反馈的总次数，报错也算。
+
+试着在训练命令末尾加上 `reward_cfg.tool_reward=0 exp_name=no_tool_bonus`。哪些轨迹还能得正分？如果 `adv_std=0`，说明每道题的 4 条轨迹都同分，GRPO 无法从奖励中判断哪条更好。
+
+想换题时，把 `dataloader_cfg.data_path` 指向每行一道题的 JSONL 文件。模型看到 `messages`，评分时用 `gt` 核对答案。
+
+```json
+{"messages":[{"role":"user","content":"请调用 multiply 计算 17 × 6，最后只回答一个整数。"}],"gt":"102"}
+```
+
+默认最多生成 3 轮（`rollout_cfg.max_turns`），每轮最多 128 个新 token（`rollout_cfg.max_gen_len`）。整条轨迹最多 1,024 个 token（`dataloader_cfg.max_seq_len`），包括提示和工具反馈。
+
 ## 从同一份 SFT 权重分支
 
-TinyExp 使用 [MiniMind](https://github.com/jingyaogong/minimind) 的 Apache-2.0 代码。默认 SFT 从 `pretrain_768.pth` 开始，用 4 条对话训练 5 轮。默认 DPO、PPO 和 GRPO 都从上游 `full_sft_768.pth` 开始，**不会自动接上你的 SFT**。
+TinyExp 使用 [MiniMind](https://github.com/jingyaogong/minimind) 的 Apache-2.0 代码。默认 SFT 从 `pretrain_768.pth` 开始，用 4 条对话训练 5 轮。LoRA、DPO、PPO、GRPO 和 Agentic RL 默认从公开的 `full_sft_768.pth` 开始，**不会自动接上你的 SFT**。
 
-准备一张支持 BF16 的 CUDA GPU 和 CUDA 版 PyTorch。原四样本训练需要 `datasets`。在上面的虚拟环境中先训练 SFT：
+准备一张支持 BF16 的 CUDA 显卡和 CUDA 版 PyTorch。在上面的虚拟环境中安装 `datasets`，再用四条示范对话训练 SFT。
 
 ```bash
 python -m pip install "datasets==3.6.0"
 CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minimind_sft_exp launcher=mp
 ```
 
-只有 PPO 和 GRPO 需要额外安装奖励模型依赖，首次还会下载奖励权重。下面用 `model_cfg.pretrain_path` 指定自己的 SFT 检查点。三条分支各自建立优化器，不要用 `resume_from`。
+只有 PPO 和 GRPO 示例需要额外安装奖励模型依赖，首次还会下载奖励权重。下面用 `model_cfg.pretrain_path` 指定自己的 SFT 检查点，每个分支都新建优化器。前三个分支用相同的聊天问题比较回答。工具示例的结果单独记录在 `./output/from_sft_agent/log.txt`。
 
 ```bash
 python -m pip install "sentencepiece==0.2.1" einops
@@ -68,6 +106,7 @@ python -m tinyexp.examples.language_models.minimind.minimind_dpo_exp model_cfg.p
 python -m tinyexp.examples.language_models.minimind.minimind_ppo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_ppo
 python -m tinyexp.examples.language_models.minimind.minimind_grpo_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_grpo
 python -m scripts.compare_minimind "$SFT" ./output/from_sft_dpo/last.ckpt ./output/from_sft_ppo/last.ckpt ./output/from_sft_grpo/last.ckpt
+python -m tinyexp.examples.language_models.minimind.minimind_agent_exp model_cfg.pretrain_path="$SFT" exp_name=from_sft_agent
 ```
 
 <a id="train-and-merge-a-lora-adapter"></a>
@@ -113,9 +152,10 @@ python -m scripts.compare_minimind --strip-empty-think ./output/minimind_sft_exp
 | DPO | 2 | 3.63 / 3.18 | 0.50 | 4.04 | 1.51 |
 | PPO | 4 | 24.69 / 10.57 | 2.75 | 1.46 | 5.67 |
 | GRPO | 2 | 8.90 / 8.85 | 3.96 | 0.50 | 5.58 |
+| Agentic RL | 2 | 18.01 / 17.01 | 12.58 | 0.16 | 3.46 |
 
 总耗时从 `Exp.run()` 开始，包含模型加载和保存，不含导入和下载。训练循环从首次构建训练加载器到保存前，两端同步 CUDA。吞吐量用未取整的循环时间计算。峰值显存是 PyTorch 分配的张量内存，不是最低显卡要求。
 
-PPO 生成 4 条、215 个 token（78.2 token/秒）；GRPO 生成 24 条、1,487 个 token（375.4 token/秒）。每条最多生成 128 个新 token，统计包含首次 EOS，不含之后的填充。分母还包括打分和优化，不能当作纯推理速度。
+PPO 生成 4 条回答、215 个 token（78.2 token/秒），GRPO 生成 24 条、1,487 个 token（375.4 token/秒）。Agentic RL 逐条生成 16 条轨迹，模型共回答或调用工具 34 轮，生成 1,224 个 token（97.3 token/秒）。每轮最多生成 128 个新 token，统计包含首次 EOS，排除填充和工具反馈。计时包括打分和优化。
 
-PPO 两批平均奖励分别为 −2.1572、−1.6938，GRPO 为 −2.2135、−1.9593。两批问题不同，不能据此判断能力变强。四条样本适合验证训练流程，不适合排名。
+PPO 两批平均奖励分别为 −2.1572、−1.6938，GRPO 为 −2.2135、−1.9593，Agentic RL 使用本地评分，分别为 0 和 −0.25。两批题目不同，这些训练记录只能说明模型在当时的题目上如何作答。
