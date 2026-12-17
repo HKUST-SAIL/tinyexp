@@ -46,6 +46,7 @@ Train a PyTorch model, change one setting and compare the results. Each experime
 - **3D Vision** — Can you reconstruct an object from photos taken at different angles? Represent it with [Gaussian splats](experiments/3d-vision/gaussian_splat.md) or a [triangle mesh](experiments/3d-vision/mesh_fit.md), then view it from a new angle.
 - **Language Models** — How does a model go from finishing a sentence to answering a question? [Predict the next character with Tiny GPT](experiments/language-models/tiny_gpt.md). Then [train MiniMind to continue text](experiments/language-models/minimind_pretrain.md) and [teach it to follow instructions](experiments/language-models/minimind.md). Try [rewarding correct sums](experiments/language-models/minimind_arithmetic.md) or [letting it call a multiplication tool](experiments/language-models/minimind.md#train-with-a-tool).
 - **Vision and Language** — Can a model use a sentence to find or change a picture? [Retrieve an image with CLIP](experiments/vision-language/clip.md) or [edit one with InstructPix2Pix](experiments/vision-language/instruct_pix2pix.md).
+- **Reinforcement Learning** — [Train a cart to balance a pole with DQN](experiments/reinforcement-learning/dqn.md). How long can it balance if it learns only from the last 32 steps?
 
 <a id="what-you-get"></a><a id="running-experiments"></a><a id="features"></a>
 

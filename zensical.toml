@@ -61,6 +61,10 @@ nav = [
             { "InstructPix2Pix editing" = "experiments/vision-language/instruct_pix2pix.md" },
             { "InstructPix2Pix 指令图像编辑" = "experiments/vision-language/instruct_pix2pix.zh-CN.md" },
         ] },
+        { "Reinforcement Learning" = [
+            { "Balance a pole with DQN" = "experiments/reinforcement-learning/dqn.md" },
+            { "DQN 倒立摆实验" = "experiments/reinforcement-learning/dqn.zh-CN.md" },
+        ] },
     ] },
     { "Running Modes" = "running-modes.md" },
     { "运行方式与环境要求" = "running-modes.zh-CN.md" },

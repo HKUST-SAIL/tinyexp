@@ -70,7 +70,7 @@ Compare the last `eval_metric` in `output/mnist_exp/log.txt` and `output/mnist_f
 
 <a name="option-b-run-the-bundled-example-from-source-for-development"></a>
 
-The installation above includes CLIP, U-Net and Tiny GPT. All three run offline on CPU. If you used 0.2.3, see the [module migration table](CHANGELOG.md#breaking-changes) for updated commands.
+The installation above includes U-Net, CLIP and Tiny GPT. All three run offline on CPU. If you used 0.2.3, see the [module migration table](CHANGELOG.md#breaking-changes) for updated commands.
 
 - <a name="image-classification"></a><a name="self-supervised-learning"></a>**From images to pixels.** After MNIST, [classify shapes with ResNet](docs/getting-started.md#try-resnet-50-without-imagenet), then [remove U-Net's skip connections](docs/experiments/image-understanding/unet_seg.md). Can it still trace a three-pixel-wide bar?
 - <a name="image-editing"></a>**From text to images.** Can [CLIP find a blue triangle](docs/experiments/vision-language/clip.md) when that combination was missing from training? Then [edit a photo with a sentence](docs/experiments/vision-language/instruct_pix2pix.md).
@@ -80,6 +80,12 @@ The installation above includes CLIP, U-Net and Tiny GPT. All three run offline 
 
 <p align="center">
   <a href="docs/experiments/language-models/minimind_arithmetic.md#arithmetic-benchmark"><img src="docs/assets/minimind-arithmetic.png" width="520" alt="MiniMind improved mostly on additions without a carry. PPO and GRPO each solved 33 of 128 sums."></a>
+</p>
+
+- **From rewards to actions.** [Train a cart to balance a pole with DQN](docs/experiments/reinforcement-learning/dqn.md) in about 18 seconds on CPU. From the same start, the cart below lasted 26 steps without experience replay and 144 with it. Replay improved the average score for four of five training seeds.
+
+<p align="center">
+  <a href="docs/experiments/reinforcement-learning/dqn.md"><img src="docs/assets/readme-dqn.gif" width="520" alt="Two trained carts start together. Without replay the pole tips at step 26. With replay the cart reaches the left boundary at step 144."></a>
 </p>
 
 - <a name="image-generation"></a>**From noise to images.** [Compare DDPM, Flow Matching and MeanFlow](docs/experiments/image-generation/sampling.md) at 1,000, 32, five and one sampling steps. [Try the pretrained models in Colab](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb).

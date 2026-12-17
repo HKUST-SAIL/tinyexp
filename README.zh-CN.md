@@ -68,7 +68,7 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 
 <a name="option-b-run-the-bundled-example-from-source-for-development"></a>
 
-按上面的命令安装后，CLIP、U-Net 和 Tiny GPT 都能在 CPU 上离线运行。从 0.2.3 升级时，可以对照[模块迁移表](CHANGELOG.md#breaking-changes)更新已有命令。
+按上面的命令安装后，U-Net、CLIP 和 Tiny GPT 都能在 CPU 上离线运行。从 0.2.3 升级时，可以对照[模块迁移表](CHANGELOG.md#breaking-changes)更新已有命令。
 
 - <a name="image-classification"></a><a name="self-supervised-learning"></a>**从图像分类到像素分割**。先[用 ResNet 分类几何图形](docs/getting-started.zh-CN.md#try-resnet-50-without-imagenet)，再[关闭 U-Net 的跳跃连接](docs/experiments/image-understanding/unet_seg.zh-CN.md)，看看模型还能否分清 3 像素宽的细条。
 - <a name="image-editing"></a>**从图文检索到图片编辑**。训练时没见过蓝色三角形，[CLIP 还能找到它吗](docs/experiments/vision-language/clip.zh-CN.md)？接下来试试[用一句话修改照片](docs/experiments/vision-language/instruct_pix2pix.zh-CN.md)。
@@ -76,6 +76,12 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 
 <p align="center">
   <a href="docs/experiments/language-models/minimind_arithmetic.zh-CN.md#arithmetic-benchmark"><img src="docs/assets/minimind-arithmetic.png" width="520" alt="MiniMind 的提升主要来自不进位的加法。PPO 和 GRPO 都算对了 128 道题中的 33 道。"></a>
+</p>
+
+- **从奖励到动作**。[用 DQN 训练小车保持杆子直立](docs/experiments/reinforcement-learning/dqn.zh-CN.md)，CPU 实测约 18 秒。图中两辆车从同一起点出发，关闭经验回放的车坚持了 26 步，开启回放的车坚持了 144 步。五个训练种子中，有四个在开启回放后平均得分更高。
+
+<p align="center">
+  <a href="docs/experiments/reinforcement-learning/dqn.zh-CN.md"><img src="docs/assets/readme-dqn.gif" width="520" alt="两辆小车同时出发。关闭回放时，杆子在第 26 步倾倒。开启回放时，小车在第 144 步越过左边界。"></a>
 </p>
 
 - <a name="image-generation"></a>**从噪声到图像**。[对比 DDPM、Flow Matching 和 MeanFlow](docs/experiments/image-generation/sampling.zh-CN.md)，看看采样从 1,000 步缩到 32 步、5 步和 1 步，画面有什么变化。[在 Colab 直接生成图片](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb)

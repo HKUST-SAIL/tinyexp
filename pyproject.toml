@@ -59,6 +59,7 @@ pytorch = [
     # TorchVision pulls Pillow; use a release with CPython 3.14 wheels.
     "pillow>=11.3; python_version >= '3.14'",
 ]
+rl = ["TinyExp[pytorch]", "gymnasium>=1.0"]
 vit = [
     # DINOv1 reuses timm's ViT blocks and patch embedding for multi-crop pretraining.
     # vit_tp_exp example: data pipeline (Mixup/RandAugment), losses, scheduler, and
@@ -91,6 +92,7 @@ tinyexp-run-with-ray-cluster = "tinyexp.cli.run_with_ray_cluster:cli"
 
 [dependency-groups]
 dev = [
+    "gymnasium>=1.0",
     "pytest>=7.2.0",
     "pre-commit>=2.20.0",
     "tox-uv>=1.11.3",

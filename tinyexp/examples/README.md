@@ -18,6 +18,7 @@ Start with [MNIST](mnist_exp.py) for a training loop or [Monte Carlo π](pi_exp.
 - **3D vision:** [Gaussian splatting](vision_3d/gaussian_splat_exp.py), [Mesh fitting](vision_3d/mesh_fit_exp.py)
 - **Language models:** [Tiny GPT](language_models/tiny_gpt_exp.py), [MiniMind](#language-model-training)
 - **Vision and language:** [CLIP retrieval](vision_language/clip_exp.py), [InstructPix2Pix editing](vision_language/instruct_pix2pix_lora_exp.py)
+- **Reinforcement learning:** [DQN on CartPole](reinforcement_learning/dqn_exp.py)
 
 ## Experiments by hardware
 
@@ -25,7 +26,7 @@ Choose a section by the run you want to reproduce. **CPU checks** on a few shape
 
 ### CPU experiments
 
-These runs train and evaluate on separate examples. The first four work offline after installation. Times cover one run, with a second training run needed for some comparisons.
+These runs train and evaluate on separate examples. The first five work offline after installation. Times cover one run, with a second training run needed for some comparisons.
 
 | Experiment and source | What to compare | Measured run |
 | --- | --- | --- |
@@ -33,6 +34,7 @@ These runs train and evaluate on separate examples. The first four work offline 
 | [Gaussian splatting](vision_3d/gaussian_splat_exp.py) | [New views of a duck](../../docs/experiments/3d-vision/gaussian_splat.md) · [中文](../../docs/experiments/3d-vision/gaussian_splat.zh-CN.md) · [Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) | Bundled 48px views, 9.65 s, 883 MiB RSS. [256px on one H100](../../docs/experiments/3d-vision/gaussian_splat.md#higher-quality-on-one-gpu), 68 s excluding startup, 231 MiB allocated. |
 | [U-Net](image_understanding/unet_seg_exp.py) | [Boundaries with and without skips](../../docs/experiments/image-understanding/unet_seg.md) · [中文](../../docs/experiments/image-understanding/unet_seg.zh-CN.md) | FP32, batch 8. Shapes on two CPU threads, 300 steps, 17.06 s, 948 MiB RSS. Facades (30 MB) on RTX 4080, 1,500 steps, 28.81 s, 512 MiB sampled process peak. |
 | [Tiny GPT](language_models/tiny_gpt_exp.py) | [8 vs. 64 characters of context](../../docs/experiments/language-models/tiny_gpt.md) · [中文](../../docs/experiments/language-models/tiny_gpt.zh-CN.md) | [Bundled novel](assets/tiny_gpt/alice.txt). Two CPU threads, 35.06 s, 901 MiB RSS. RTX 4080, 21.75 s, 53.4 MiB allocated. |
+| [DQN](reinforcement_learning/dqn_exp.py) | [Balance a pole with and without replay](../../docs/experiments/reinforcement-learning/dqn.md) · [中文](../../docs/experiments/reinforcement-learning/dqn.zh-CN.md) | `tinyexp[rl]`, CartPole-v1. 96,000 steps, 3,000 FP32 updates, batch 32. One CPU thread, 17.87 s, 869 MiB RSS. |
 | [MNIST](mnist_exp.py) | [Normal vs. zero learning rate](../../docs/getting-started.md#read-the-results) | Single process, two CPU cores, 3 min 58 s after download. Default Ray run, eight logical CPUs, 1 min 57 s including download. |
 | [Mesh fitting](vision_3d/mesh_fit_exp.py) | [Fit a colored mesh to multiple views](../../docs/experiments/3d-vision/mesh_fit.md) | CPU or one CUDA GPU with PyTorch3D. Downloads the tutorial cow or uses local images. |
 
