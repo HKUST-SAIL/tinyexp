@@ -21,7 +21,7 @@ import re
 from dataclasses import dataclass, field
 from importlib.resources import files
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable
+from typing import TYPE_CHECKING, Callable, Optional
 
 import torch
 from loguru import logger
@@ -49,18 +49,41 @@ MULTIPLY = {
 }
 
 
-def execute_tool(text: str) -> str:
+def parse_call(text: str) -> Optional[tuple[str, int, int]]:
     match = re.fullmatch(r"<tool_call>\s*(.*?)\s*</tool_call>", text.strip(), re.DOTALL)
     if match:
         try:
             call = json.loads(match[1])
             args = call["arguments"]
             a, b = args["a"], args["b"]
-            if call["name"] == "multiply" and len(args) == 2 and type(a) is int and type(b) is int:
-                return str(a * b)
+            if call["name"] in ("multiply", "add") and len(args) == 2 and type(a) is int and type(b) is int:
+                return call["name"], a, b
         except (ValueError, TypeError, KeyError):
             pass
-    return "Invalid call. Use multiply with integer arguments a and b."
+    return None
+
+
+def execute_tool(text: str, tools=(MULTIPLY,)) -> str:
+    call = parse_call(text)
+    names = [tool["function"]["name"] for tool in tools]
+    if call is None or call[0] not in names:
+        return f"Invalid call. Use {' or '.join(names)} with integer arguments a and b."
+    name, a, b = call
+    return str(a * b if name == "multiply" else a + b)
+
+
+def prompt_ids(tokenizer, messages: list[dict], tools=(MULTIPLY,)) -> list[int]:
+    return tokenizer.apply_chat_template(
+        messages, tools=list(tools), add_generation_prompt=True, tokenize=True, return_dict=False
+    )
+
+
+def feedback_ids(tokenizer, observation: str) -> list[int]:
+    # MiniMind separates the preceding assistant EOS and the tool block with a newline.
+    suffix = tokenizer.apply_chat_template(
+        [{"role": "tool", "content": observation}], tokenize=False, add_generation_prompt=True
+    )
+    return tokenizer.encode("\n" + suffix, add_special_tokens=False)
 
 
 @dataclass
@@ -71,6 +94,8 @@ class Trajectory:
     observations: list[str] = field(default_factory=list)
     answer: str = ""
     unfinished: bool = True
+    turns: list[str] = field(default_factory=list)
+    generated_tokens: int = 0
 
 
 @dataclass(repr=False)
@@ -91,9 +116,7 @@ class Exp(GRPOExp):
             if not tasks:
                 raise ValueError("Agent training needs at least one task")  # noqa: TRY003
             for task in tasks:
-                task["prompt_ids"] = tokenizer.apply_chat_template(
-                    task["messages"], tools=[MULTIPLY], add_generation_prompt=True, tokenize=True, return_dict=False
-                )
+                task["prompt_ids"] = prompt_ids(tokenizer, task["messages"])
                 if len(task["prompt_ids"]) >= self.max_seq_len:
                     raise ValueError("Increase dataloader_cfg.max_seq_len to leave room for an action")  # noqa: TRY003
             return tasks
@@ -105,6 +128,7 @@ class Exp(GRPOExp):
 
     @dataclass
     class RolloutCfg(GRPOExp.RolloutCfg):
+        tools = (MULTIPLY,)
         num_generations: int = 4
         max_turns: int = 3
 
@@ -120,6 +144,8 @@ class Exp(GRPOExp):
                 )
                 # A single sequence ends at its first EOS. Keep the exact sampled prefix across turns.
                 ids = result.completion_ids[0].tolist()
+                trace.turns.append(result.completions[0])
+                trace.generated_tokens += len(ids)
                 trace.tokens.extend(ids)
                 # MiniMind keeps turn boundaries in the context but excludes EOS from the agent loss.
                 trace.action_mask.extend(token != tokenizer.eos_token_id for token in ids)
@@ -133,12 +159,8 @@ class Exp(GRPOExp):
                     break
                 if turn + 1 == self.max_turns:
                     break
-                observation = execute_tool(text)
-                # MiniMind's template separates the preceding assistant EOS and the tool block with a newline.
-                suffix = tokenizer.apply_chat_template(
-                    [{"role": "tool", "content": observation}], tokenize=False, add_generation_prompt=True
-                )
-                delta = tokenizer.encode("\n" + suffix, add_special_tokens=False)
+                observation = execute_tool(text, self.tools)
+                delta = feedback_ids(tokenizer, observation)
                 if len(trace.tokens) + len(delta) >= max_seq_len:
                     break
                 trace.observations.append(observation)

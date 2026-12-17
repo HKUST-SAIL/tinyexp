@@ -77,6 +77,8 @@ CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minim
 
 试着在训练命令末尾加上 `reward_cfg.tool_reward=0 exp_name=no_tool_bonus`。哪些轨迹还能得正分？如果 `adv_std=0`，说明每道题的 4 条轨迹都同分，GRPO 无法从奖励中判断哪条更好。
 
+如果需要先算两个乘积再相加呢？在[工具调用实验](minimind_agent.zh-CN.md)中，看看多学两轮示范后，模型能否记得做最后的加法。
+
 想换题时，把 `dataloader_cfg.data_path` 指向每行一道题的 JSONL 文件。模型看到 `messages`，评分时用 `gt` 核对答案。
 
 ```json

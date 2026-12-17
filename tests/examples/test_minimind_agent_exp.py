@@ -107,6 +107,9 @@ def test_agent_limits_stop_before_another_generation(tmp_path, tokenizer):
     no_observation_space = exp.rollout_cfg.rollout_single(engine, prompt, len(turn_limit.tokens) + 1)
     truncated = exp.rollout_cfg.rollout_single(engine, prompt, 4)
     assert len(truncated.tokens) == 4
+    assert truncated.generated_tokens == 2
+    assert turn_limit.turns == [CALL]
+    assert turn_limit.generated_tokens == len(turn_limit.tokens) - len(prompt)
     for trace in (turn_limit, no_observation_space, truncated):
         assert trace.unfinished and not trace.observations
         assert score(trace, "84") == -1.0

@@ -124,6 +124,8 @@ Add the points for each attempt. A model that gets `186` from the tool and keeps
 
 Try adding `reward_cfg.tool_reward=0 exp_name=no_tool_bonus` to the training command. Which attempts still earn a positive score? When `adv_std=0`, all attempts at each problem tied, so the rewards give GRPO no preference between them.
 
+What if the model needs to add two products? The [Agentic RL benchmark](minimind_agent.md) checks whether two more epochs of demonstrations help it remember the final addition.
+
 To supply your own problems, set `dataloader_cfg.data_path` to a JSONL file with one record per line. The model sees `messages`. The scorer uses `gt`.
 
 ```json

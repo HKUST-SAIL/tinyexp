@@ -74,6 +74,8 @@ These [short RTX 4080 runs](../../docs/experiments/language-models/minimind.md#w
 | [MiniMind GRPO](language_models/minimind/minimind_grpo_exp.py) | [Compare rewards within each group](../../docs/experiments/language-models/minimind.md#learn-from-a-reward-model) after SFT | 2 updates, 8.90 s, 5.58 GiB |
 | [MiniMind Agentic RL](language_models/minimind/minimind_agent_exp.py) | [Call a multiplication tool](../../docs/experiments/language-models/minimind.md#train-with-a-tool) and compare four attempts per problem with GRPO | 2 updates, 18.01 s, 3.46 GiB |
 
+In the [Agentic RL benchmark](../../docs/experiments/language-models/minimind_agent.md) ([工具调用实验](../../docs/experiments/language-models/minimind_agent.zh-CN.md)), compare two and four epochs of tool demonstrations before and after GRPO. Test whether swapping the order of two products changes the answer.
+
 ### ImageNet and distributed training
 
 | Experiment and source | What to try | Hardware and data |

@@ -36,6 +36,7 @@ class RolloutEngine:
     model: torch.nn.Module
     tokenizer: "PreTrainedTokenizerBase"
     accelerator: AcceleratorProtocol
+    do_sample: bool = True
 
     @torch.no_grad()
     def rollout(
@@ -49,6 +50,7 @@ class RolloutEngine:
                 input_ids=input_ids,
                 attention_mask=attention_mask,
                 max_new_tokens=max_new_tokens,
+                do_sample=self.do_sample,
                 temperature=0.8,
                 pad_token_id=self.tokenizer.pad_token_id,
                 eos_token_id=self.tokenizer.eos_token_id,

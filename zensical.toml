@@ -54,6 +54,8 @@ nav = [
             { "教 MiniMind 按要求回答问题" = "experiments/language-models/minimind.zh-CN.md" },
             { "MiniMind arithmetic lab" = "experiments/language-models/minimind_arithmetic.md" },
             { "MiniMind 加法实验" = "experiments/language-models/minimind_arithmetic.zh-CN.md" },
+            { "MiniMind Agentic RL benchmark" = "experiments/language-models/minimind_agent.md" },
+            { "MiniMind 工具调用实验" = "experiments/language-models/minimind_agent.zh-CN.md" },
         ] },
         { "Vision and Language" = [
             { "CLIP retrieval" = "experiments/vision-language/clip.md" },
