@@ -71,7 +71,7 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 按上面的命令安装后，U-Net、CLIP 和 Tiny GPT 都能在 CPU 上离线运行。从 0.2.3 升级时，可以对照[模块迁移表](CHANGELOG.md#breaking-changes)更新已有命令。
 
 - <a name="image-classification"></a><a name="self-supervised-learning"></a>**从图像分类到像素分割**。先[用 ResNet 分类几何图形](docs/getting-started.zh-CN.md#try-resnet-50-without-imagenet)，再[关闭 U-Net 的跳跃连接](docs/experiments/image-understanding/unet_seg.zh-CN.md)，看看模型还能否分清 3 像素宽的细条。
-- <a name="image-editing"></a>**从图文检索到图片编辑**。训练时没见过蓝色三角形，[CLIP 还能找到它吗](docs/experiments/vision-language/clip.zh-CN.md)？接下来试试[用一句话修改照片](docs/experiments/vision-language/instruct_pix2pix.zh-CN.md)。
+- <a name="image-editing"></a>**视觉与语言**。训练时没见过蓝色三角形，[CLIP 能找到它吗](docs/experiments/vision-language/clip.zh-CN.md)？[TinyVLM 能描述它吗](docs/experiments/vision-language/tiny_vlm.zh-CN.md)？接下来试试[用一句话修改照片](docs/experiments/vision-language/instruct_pix2pix.zh-CN.md)。
 - <a name="language-model-pretraining"></a><a name="language-model-fine-tuning-and-alignment"></a>**从续写到算术**。先[用《爱丽丝梦游仙境》训练 Tiny GPT](docs/experiments/language-models/tiny_gpt.zh-CN.md)，再[在 Colab 修改 MiniMind 的奖励](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)。[实测中](docs/experiments/language-models/minimind_arithmetic.zh-CN.md#arithmetic-benchmark)，监督微调后的 MiniMind 每次都只回答一个整数，128 道加法却只算对了 20 道。接着用 PPO 或 GRPO 训练，都能答对 33 道。给它一个计算器，[它知道何时继续算、何时停下来回答吗](docs/experiments/language-models/minimind_agent.zh-CN.md)？
 
 <p align="center">

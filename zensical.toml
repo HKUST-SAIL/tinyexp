@@ -60,6 +60,8 @@ nav = [
         { "Vision and Language" = [
             { "CLIP retrieval" = "experiments/vision-language/clip.md" },
             { "CLIP 图文检索" = "experiments/vision-language/clip.zh-CN.md" },
+            { "TinyVLM visual question answering" = "experiments/vision-language/tiny_vlm.md" },
+            { "TinyVLM 视觉问答" = "experiments/vision-language/tiny_vlm.zh-CN.md" },
             { "InstructPix2Pix editing" = "experiments/vision-language/instruct_pix2pix.md" },
             { "InstructPix2Pix 指令图像编辑" = "experiments/vision-language/instruct_pix2pix.zh-CN.md" },
         ] },
