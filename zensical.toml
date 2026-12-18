@@ -63,6 +63,10 @@ nav = [
             { "InstructPix2Pix editing" = "experiments/vision-language/instruct_pix2pix.md" },
             { "InstructPix2Pix 指令图像编辑" = "experiments/vision-language/instruct_pix2pix.zh-CN.md" },
         ] },
+        { "Audio" = [
+            { "Keyword spotting (KWS)" = "experiments/audio/speech_commands.md" },
+            { "关键词检测（KWS）" = "experiments/audio/speech_commands.zh-CN.md" },
+        ] },
         { "Reinforcement Learning" = [
             { "Balance a pole with DQN" = "experiments/reinforcement-learning/dqn.md" },
             { "DQN 倒立摆实验" = "experiments/reinforcement-learning/dqn.zh-CN.md" },

@@ -78,6 +78,7 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
   <a href="docs/experiments/language-models/minimind_arithmetic.zh-CN.md#arithmetic-benchmark"><img src="docs/assets/minimind-arithmetic.png" width="520" alt="MiniMind 的提升主要来自不进位的加法。PPO 和 GRPO 都算对了 128 道题中的 33 道。"></a>
 </p>
 
+- **从声音到口令**。同一句 `yes`，混入洗碗声后，模型听成了 `go`。[用 50 条录音在 CPU 上跑通关键词检测（KWS）](docs/experiments/audio/speech_commands.zh-CN.md)。首次只需下载 1.2 MiB，还可以用大数据集比较加噪训练的效果。
 - **从奖励到动作**。[用 DQN 训练小车保持杆子直立](docs/experiments/reinforcement-learning/dqn.zh-CN.md)，CPU 实测约 18 秒。图中两辆车从同一起点出发，关闭经验回放的车坚持了 26 步，开启回放的车坚持了 144 步。五个训练种子中，有四个在开启回放后平均得分更高。
 
 <p align="center">
