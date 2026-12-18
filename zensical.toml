@@ -66,6 +66,8 @@ nav = [
         { "Audio" = [
             { "Keyword spotting (KWS)" = "experiments/audio/speech_commands.md" },
             { "关键词检测（KWS）" = "experiments/audio/speech_commands.zh-CN.md" },
+            { "Automatic speech recognition (ASR)" = "experiments/audio/asr.md" },
+            { "自动语音识别（ASR）" = "experiments/audio/asr.zh-CN.md" },
         ] },
         { "Reinforcement Learning" = [
             { "Balance a pole with DQN" = "experiments/reinforcement-learning/dqn.md" },

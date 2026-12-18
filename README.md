@@ -83,6 +83,7 @@ The installation above includes U-Net, CLIP and Tiny GPT. All three run offline 
 </p>
 
 - **From sounds to commands.** The model heard `yes` until we mixed in the sound of washing dishes. Then it heard `go`. [Try keyword spotting (KWS) on CPU with 50 recordings](docs/experiments/audio/speech_commands.md). The demo downloads 1.2 MiB once. Use the optional larger dataset to measure how much training with noise helps.
+- **From a word to a transcript.** How does a model tell one long `no` from three in a row? [Train a speech recognizer (ASR) on CPU](docs/experiments/audio/asr.md) and follow the recording through CTC decoding, one frame at a time.
 - **From rewards to actions.** [Train a cart to balance a pole with DQN](docs/experiments/reinforcement-learning/dqn.md) in about 18 seconds on CPU. From the same start, the cart below lasted 26 steps without experience replay and 144 with it. Replay improved the average score for four of five training seeds.
 
 <p align="center">

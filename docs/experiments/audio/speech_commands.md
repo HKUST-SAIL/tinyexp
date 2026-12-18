@@ -4,11 +4,11 @@
 
 [With background noise](../../assets/speech-yes-dishes.wav)
 
-<audio controls preload="none" aria-label="Command with background noise" src="../../../assets/speech-yes-dishes.wav"></audio>
+<audio controls preload="none" aria-label="Command with background noise" src="../../assets/speech-yes-dishes.wav"></audio>
 
 [Original recording](../../assets/speech-yes.wav)
 
-<audio controls preload="none" aria-label="Original command" src="../../../assets/speech-yes.wav"></audio>
+<audio controls preload="none" aria-label="Original command" src="../../assets/speech-yes.wav"></audio>
 
 The speaker said `yes`. A model trained on the original recordings heard `go` in the first clip and `yes` in the second. Another model trained with five background sounds, including a running tap and an exercise bike, got both right. **Neither model heard the dishwashing recording during training.**
 

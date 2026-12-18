@@ -70,10 +70,10 @@ def prepare_data(root: Path, demo_data: bool) -> None:
         data.rename(root)
 
 
-def read_audio(path: Path) -> torch.Tensor:
+def read_audio(path: Path, rate: int = RATE) -> torch.Tensor:
     with wave.open(str(path), "rb") as audio:
-        if audio.getparams()[:3] != (1, 2, RATE):
-            raise ValueError(f"Expected mono 16-bit PCM at {RATE} Hz in {path}")  # noqa: TRY003
+        if audio.getparams()[:3] != (1, 2, rate):
+            raise ValueError(f"Expected mono 16-bit PCM at {rate} Hz in {path}")  # noqa: TRY003
         samples = bytearray(audio.readframes(audio.getnframes()))
     return torch.frombuffer(samples, dtype=torch.int16).float() / 32768
 
@@ -87,10 +87,10 @@ def mix(speech: torch.Tensor, noise: torch.Tensor, snr_db: torch.Tensor) -> torc
 
 
 class LogMel(nn.Module):
-    def __init__(self):
+    def __init__(self, rate: int = RATE):
         super().__init__()
         # 40 overlapping triangular filters, spaced uniformly on the mel scale.
-        max_frequency = RATE / 2
+        max_frequency = rate / 2
         edges = 700 * (torch.logspace(0, torch.log10(torch.tensor(1 + max_frequency / 700)), 42) - 1)
         frequencies = torch.linspace(0, max_frequency, 201)[:, None]
         slopes = (frequencies - edges[:-1]) / edges.diff()

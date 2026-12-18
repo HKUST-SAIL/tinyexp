@@ -4,11 +4,11 @@
 
 [混入洗碗声](../../assets/speech-yes-dishes.wav)
 
-<audio controls preload="none" aria-label="混入洗碗声的口令" src="../../../assets/speech-yes-dishes.wav"></audio>
+<audio controls preload="none" aria-label="混入洗碗声的口令" src="../../assets/speech-yes-dishes.wav"></audio>
 
 [原录音](../../assets/speech-yes.wav)
 
-<audio controls preload="none" aria-label="原始口令" src="../../../assets/speech-yes.wav"></audio>
+<audio controls preload="none" aria-label="原始口令" src="../../assets/speech-yes.wav"></audio>
 
 说话人说的是 `yes`。只听原录音训练的模型把第一段听成了 `go`，第二段听对了。另一个模型在训练时听过流水声、健身车声等五种背景声，两段都听对了。**两个模型在训练时都没听过这段洗碗声。**
 
