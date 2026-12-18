@@ -40,7 +40,27 @@ so the path works at any package depth.
 
 For a new experiment, put the runnable commands in the file's header. Show what to change and how to interpret the result in a tutorial under `docs/experiments/<topic>/`. Keep `name.md` and `name.zh-CN.md` together and list them in that order under the same topic in `zensical.toml`. In the [experiment catalog](tinyexp/examples/README.md), update the topic list and link the file and tutorial in the hardware table. Distinguish a small CPU check from a measured training run and say what the timing includes.
 
-The [docs home](docs/index.md) and the English and Chinese READMEs highlight selected experiments. Update these when adding a new learning path or changing a featured example. Keep `README.pypi.md` runnable with the released package. Older package descriptions still load `docs/assets/task-gallery.svg` from the live site.
+The [docs home](docs/index.md) and the English and Chinese READMEs highlight selected experiments. Update these when adding a new learning path or changing a featured example. Keep `README.pypi.md` runnable with the released package.
+
+### Assets and file sizes
+
+- Keep small inputs needed for offline examples in `tinyexp/examples/assets/` and numerical fixtures in `tests/`.
+  Keep checkpoints, downloaded archives and intermediate renders out of Git.
+- Put only the final preview in `docs/assets/` and link it from a tutorial or README. Run the `.tape` files from
+  the repository root and publish only the optimized `docs/assets/tinyexp-demo-short.min.gif`.
+  Older PyPI pages still load `task-gallery.svg` and `gaussian-splat-duck.png` from the live site.
+- Pre-commit checks all files against a 2,000 KiB limit and binaries against a 512 KiB limit, except for two
+  existing figures listed in `.pre-commit-config.yaml`. Prefer a smaller preview over adding an exception.
+- Store larger media and datasets in [tinyexp-assets](https://huggingface.co/datasets/zengarden/tinyexp-assets).
+  Pin the revision and verify downloaded inputs with SHA-256, as in the
+  [Speech Commands example](tinyexp/examples/audio/speech_commands_exp.py). Keep model weights in a model repository.
+
+For tutorial animations, upload the final lossless WebP under `docs/` in `tinyexp-assets`. Use its full
+commit-pinned `resolve` URL in both translations and add the URL and SHA-256 to `ANIMATIONS` in
+[`scripts/mirror_docs_media.py`](scripts/mirror_docs_media.py). Use a unique filename for each animation.
+GitHub and the local preview load the remote image. Pages runs the script after `make docs-test` to serve
+verified copies from its own `assets/` directory. Run `python scripts/mirror_docs_media.py` after the build
+to reproduce this step locally. The original GIFs remain available at their old Pages URLs.
 
 ## Submit Feedback
 

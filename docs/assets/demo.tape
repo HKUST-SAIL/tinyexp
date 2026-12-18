@@ -1,4 +1,4 @@
-Output docs/assets/tinyexp-demo.gif
+Output tinyexp-demo.gif
 
 Set Shell "zsh"
 Set FontSize 22

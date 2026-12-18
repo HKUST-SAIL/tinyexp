@@ -4,7 +4,7 @@
 
 换个角度看小鸭，直接找一张拍摄位置最近的训练图行不行？下面三列分别是随机初始化、训练 120 步和训练 720 步的场景。相机绕着它们转一圈，留意鸭嘴什么时候露出来，翅膀什么时候被身体挡住。
 
-![同一条环绕路径下，初始场景是一团灰色，120 步出现轮廓，720 步能分辨鸭嘴和翅膀。](../../assets/gaussian-duck-orbit.gif)
+![同一条环绕路径下，初始场景是一团灰色，120 步出现轮廓，720 步能分辨鸭嘴和翅膀。](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/b154d9aec235c0433dbc40deba5e5acf733bab21/docs/gaussian-duck-orbit.webp)
 
 <a id="run-offline-on-cpu"></a>
 

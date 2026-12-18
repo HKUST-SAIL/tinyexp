@@ -154,6 +154,26 @@ output*/
 wandb/
 **/wandb/
 
+# Model weights and generated experiment artifacts outside output_root
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.npy
+*.pkl
+*.mp4
+*.mov
+
+# Downloaded archives
+*.zip
+*.tar.gz
+*.tgz
+
+# Raw terminal recordings; publish only the optimized demo
+tinyexp-demo.gif
+tinyexp-demo-short.gif
+
 # Local/private launch adapters and machine-specific scripts.
 local/
 

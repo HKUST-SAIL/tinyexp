@@ -22,6 +22,8 @@ import pytest
 from hydra import compose, initialize
 from hydra.core.config_store import ConfigStore
 
+from scripts.mirror_docs_media import ANIMATIONS, HUB
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES_DIR = PROJECT_ROOT / "tinyexp" / "examples"
 EXAMPLE_PATHS = {
@@ -173,6 +175,31 @@ def test_example_catalog_links_to_all_experiments() -> None:
     catalog = (EXAMPLES_DIR / "README.md").read_text()
     links = re.findall(r"\]\(([^)]+_exp\.py)\)", catalog)
     assert {EXAMPLES_DIR / link for link in links} == set(EXAMPLE_PATHS.values())
+
+
+def test_documentation_assets_are_used() -> None:
+    assets = PROJECT_ROOT / "docs" / "assets"
+    animations = set()
+    # Published PyPI descriptions still load these URLs even if current docs stop linking to them.
+    referenced = {assets / "task-gallery.svg", assets / "gaussian-splat-duck.png"}
+    for page in USER_DOCS:
+        for link in re.findall(r"""(?:\]\(|(?:src|href)=["'])([^\s"')?#]+)""", page.read_text()):
+            if link.startswith(HUB) and "/docs/" in link:
+                animations.add(link)
+            elif link.startswith("https://hkust-sail.github.io/tinyexp/assets/"):
+                referenced.add(assets / link.split("/assets/", 1)[1])
+            elif "assets/" in link and "://" not in link:
+                target = (page.parent / link).resolve()
+                if assets in target.parents:
+                    referenced.add(target)
+
+    published = {
+        path
+        for path in assets.rglob("*")
+        if path.is_file() and path.suffix != ".tape" and not path.name.startswith(".")
+    }
+    assert published == referenced
+    assert animations == set(ANIMATIONS)
 
 
 def test_user_docs_contain_checked_commands() -> None:

@@ -1,0 +1,30 @@
+import hashlib
+from io import BytesIO
+from pathlib import Path
+
+import pytest
+
+from scripts import mirror_docs_media as media
+
+
+def test_mirror_verifies_downloads_and_preserves_old_urls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    assets = tmp_path / "assets"
+    assets.mkdir()
+    page = tmp_path / "experiments" / "demo" / "index.html"
+    page.parent.mkdir(parents=True)
+    url = media.WEBP + "demo.webp"
+    page.write_text(f'<img src="{url}"><a href="{url}">Source</a>')
+    monkeypatch.setattr(media, "ANIMATIONS", {url: hashlib.sha256(b"webp").hexdigest()})
+    monkeypatch.setattr(media, "LEGACY", {media.OLD + "demo.gif": hashlib.sha256(b"gif").hexdigest()})
+    monkeypatch.setattr(media, "urlopen", lambda url, timeout: BytesIO(b"corrupted"))
+
+    with pytest.raises(SystemExit, match="SHA-256 mismatch"):
+        media.mirror(tmp_path)
+    assert not (assets / "demo.webp").exists()
+    assert f'src="{url}"' in page.read_text()
+
+    monkeypatch.setattr(media, "urlopen", lambda url, timeout: BytesIO(url.rsplit(".", 1)[1].encode()))
+    media.mirror(tmp_path)
+    assert (assets / "demo.webp").read_bytes() == b"webp"
+    assert (assets / "demo.gif").read_bytes() == b"gif"
+    assert page.read_text() == f'<img src="../../assets/demo.webp"><a href="{url}">Source</a>'

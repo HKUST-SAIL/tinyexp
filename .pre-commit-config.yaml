@@ -14,7 +14,17 @@ repos:
     rev: "v5.0.0"
     hooks:
       - id: check-added-large-files
-        args: ['--maxkb=2000']
+        args: ['--maxkb=2000', '--enforce-all']
+      - id: check-added-large-files
+        name: Check binary files (512 KiB)
+        types: [file, binary]
+        args: ['--maxkb=512', '--enforce-all']
+        # Existing published figures still pass through the general size check above.
+        exclude: >-
+          (?x)^docs/assets/(
+            cifar10-sampling\.png|
+            gaussian-splat-training\.gif
+          )$
       - id: check-case-conflict
       - id: check-merge-conflict
       - id: check-toml

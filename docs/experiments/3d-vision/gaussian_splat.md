@@ -4,7 +4,7 @@
 
 **Can 96 soft, colored blobs predict a view the camera never captured for training?** Watch the beak as the camera moves. The left scene has random parameters. The other two show the same initialization after 120 and 720 updates. Each column uses a fixed 3D scene throughout the orbit.
 
-![A camera orbits the same scene at initialization, 120 and 720 steps. The beak becomes distinct in the final column.](../../assets/gaussian-duck-orbit.gif)
+![A camera orbits the same scene at initialization, 120 and 720 steps. The beak becomes distinct in the final column.](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/b154d9aec235c0433dbc40deba5e5acf733bab21/docs/gaussian-duck-orbit.webp)
 
 ## Run offline on CPU
 

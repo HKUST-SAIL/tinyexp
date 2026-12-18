@@ -15,7 +15,7 @@ python -m tinyexp.examples.reinforcement_learning.dqn_exp
 
 约 18 秒后打开 `output/dqn_exp/cartpole.gif`。三辆小车从同一个位置、速度、杆角和角速度出发。杆子倾斜超过 12° 或小车离中心超过 2.4 米就会失败，画面变红并停住。坚持到 500 步就结束这一局。
 
-![从同一起点出发，随机推的小车走了 10 步，训练 1,500 次后走了 89 步，训练 3,000 次后走了 144 步](../../assets/dqn-cartpole.gif)
+![从同一起点出发，随机推的小车走了 10 步，训练 1,500 次后走了 89 步，训练 3,000 次后走了 144 步](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/b154d9aec235c0433dbc40deba5e5acf733bab21/docs/dqn-cartpole.webp)
 
 注意最右边的小车。它比随机策略坚持得久得多，却一路滑到左边界。**会把杆子扶起来，还得学会把车留在轨道上。** 动画只取第一个起点。在全部 10 个起点上，随机策略平均得到 19.4 分，训练后的模型得到 147.7 分。
 

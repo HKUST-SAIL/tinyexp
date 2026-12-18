@@ -15,7 +15,7 @@ python -m tinyexp.examples.reinforcement_learning.dqn_exp
 
 After about 18 seconds, open `output/dqn_exp/cartpole.gif`. All three carts start with the same position, velocity, pole angle and angular velocity. A cart turns red and freezes if the pole tips more than 12° or the cart travels more than 2.4 metres from the centre. Each episode ends after at most 500 steps.
 
-![From the same start, random pushes last 10 steps, the policy after 1,500 updates lasts 89 and the final policy lasts 144](../../assets/dqn-cartpole.gif)
+![From the same start, random pushes last 10 steps, the policy after 1,500 updates lasts 89 and the final policy lasts 144](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/b154d9aec235c0433dbc40deba5e5acf733bab21/docs/dqn-cartpole.webp)
 
 Watch the cart on the right. It balances much longer than the random policy, but drifts all the way to the left boundary. **The cart has to keep the pole upright and stay on the track.** The animation shows the first starting state. Across all ten starts, random pushes earned 19.4 points on average and the trained policy earned 147.7.
 
