@@ -1,4 +1,5 @@
 import hashlib
+import json
 from io import BytesIO
 from pathlib import Path
 
@@ -10,6 +11,13 @@ from scripts import mirror_docs_media as media
 def test_mirror_verifies_downloads_and_preserves_old_urls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assets = tmp_path / "assets"
     assets.mkdir()
+    lab = tmp_path / "play" / "tiny-vlm"
+    lab.mkdir(parents=True)
+    checkpoint = {
+        "url": "https://huggingface.co/demo/model.safetensors",
+        "sha256": hashlib.sha256(b"safetensors").hexdigest(),
+    }
+    (lab / "checkpoint.json").write_text(json.dumps(checkpoint))
     page = tmp_path / "experiments" / "demo" / "index.html"
     page.parent.mkdir(parents=True)
     url = media.WEBP + "demo.webp"
@@ -27,4 +35,5 @@ def test_mirror_verifies_downloads_and_preserves_old_urls(tmp_path: Path, monkey
     media.mirror(tmp_path)
     assert (assets / "demo.webp").read_bytes() == b"webp"
     assert (assets / "demo.gif").read_bytes() == b"gif"
+    assert (lab / "model.safetensors").read_bytes() == b"safetensors"
     assert page.read_text() == f'<img src="../../assets/demo.webp"><a href="{url}">Source</a>'

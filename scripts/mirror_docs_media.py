@@ -1,6 +1,7 @@
-"""Mirror pinned tutorial animations into a freshly built Pages artifact."""
+"""Mirror pinned tutorial animations and the TinyVLM checkpoint into the Pages artifact."""
 
 import hashlib
+import json
 import os
 from pathlib import Path
 from urllib.request import urlopen
@@ -26,8 +27,11 @@ LEGACY = {
 
 def mirror(site: Path) -> None:
     assets = site / "assets"
-    for url, digest in {**ANIMATIONS, **LEGACY}.items():
-        target = assets / url.rsplit("/", 1)[1]
+    lab = site / "play" / "tiny-vlm"
+    checkpoint = json.loads((lab / "checkpoint.json").read_text(encoding="utf-8"))
+    downloads = {assets / url.rsplit("/", 1)[1]: (url, digest) for url, digest in {**ANIMATIONS, **LEGACY}.items()}
+    downloads[lab / "model.safetensors"] = (checkpoint["url"], checkpoint["sha256"])
+    for target, (url, digest) in downloads.items():
         if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == digest:
             continue
         with urlopen(url, timeout=30) as response:  # noqa: S310 - only the pinned HTTPS URLs above

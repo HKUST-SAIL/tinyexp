@@ -10,7 +10,9 @@ Train a PyTorch model, change one thing and see what it learned. Each experiment
 
 ## One-minute CPU lab
 
-**No local setup:** [Swap images in TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb) or [orbit a 3D duck](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) in Colab.
+**[Play with TinyVLM in your browser →](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=en)** No login or installation. Can you make it misread a shape by hiding just one more column of pixels?
+
+In Colab, [train TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb) or [orbit a 3D duck](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb).
 
 [Install from source](getting-started.md#from-source) to run these six experiments offline. DQN needs the `rl` extra. Times are for one measured default run after installation and vary by machine.
 

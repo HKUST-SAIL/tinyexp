@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f7f2">
+  <title>Does this AI really see? · TinyVLM by TinyExp</title>
+  <meta name="description" content="Try a 131K-parameter vision-language model in your browser. Change the picture, hide pixels and catch it contradicting itself. No account or installation.">
+  <meta property="og:title" content="Does this AI really see? · TinyExp">
+  <meta property="og:description" content="A tiny AI gets the color and shape right. Can it still get the caption wrong? Find out in your browser.">
+  <meta property="og:image" content="https://hkust-sail.github.io/tinyexp/assets/tiny-vlm-lab.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TinyVLM identifies orange and diamond separately, then captions the same picture orange circle.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c9f76a'/%3E%3Cpath d='M5 10h22v13H5z' fill='%23161b21'/%3E%3Cpath stroke='%23c9f76a' stroke-width='3' d='M12 14v5m8-5v5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="lab.css">
+  <script type="module" src="lab.js"></script>
+</head>
+<body>
+  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="bot" viewBox="0 0 44 36">
+      <path fill="currentColor" stroke="none" d="M20 0h4v6h10v4h5v5h4v11h-4v5h-5v4H10v-4H5v-5H1V15h4v-5h5V6h10z"/>
+      <rect x="9" y="13" width="26" height="15" rx="4" fill="var(--face)" stroke="none"/>
+      <path class="eyes" d="M16 17v7m12-7v7" stroke="currentColor" stroke-width="4" stroke-linecap="butt"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 1-2 2a5 5 0 0 0 7 7l2-2m1-3 2-2a5 5 0 0 0-7-7L9 7"/></symbol>
+    <symbol id="dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.01M16 16h.01M12 12h.01M16 8h.01M8 16h.01"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7m-1-7h6m-6 0V4"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="hint" viewBox="0 0 24 24"><path d="M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 22h4m-2-4v-6l-2-2m2 2 2-2"/></symbol>
+  </svg>
+  <header><nav class="wrap" aria-label="TinyExp">
+    <a class="brand" id="home" href="../../"><svg aria-hidden="true"><use href="#bot"/></svg>TinyExp</a>
+    <span class="crumb" data-i="lab">Playground</span>
+    <div class="tools">
+      <button id="language" lang="zh-CN">中文</button>
+      <a class="train-link" data-i="trainLink" href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb" target="_blank" rel="noopener">Train it yourself</a>
+      <a class="github" href="https://github.com/HKUST-SAIL/tinyexp" target="_blank" rel="noopener">GitHub <svg><use href="#external"/></svg></a>
+      <button class="ink" id="share" disabled><svg><use href="#link"/></svg><span data-i="share">Share</span></button>
+    </div>
+  </nav></header>
+  <main class="wrap">
+    <section class="intro">
+      <h1><span data-i="title">Does this AI really </span><em data-i="see">see?</em></h1>
+      <p id="intro" data-i="intro">It saw blue circles and red triangles, but never a blue triangle. Change the picture and test its answers.</p>
+    </section>
+
+    <section class="bench" id="bench" aria-label="TinyVLM">
+      <div class="input">
+        <div class="panel-head">
+          <h2><span data-i="picture">Your picture</span> <span id="split" class="tag"></span></h2>
+          <div class="actions">
+            <button id="random"><svg><use href="#dice"/></svg><span data-i="random">Shuffle</span></button>
+            <button id="reset" aria-label="Reset" title="Reset"><svg><use href="#reset-icon"/></svg></button>
+          </div>
+        </div>
+        <div class="work">
+          <div class="stage" id="stage">
+            <canvas id="pixels" width="32" height="32" role="img" aria-label="32 × 32"></canvas>
+            <div id="mask" hidden></div>
+            <div class="reticle"></div>
+            <span class="resolution">32 × 32</span>
+            <div id="disconnected" hidden><span data-i="noInput">No visual input</span></div>
+          </div>
+          <div class="controls">
+            <div class="control"><div class="label"><span data-i="color">Color</span><b id="color-label"></b></div>
+              <div class="choices" id="colors" role="group" aria-label="Color"></div>
+            </div>
+            <div class="control"><div class="label"><span data-i="shape">Shape</span><b id="shape-label"></b></div>
+              <div class="choices" id="shapes" role="group" aria-label="Shape"></div>
+            </div>
+            <div class="control mask-control"><label class="label" for="cover"><span data-i="cover">Cover from right</span><b id="percent"></b></label>
+              <input type="range" id="cover" min="0" max="32" value="0" step="1">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="output" id="output">
+        <div class="panel-head">
+          <h2><svg class="robot" aria-hidden="true"><use href="#bot"/></svg>TinyVLM</h2>
+          <span class="status" id="status" role="status">Loading…</span>
+        </div>
+        <div class="answers" aria-live="polite" aria-atomic="true">
+          <div class="row"><span data-i="askColor">What color is it?</span><strong id="answer0">…</strong></div>
+          <div class="row"><span data-i="askShape">What shape is it?</span><strong id="answer1">…</strong></div>
+          <div class="caption"><span data-i="askCaption">Describe the whole image.</span><strong id="answer2">…</strong></div>
+        </div>
+        <button class="lime" id="vision" aria-pressed="true"><svg><use href="#eye"/><path id="slash" d="M3 3 21 21"/></svg><span data-i="hide">Take away the image</span></button>
+        <div id="failure" hidden role="alert"><p data-i="error">The model didn’t load. Check your connection and try again.</p><button class="lime" id="retry" data-i="retry">Retry</button></div>
+        <noscript>Enable JavaScript to run this model, or open the tutorial below.</noscript>
+      </div>
+      <div class="insight">
+        <svg aria-hidden="true"><use href="#hint"/></svg>
+        <p id="insight" aria-live="polite"></p>
+        <button id="challenge"><span data-i="challenge">Try a tricky one</span><svg><use href="#arrow"/></svg></button>
+      </div>
+    </section>
+    <div class="stats">
+      <span data-i="local">Runs on your device · 131,430 parameters · 518 KiB</span>
+      <a href="https://huggingface.co/zengarden/tinyexp-tinyvlm" target="_blank" rel="noopener"><span data-i="weights">Model weights</span><svg><use href="#external"/></svg></a>
+    </div>
+    <section class="scan">
+      <div>
+        <span class="kicker" data-i="second">THE 30-PICTURE TEST</span>
+        <h2 data-i="testAll">One lucky guess?</h2>
+        <p data-i="scanText">The grid shows the original pictures. TinyVLM sees each one with your settings. How many captions still match?</p>
+        <p class="condition" id="condition"></p>
+        <div class="scores" aria-live="polite">
+          <div><b id="seen">–</b><span data-i="seen">Seen in training</span></div>
+          <div><b id="unseen">–</b><span data-i="unseen">Never seen</span></div>
+        </div>
+        <button class="ink" id="harder"><span data-i="harder">Cover 21 columns</span><svg><use href="#arrow"/></svg></button>
+      </div>
+      <div class="matrix-wrap">
+        <div class="matrix" id="matrix"></div>
+        <div class="legend"><span data-i="inspect">Pick a picture to inspect it</span><span class="key miss" data-i="wrong">Miss</span><span class="key unseen" data-i="unseen">Never seen</span></div>
+      </div>
+    </section>
+    <section class="learn">
+      <div class="explain">
+        <span class="kicker" data-i="inside">UNDER THE HOOD</span>
+        <h2 data-i="how">Pixels in. Words out.</h2>
+        <p data-i="explain">A small CNN turns the picture into four tokens. A two-layer transformer reads them before each question and generates each answer separately. It can get both parts right and still miss the caption.</p>
+        <p data-i="scope">This is one trained model with three fixed questions. The grid uses centered shapes, not the randomized test set in the tutorial. It can’t describe real photos.</p>
+        <a id="tutorial" href="../../experiments/vision-language/tiny_vlm/"><span data-i="read">Read the experiment</span><svg><use href="#arrow"/></svg></a>
+      </div>
+      <div class="next">
+        <span class="kicker" data-i="yourTurn">YOUR TURN</span>
+        <h2 data-i="train">Train your own.</h2>
+        <p data-i="training">Try 100 training steps instead of 1,000. Which does it learn first: color or shape?</p>
+        <a class="ink" href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb" target="_blank" rel="noopener"><span data-i="colab">Train in Colab</span><svg><use href="#external"/></svg></a>
+        <a class="code" href="https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/tiny_vlm_exp.py" target="_blank" rel="noopener"><span data-i="source">PyTorch source</span><svg><use href="#external"/></svg></a>
+      </div>
+    </section>
+    <footer><a id="more" href="../../#one-minute-cpu-lab"><span data-i="more">Explore more CPU experiments</span><svg><use href="#arrow"/></svg></a><a href="https://github.com/HKUST-SAIL/tinyexp">TinyExp / GitHub ↗</a></footer>
+  </main>
+  <dialog id="share-box" aria-labelledby="share-title">
+    <div class="panel-head"><h2 id="share-title" data-i="shareTitle">Share your experiment</h2><button id="close" aria-label="Close">×</button></div>
+    <canvas id="postcard" width="1200" height="630"></canvas>
+    <p data-i="same">Anyone with the link can try the same picture and settings.</p>
+    <input id="link-field" aria-label="URL" readonly>
+    <div class="actions"><button class="ink" id="copy" data-i="copy">Copy link</button><a id="download" download="tinyexp-tinyvlm.png" data-i="save">Save image</a></div>
+  </dialog>
+</body>
+</html>

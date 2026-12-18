@@ -10,7 +10,9 @@
 
 ## 一分钟 CPU 实验室
 
-**无需本地安装：** 在 Colab [给 TinyVLM 换张图](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb)，或[旋转三维小鸭](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb)。
+**[在浏览器里玩 TinyVLM →](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=zh)** 无需登录或安装。能不能只多遮一列像素，就让模型认错形状？
+
+在 Colab [亲手训练 TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb)，或[旋转三维小鸭](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb)。
 
 [从源码安装](getting-started.zh-CN.md#from-source)后，下面六个实验都能离线运行。DQN 需要 `rl` 依赖组。下方时间是安装后按默认配置运行一次的实测值，具体耗时取决于机器。
 

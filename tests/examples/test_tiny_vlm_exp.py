@@ -1,5 +1,10 @@
 """Check TinyVLM's supervision, causal decoding and checkpoint evaluation on CPU."""
 
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
 import pytest
 import torch
 
@@ -73,3 +78,33 @@ def test_eval_restores_custom_model_and_reproduces_predictions(tmp_path):
     checkpoint = str(tmp_path / "train" / "last.ckpt")
     Exp(mode="eval", output_root=str(tmp_path), exp_name="eval", seed=99, resume_from=checkpoint).run()
     assert (tmp_path / "train" / "predictions.png").read_bytes() == (tmp_path / "eval" / "predictions.png").read_bytes()
+
+
+def test_playground_matches_pytorch_without_downloading_weights(tmp_path: Path) -> None:
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("The browser parity check needs Node.js")
+    safetensors = pytest.importorskip("safetensors.torch")
+    model = Exp.ModelCfg().build_model().eval()
+    safetensors.save_file(model.state_dict(), tmp_path / "model.safetensors")
+    source = Path(__file__).resolve().parents[2] / "docs/play/tiny-vlm/model.js"
+    shutil.copyfile(source, tmp_path / "model.mjs")
+    # Exercise the actual JS renderer and decoder, passing only its pixels to the PyTorch oracle.
+    probe = """
+        import {readFileSync} from 'node:fs';
+        import {loadModel, draw} from './model.mjs';
+        const predict = loadModel(Uint8Array.from(readFileSync('model.safetensors')).buffer);
+        for (const pixels of [null, draw('blue', 'triangle', 0), draw('orange', 'diamond', 13), draw('red', 'circle', 32)]) {
+            console.log(JSON.stringify([pixels && Array.from(pixels), predict(pixels)]));
+        }
+    """
+    output = subprocess.check_output(  # noqa: S603 - fixed, local parity probe
+        [node, "--input-type=module", "-e", probe], cwd=tmp_path, text=True, timeout=30
+    )
+    assert len(output.splitlines()) == 4
+    for row in output.splitlines():
+        pixels, actual = json.loads(row)
+        image = None if pixels is None else torch.tensor(pixels).view(1, 32, 32, 4)[..., :3].permute(0, 3, 1, 2) / 255
+        predicted = generate(model, image, PROMPTS[None])[0]
+        expected = [" ".join(WORDS[i] for i in ids).split("<eos>")[0].strip() for ids in predicted.tolist()]
+        assert actual == expected

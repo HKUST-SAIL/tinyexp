@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <b>在 Colab 试一试：</b><a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb">给模型换张图</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb">旋转三维小鸭</a> · <a href="tinyexp/examples/README.md">查看全部实验 →</a>
+  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=zh"><b>在浏览器里玩 TinyVLM →</b></a> · 无需登录或安装 · <a href="tinyexp/examples/README.md">查看全部实验</a>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 ## 一分钟 CPU 实验室
 
-**视觉语言模型回答问题时，真的看图了吗？** 在[一次 TinyVLM 实验](docs/experiments/vision-language/tiny_vlm.zh-CN.md)中，192 张测试图里的颜色和形状组合都没在训练中出现过。模型正确描述了其中的 86.5%。打乱图片、仍按原答案评分，准确率降到了 4.2%。
+**颜色和形状都答对了，描述整张图时却会答错吗？** [试试一列像素挑战](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh)，再遮住一列像素，观察三个答案。它们都由一个约 13 万参数的模型在你的设备上实时生成。
 
 | 想验证的问题 | 改变的条件 | CPU 耗时 |
 | --- | --- | ---: |
@@ -54,7 +54,7 @@ python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tiny
 python -m tinyexp.examples.vision_language.tiny_vlm_exp
 ```
 
-对比终端中的 `held out | matched` 和 `held out | shuffled`，再打开 `output/tiny_vlm_exp/predictions.png` 查看模型回答。也可以[在 Colab 里亲手换图](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb)。
+对比终端中的 `held out | matched` 和 `held out | shuffled`。[一次实测](docs/experiments/vision-language/tiny_vlm.zh-CN.md)中，192 张测试图里的颜色和形状组合都没在训练中出现过。打乱图片、仍按原答案评分，完整描述准确率从 86.5% 降到 4.2%。打开 `output/tiny_vlm_exp/predictions.png` 查看回答，或[在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb)。
 
 <a name="reconstruct-a-3d-duck-on-your-cpu"></a><a name="重建一只-3d-小鸭"></a><a name="3d-reconstruction"></a><a name="换个没见过的角度模型还能画出这只小鸭吗"></a>
 

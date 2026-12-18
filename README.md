@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <b>Try in Colab:</b> <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb">Swap the image</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb">Orbit a 3D duck</a> · <a href="tinyexp/examples/README.md">Browse all experiments →</a>
+  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=en"><b>Play with TinyVLM in your browser →</b></a> · No login or installation · <a href="tinyexp/examples/README.md">All experiments</a>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 ## One-minute CPU lab
 
-**Does a vision-language model actually look at the image?** In [one TinyVLM run](docs/experiments/vision-language/tiny_vlm.md), the model correctly captioned 86.5% of 192 pictures with color–shape combinations it had never seen. When we shuffled the images and kept the original answer key, the score fell to 4.2%.
+**Can a model get both the color and shape right, yet describe the picture wrong?** [Try the one-column challenge](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=en). Cover just one more column of pixels. All three answers come from a real 131K-parameter model running on your device.
 
 | Question | What to change | CPU time |
 | --- | --- | ---: |
@@ -54,7 +54,7 @@ python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tiny
 python -m tinyexp.examples.vision_language.tiny_vlm_exp
 ```
 
-Compare `held out | matched` with `held out | shuffled` in the terminal. Open `output/tiny_vlm_exp/predictions.png` to see how the answers change. [Swap images yourself in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb).
+Compare `held out | matched` with `held out | shuffled` in the terminal. In [one run](docs/experiments/vision-language/tiny_vlm.md), caption accuracy on 192 pictures of unseen combinations fell from 86.5% to 4.2% when we shuffled images but kept the answer key. Open `output/tiny_vlm_exp/predictions.png` or [train in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb).
 
 <a name="reconstruct-a-3d-duck-on-your-cpu"></a><a name="3d-reconstruction"></a><a name="can-a-model-draw-a-duck-from-an-angle-it-has-never-seen"></a>
 

@@ -69,6 +69,12 @@ verified copies from its own `assets/` directory. Run `python scripts/mirror_doc
 to reproduce this step locally. Pages also mirrors the original GIFs from `legacy/docs/` in `tinyexp-assets`
 so their published URLs work independently of the source repository's Git history.
 
+The [TinyVLM playground](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/) is a static page in
+`docs/play/tiny-vlm/`. Preview it at `/play/tiny-vlm/` with `make docs`. The worker verifies the model in
+`checkpoint.json` and runs inference on the visitor's device. Pages mirrors the same weights at build time.
+When updating the [model](https://huggingface.co/zengarden/tinyexp-tinyvlm), update the pinned URL and SHA-256
+together and recheck the one-column challenge in both languages.
+
 ## Submit Feedback
 
 The best way to send feedback is to file an issue at https://github.com/zengarden/TinyExp/issues.

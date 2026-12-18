@@ -2,7 +2,7 @@
 
 Train a PyTorch model, change one thing and see what it learned. Each experiment has one Python entry file with commands, settings and a training loop. Some examples share model or data code.
 
-[Try six short CPU experiments](https://hkust-sail.github.io/tinyexp/#one-minute-cpu-lab) or [swap images in TinyVLM on Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb). The notebook installs a source revision that includes TinyVLM.
+[Try TinyVLM in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=en) without installing anything, [train it in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb) or [pick a CPU experiment](https://hkust-sail.github.io/tinyexp/#one-minute-cpu-lab).
 
 ## Reconstruct a duck on CPU
 
