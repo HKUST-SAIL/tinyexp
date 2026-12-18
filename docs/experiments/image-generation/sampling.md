@@ -50,7 +50,7 @@ loss = adaptive_l2(estimate - target) + adaptive_l2(instant - target)
 
 The iMF target starts from `eps - x` and adds a guidance correction. A Jacobian-vector product gives the derivative of the average velocity along the instantaneous flow. At sampling time the model predicts an average across the whole interval. That is why a single iMF step is different from taking one large Euler step with a network trained to predict a local velocity.
 
-Read the implementations: [DDPM noise schedule](https://github.com/HKUST-SAIL/tinyexp/blob/42f0bd9/tinyexp/examples/ddpm_exp.py#L117-L149) · [Flow Matching objective and sampler](https://github.com/HKUST-SAIL/tinyexp/blob/42f0bd9/tinyexp/examples/flow_matching_exp.py#L33-L52) · [iMF objective](https://github.com/HKUST-SAIL/tinyexp/blob/42f0bd9/tinyexp/examples/meanflow/meanflow_exp.py#L126-L172).
+Read the implementations: [DDPM noise schedule](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/ddpm_exp.py#L117-L149) · [Flow Matching objective and sampler](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/flow_matching_exp.py#L33-L52) · [iMF objective](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/meanflow/meanflow_exp.py#L126-L172).
 
 ## Try one controlled change
 

@@ -48,9 +48,9 @@ estimate = average + (t - r) * derivative.detach()
 loss = adaptive_l2(estimate - target) + adaptive_l2(instant - target)
 ```
 
-- [DDPM](https://github.com/HKUST-SAIL/tinyexp/blob/42f0bd9/tinyexp/examples/ddpm_exp.py#L117-L149) 学习预测混入图片的噪声。采样时沿着训练设定的噪声日程逐步还原图片。
-- [Flow Matching](https://github.com/HKUST-SAIL/tinyexp/blob/42f0bd9/tinyexp/examples/flow_matching_exp.py#L33-L52) 学习当前位置的速度。欧拉积分每走一步就重新估计方向；只走一步，相当于用起点的方向走完全程。
-- [iMF](https://github.com/HKUST-SAIL/tinyexp/blob/42f0bd9/tinyexp/examples/meanflow/meanflow_exp.py#L126-L172) 还学习从 `t` 到 `r` 整段的平均速度。它的时间方向与上面的 Flow Matching 相反，`target` 在 `eps - x` 上加入引导修正，`derivative` 是沿瞬时速度方向计算的导数。采样时可以直接预测整个区间的平均速度。
+- [DDPM](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/ddpm_exp.py#L117-L149) 学习预测混入图片的噪声。采样时沿着训练设定的噪声日程逐步还原图片。
+- [Flow Matching](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/flow_matching_exp.py#L33-L52) 学习当前位置的速度。欧拉积分每走一步就重新估计方向；只走一步，相当于用起点的方向走完全程。
+- [iMF](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/meanflow/meanflow_exp.py#L126-L172) 还学习从 `t` 到 `r` 整段的平均速度。它的时间方向与上面的 Flow Matching 相反，`target` 在 `eps - x` 上加入引导修正，`derivative` 是沿瞬时速度方向计算的导数。采样时可以直接预测整个区间的平均速度。
 
 ## 亲手试一次：跑到第 5 步，等于只用 5 步生成吗？
 
