@@ -19,12 +19,8 @@ repos:
         name: Check binary files (512 KiB)
         types: [file, binary]
         args: ['--maxkb=512', '--enforce-all']
-        # Existing published figures still pass through the general size check above.
-        exclude: >-
-          (?x)^docs/assets/(
-            cifar10-sampling\.png|
-            gaussian-splat-training\.gif
-          )$
+        # check-media pins the only two oversized binaries by digest.
+        exclude: ^docs/assets/(cifar10-sampling\.png|gaussian-splat-training\.gif)$
       - id: check-case-conflict
       - id: check-merge-conflict
       - id: check-toml
@@ -36,6 +32,18 @@ repos:
         args: [--autofix]
       - id: end-of-file-fixer
       - id: trailing-whitespace
+
+  - repo: local
+    hooks:
+      - id: check-media
+        name: Check documentation media (static previews up to 100 KiB)
+        language: python
+        entry: python scripts/check_media.py
+        types: [file]
+        files: >-
+          (?ix)^docs/assets/|\.(png|apng|jpe?g|svg|gif|webp|avif|bmp|tiff?|
+          wav|mp3|m4a|aac|ogg|opus|flac|mp4|m4v|mov|webm|avi|mkv)$
+        exclude: ^(tinyexp/examples/assets/|tests/|docs/assets/[^/]+\.tape$)
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: "v0.11.5"

@@ -44,16 +44,22 @@ The [docs home](docs/index.md) and the English and Chinese READMEs highlight sel
 
 ### Assets and file sizes
 
-- Keep small inputs needed for offline examples in `tinyexp/examples/assets/` and numerical fixtures in `tests/`.
-  Keep checkpoints, downloaded archives and intermediate renders out of Git.
-- Put only the final preview in `docs/assets/` and link it from a tutorial or README. Run the `.tape` files from
-  the repository root and publish only the optimized `docs/assets/tinyexp-demo-short.min.gif`.
-  Older PyPI pages still load `task-gallery.svg` and `gaussian-splat-duck.png` from the live site.
-- Pre-commit checks all files against a 2,000 KiB limit and binaries against a 512 KiB limit, except for two
-  existing figures listed in `.pre-commit-config.yaml`. Prefer a smaller preview over adding an exception.
-- Store larger media and datasets in [tinyexp-assets](https://huggingface.co/datasets/zengarden/tinyexp-assets).
-  Pin the revision and verify downloaded inputs with SHA-256, as in the
-  [Speech Commands example](tinyexp/examples/audio/speech_commands_exp.py). Keep model weights in a model repository.
+Choose storage by purpose before adding a file. The same rules apply to new files and replacements.
+
+| Content | Where it belongs |
+| --- | --- |
+| README thumbnails and tutorial previews | `docs/assets/`: static PNG, JPEG, SVG or WebP, at most **100 KiB (102,400 bytes)** per file. Link the same final preview from both translations. |
+| Larger images, GIFs, animations, audio and video | [tinyexp-assets](https://huggingface.co/datasets/zengarden/tinyexp-assets) under `docs/`. Use a small static thumbnail in Git if needed. |
+| Small inputs required for offline experiments and test fixtures | `tinyexp/examples/assets/` and `tests/`, respectively. Keep only the minimum reproducible sample. |
+| Training datasets and archives | A dataset repository. Pin the revision and verify SHA-256 before use, as in [Speech Commands](tinyexp/examples/audio/speech_commands_exp.py). |
+| Model weights, checkpoints and adapters | A model repository for published weights; local output directories for training runs. |
+| Intermediate renders, raw recordings and notebook outputs | Keep out of Git. Run `.tape` sources from the repository root and clear notebook outputs before committing. |
+
+`make check` runs the same media policy as the commit hook. To check just media, run
+`uv run pre-commit run check-media --all-files`. The general limits are 512 KiB per binary and 2,000 KiB per file.
+Previously published media are exempt from the stricter limits only at the exact path and SHA-256 listed in
+[`scripts/check_media.py`](scripts/check_media.py). Remove entries as files migrate; do not add new exceptions.
+Keep `task-gallery.svg` and `gaussian-splat-duck.png` available at their existing Pages URLs for older PyPI releases.
 
 For tutorial animations, upload the final lossless WebP under `docs/` in `tinyexp-assets`. Use its full
 commit-pinned `resolve` URL in both translations and add the URL and SHA-256 to `ANIMATIONS` in
