@@ -48,7 +48,7 @@
 - **三维视觉**　从几个角度拍下一个物体，能重建出它的立体形状吗？试试用[高斯点](experiments/3d-vision/gaussian_splat.zh-CN.md)或[三角网格](experiments/3d-vision/mesh_fit.zh-CN.md)表示物体，再从新角度观察它。
 - **语言模型**　怎样让只会续写的模型学会回答问题？先[用 Tiny GPT 预测下一个字符](experiments/language-models/tiny_gpt.zh-CN.md)，再[从零训练小型语言模型 MiniMind 续写句子](experiments/language-models/minimind_pretrain.zh-CN.md)，[教它按要求回答问题](experiments/language-models/minimind.zh-CN.md)。试试[给算对的加法题加分](experiments/language-models/minimind_arithmetic.zh-CN.md)，或[教它调用工具把两个乘积相加](experiments/language-models/minimind_agent.zh-CN.md)。
 - **视觉与语言**　模型能读懂一句话，找到或修改对应的图片吗？试试[用文字描述检索图片](experiments/vision-language/clip.zh-CN.md)，或[用一句话修改照片](experiments/vision-language/instruct_pix2pix.zh-CN.md)。
-- **音频**　用[关键词检测（KWS）](experiments/audio/speech_commands.zh-CN.md)在洗碗声中听清口令，再用[自动语音识别（ASR）](experiments/audio/asr.zh-CN.md)转写整句话，看看怎样保留重复的词。
+- **音频**　用[关键词检测（KWS）](experiments/audio/speech_commands.zh-CN.md)在洗碗声中听清口令，用[自动语音识别（ASR）](experiments/audio/asr.zh-CN.md)转写重复的词，再用[语音合成（TTS）](experiments/audio/tts.zh-CN.md)把文字读出来。
 - **强化学习**　[用 DQN 训练小车保持杆子直立](experiments/reinforcement-learning/dqn.zh-CN.md)。再关掉经验回放，只从刚走过的 32 步中学习，小车还能坚持多久？
 
 ## 运行和编写实验

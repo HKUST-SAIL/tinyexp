@@ -18,7 +18,7 @@ Start with [MNIST](mnist_exp.py) for a training loop or [Monte Carlo π](pi_exp.
 - **3D vision:** [Gaussian splatting](vision_3d/gaussian_splat_exp.py), [Mesh fitting](vision_3d/mesh_fit_exp.py)
 - **Language models:** [Tiny GPT](language_models/tiny_gpt_exp.py), [MiniMind](#language-model-training)
 - **Vision and language:** [CLIP retrieval](vision_language/clip_exp.py), [InstructPix2Pix editing](vision_language/instruct_pix2pix_lora_exp.py)
-- **Audio:** [Keyword spotting (KWS) on Speech Commands](audio/speech_commands_exp.py), [Automatic speech recognition (ASR) on YesNo](audio/asr_exp.py)
+- **Audio:** [Keyword spotting (KWS) on Speech Commands](audio/speech_commands_exp.py), [Automatic speech recognition (ASR) on YesNo](audio/asr_exp.py), [Text-to-speech (TTS) on YesNo](audio/tts_exp.py)
 - **Reinforcement learning:** [DQN on CartPole](reinforcement_learning/dqn_exp.py)
 
 ## Experiments by hardware
@@ -38,6 +38,7 @@ These runs train and evaluate on separate examples. The first five work offline 
 | [DQN](reinforcement_learning/dqn_exp.py) | [Balance a pole with and without replay](../../docs/experiments/reinforcement-learning/dqn.md) · [中文](../../docs/experiments/reinforcement-learning/dqn.zh-CN.md) | `tinyexp[rl]`, CartPole-v1. 96,000 steps, 3,000 FP32 updates, batch 32. One CPU thread, 17.87 s, 869 MiB RSS. |
 | [Speech Commands](audio/speech_commands_exp.py) | [Listen to a word with and without background noise](../../docs/experiments/audio/speech_commands.md) · [中文](../../docs/experiments/audio/speech_commands.zh-CN.md) | [50-clip demo](https://huggingface.co/datasets/zengarden/tinyexp-assets), two CPU threads, 8.24 s including a 1.2 MiB download, 6.52 s cached. Optional `data_cfg.demo_data=false` downloads 2.43 GB and trains on 10,000 clips in 63.36 s after caching. |
 | [YesNo ASR](audio/asr_exp.py) | [Decode repeated words with CTC](../../docs/experiments/audio/asr.md) · [中文](../../docs/experiments/audio/asr.zh-CN.md) | 30 training and 30 test recordings, 100 updates on two CPU threads. 9.96 s including a 4.5 MiB download, 5.80 s cached, 847 MiB RSS cached. |
+| [YesNo TTS](audio/tts_exp.py) | [Listen before and after phase recovery](../../docs/experiments/audio/tts.md) · [中文](../../docs/experiments/audio/tts.zh-CN.md) | 240 updates on two CPU threads. 11.21 s including the 4.5 MiB download shared with ASR, 6.29 s cached, 866 MiB RSS cached. |
 | [MNIST](mnist_exp.py) | [Normal vs. zero learning rate](../../docs/getting-started.md#read-the-results) | Single process, two CPU cores, 3 min 58 s after download. Default Ray run, eight logical CPUs, 1 min 57 s including download. |
 | [Mesh fitting](vision_3d/mesh_fit_exp.py) | [Fit a colored mesh to multiple views](../../docs/experiments/3d-vision/mesh_fit.md) | CPU or one CUDA GPU with PyTorch3D. Downloads the tutorial cow or uses local images. |
 

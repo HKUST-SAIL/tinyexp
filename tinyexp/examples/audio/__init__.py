@@ -1,1 +1,1 @@
-"""Recognize spoken words in audio recordings."""
+"""Recognize spoken words and synthesize speech from text."""
