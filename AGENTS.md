@@ -34,6 +34,16 @@ Do not explore:
 
 Before launching GPU or Ray jobs (anything beyond `mode=help` or CPU tests), confirm with the user.
 
+## Repository size
+
+让源码仓库保持轻量，将持续增长的媒体资产、训练数据和模型权重与源码历史解耦。
+
+- Keep only small offline inputs, test fixtures and final previews in Git. Exclude checkpoints, downloaded
+  archives and intermediate renders. See [Assets and file sizes](CONTRIBUTING.md#assets-and-file-sizes).
+- Store larger media and datasets in `zengarden/tinyexp-assets` and weights in model repositories. Pin immutable
+  revisions and verify downloads with SHA-256. Mirror published animations via `scripts/mirror_docs_media.py`;
+  do not use old source commits as asset storage.
+
 ## Development
 - Layout: `tinyexp/` library, `tinyexp/examples/` runnable experiments, `tests/` mirroring the package
   (`tests/utils/`, `tests/tiny_engine/`; the TP accelerator is tested with its example in

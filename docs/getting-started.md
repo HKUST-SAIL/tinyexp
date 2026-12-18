@@ -17,10 +17,12 @@ python -m pip install "tinyexp[pytorch]>=0.2.3"
 Use the `dev` branch for [CLIP](experiments/vision-language/clip.md), [U-Net](experiments/image-understanding/unet_seg.md) and [Tiny GPT](experiments/language-models/tiny_gpt.md). These experiments were added after 0.2.3. With Git installed, run the following commands. If you already have the checkout, run only the last line from its root.
 
 ```bash
-git clone --branch dev https://github.com/HKUST-SAIL/tinyexp.git
+git clone --depth 1 --branch dev https://github.com/HKUST-SAIL/tinyexp.git
 cd tinyexp
 python -m pip install -e ".[pytorch]"
 ```
+
+`--depth 1` downloads only the latest `dev` snapshot. Omit it for a full clone, or run `git fetch --unshallow` later to fetch the branch history.
 
 You can now [choose an experiment](index.md#browse-by-topic) or continue with MNIST below. For a specific CUDA, ROCm or vendor build, see [environment setup](running-modes.md#common-requirements).
 

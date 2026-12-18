@@ -25,10 +25,12 @@ python -m pip install "tinyexp[pytorch]>=0.2.3"
 安装 Git 后，运行下面三条命令。第一条下载 `dev` 分支的代码，第二条进入项目目录，第三条安装 TinyExp 和运行实验所需的依赖。如果已经下载了源码，在仓库根目录运行最后一条即可。
 
 ```bash
-git clone --branch dev https://github.com/HKUST-SAIL/tinyexp.git
+git clone --depth 1 --branch dev https://github.com/HKUST-SAIL/tinyexp.git
 cd tinyexp
 python -m pip install -e ".[pytorch]"
 ```
+
+`--depth 1` 只下载 `dev` 分支的最新快照。需要完整克隆时可省略它，也可以稍后运行 `git fetch --unshallow` 补全该分支的历史。
 
 源码包含 0.2.3 之后新增的[图文检索](experiments/vision-language/clip.zh-CN.md)、[图像分割](experiments/image-understanding/unet_seg.zh-CN.md)和[字符预测](experiments/language-models/tiny_gpt.zh-CN.md)实验。你可以[按兴趣选一个](index.zh-CN.md#browse-by-topic)，也可以继续下面的手写数字实验。需要特定版本的 CUDA、ROCm 或厂商提供的 PyTorch 时，请看[环境要求](running-modes.zh-CN.md#common-requirements)。
 

@@ -60,7 +60,8 @@ commit-pinned `resolve` URL in both translations and add the URL and SHA-256 to 
 [`scripts/mirror_docs_media.py`](scripts/mirror_docs_media.py). Use a unique filename for each animation.
 GitHub and the local preview load the remote image. Pages runs the script after `make docs-test` to serve
 verified copies from its own `assets/` directory. Run `python scripts/mirror_docs_media.py` after the build
-to reproduce this step locally. The original GIFs remain available at their old Pages URLs.
+to reproduce this step locally. Pages also mirrors the original GIFs from `legacy/docs/` in `tinyexp-assets`
+so their published URLs work independently of the source repository's Git history.
 
 ## Submit Feedback
 

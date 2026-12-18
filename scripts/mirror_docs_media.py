@@ -15,7 +15,7 @@ ANIMATIONS = {
 }
 
 # Preserve previously published /assets/*.gif URLs without adding the originals back to Git.
-OLD = "https://raw.githubusercontent.com/HKUST-SAIL/tinyexp/bfd3e10d863f37b570c0faaa967547f02344cee5/docs/assets/"
+OLD = f"{HUB}b7b00d86e8bd392fd91e10345f85e32699d7e587/legacy/docs/"
 LEGACY = {
     OLD + "cifar10-trajectory.gif": "8a9841e722617eb2af642fb99d0931c1669a8833419b17387d8300a2c0cba060",
     OLD + "flow-shapes-trajectory.gif": "e3051d200b62b46a07285aabcac4452a168ac2f11d8a5581d8b913f9cbf9d96b",
