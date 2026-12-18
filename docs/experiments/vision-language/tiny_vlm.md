@@ -1,15 +1,15 @@
 # Does TinyVLM look at the image?
 
-[Experiment source](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [中文](tiny_vlm.zh-CN.md)
+[Run in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb) · [Experiment source](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [中文](tiny_vlm.zh-CN.md)
 
 [CLIP](clip.md) picks a caption from 30 candidates. Given the same picture, TinyVLM has to generate `blue`, then `triangle`, then stop. Neither model saw a blue triangle during training.
 
 ## Swap the image and watch the answer change
 
-Run from the root of a [source checkout](../../getting-started.md#from-source). Skip the first line if you already installed the dependencies. The default run trains from scratch on CPU and draws the images locally. It downloads no data or weights.
+In Colab, select **Runtime → Run all**, then change the color or shape in the last cell. To run locally, use a fresh environment with Git installed. Skip the first line if you installed the current source version. The model trains from scratch on CPU and draws its own images. It downloads no data or weights.
 
 ```bash
-python -m pip install -e ".[pytorch]"
+python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
 python -m tinyexp.examples.vision_language.tiny_vlm_exp
 ```
 

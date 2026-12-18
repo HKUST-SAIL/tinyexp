@@ -1,6 +1,8 @@
 # TinyExp · Single-file PyTorch experiments
 
-TinyExp is a growing encyclopedia of runnable deep learning experiments. Each Python file keeps its commands, configuration and training loop together. Try a CPU experiment with the installed package, then change one setting and compare the results.
+Train a PyTorch model, change one thing and see what it learned. Each experiment has one Python entry file with commands, settings and a training loop. Some examples share model or data code.
+
+[Try six short CPU experiments](https://hkust-sail.github.io/tinyexp/#one-minute-cpu-lab) or [swap images in TinyVLM on Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb). The notebook installs a source revision that includes TinyVLM.
 
 ## Reconstruct a duck on CPU
 

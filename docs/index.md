@@ -2,13 +2,17 @@
 
 [简体中文](index.zh-CN.md)
 
-Train a PyTorch model, change one setting and compare the results. Each experiment keeps its commands, configuration and training loop in one Python file.
+Train a PyTorch model, change one thing and see what it learned. Each experiment has one Python entry file with commands, settings and a training loop. Some experiments share model or data code.
 
 **[Start with MNIST](getting-started.md#install-and-run-mnist)** · [Browse by topic](#browse-by-topic) · [All experiments by hardware](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
 
-## Try an offline CPU experiment
+<a id="try-an-offline-cpu-experiment"></a>
 
-[Install from source](getting-started.md#from-source) for all four, or [try the duck from PyPI](experiments/3d-vision/gaussian_splat.md#run-offline-on-cpu). Times are for one measured run after installation.
+## One-minute CPU lab
+
+**No local setup:** [Swap images in TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb) or [orbit a 3D duck](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) in Colab.
+
+[Install from source](getting-started.md#from-source) to run these six experiments offline. DQN needs the `rl` extra. Times are for one measured default run after installation and vary by machine.
 
 <div class="grid cards" markdown>
 
@@ -35,6 +39,18 @@ Train a PyTorch model, change one setting and compare the results. Each experime
     [![The model assigns 96.38% probability to e after Alic with 64 characters of context.](assets/preview-tiny-gpt.svg)](experiments/language-models/tiny_gpt.md)
 
     Does a longer context help predict the next letter in *Alice*?
+
+-   **[TinyVLM](experiments/vision-language/tiny_vlm.md)** · 25 s
+
+    [![Questions and predictions before and after swapping images](assets/tiny-vlm.png)](experiments/vision-language/tiny_vlm.md)
+
+    Does the answer change when you swap the image but keep the question?
+
+-   **[DQN on CartPole](experiments/reinforcement-learning/dqn.md)** · 18 s
+
+    [![CartPole scores with and without replay over five seeds](assets/dqn-replay.png)](experiments/reinforcement-learning/dqn.md)
+
+    Can the cart balance if it learns only from its last 32 steps?
 
 </div>
 

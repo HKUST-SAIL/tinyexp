@@ -3,16 +3,20 @@
 <h1 align="center">TinyExp · 单文件 PyTorch 实验</h1>
 
 <p align="center">
+  <b>训练一个模型，只改一个条件，看看它学到了什么。</b><br>
+  每个实验都有一个 Python 入口文件，包含运行命令、配置和训练循环。部分实验会复用模型或数据处理代码。
+</p>
+
+<p align="center">
   <a href="README.md">English</a> ·
-  <a href="#用两个-cpu-示例快速上手"><b>快速上手</b></a> ·
+  <a href="#一分钟-cpu-实验室"><b>CPU 实验室</b></a> ·
+  <a href="#本地运行">本地运行</a> ·
   <a href="https://hkust-sail.github.io/tinyexp/index.zh-CN/">中文文档</a> ·
   <a href="#从-cpu-到多卡训练">多卡训练</a>
 </p>
 
-TinyExp 是一部可以动手运行的深度学习实验百科。每个实验的命令、配置和训练循环都在**一个 Python 文件**里。
-
 <p align="center">
-  <b>精选实验</b> · <a href="tinyexp/examples/README.md">查看全部实验 →</a>
+  <b>在 Colab 试一试：</b><a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb">给模型换张图</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb">旋转三维小鸭</a> · <a href="tinyexp/examples/README.md">查看全部实验 →</a>
 </p>
 
 <p align="center">
@@ -22,7 +26,35 @@ TinyExp 是一部可以动手运行的深度学习实验百科。每个实验的
   <a href="docs/experiments/image-generation/sampling.zh-CN.md"><img src="docs/assets/readme-ddpm.png" width="23%" alt="DDPM 在 CIFAR-10 上生成的汽车和小狗"></a>
 </p>
 
-## 用两个 CPU 示例快速上手
+## 一分钟 CPU 实验室
+
+**视觉语言模型回答问题时，真的看图了吗？** 在[一次 TinyVLM 实验](docs/experiments/vision-language/tiny_vlm.zh-CN.md)中，192 张测试图里的颜色和形状组合都没在训练中出现过。模型正确描述了其中的 86.5%。打乱图片、仍按原答案评分，准确率降到了 4.2%。
+
+| 想验证的问题 | 改变的条件 | CPU 耗时 |
+| --- | --- | ---: |
+| [CLIP 能找到没见过的蓝色三角形吗？](docs/experiments/vision-language/clip.zh-CN.md) | 训练 50 步和 400 步 | 8 秒 |
+| [96 个高斯点能画出新视角的小鸭吗？](docs/experiments/3d-vision/gaussian_splat.zh-CN.md) | 训练 120 步和 720 步 | 10 秒 |
+| [U-Net 能描出只有 3 像素宽的细条吗？](docs/experiments/image-understanding/unet_seg.zh-CN.md) | 关闭跳跃连接 | 17 秒 |
+| [只学最近的动作，小车还能保持平衡吗？](docs/experiments/reinforcement-learning/dqn.zh-CN.md) | 关闭经验回放 | 18 秒 |
+| [TinyVLM 真的看图了吗？](docs/experiments/vision-language/tiny_vlm.zh-CN.md) | 打乱图片或移除视觉输入 | 25 秒 |
+| [`Alic` 后面是哪个字母？](docs/experiments/language-models/tiny_gpt.zh-CN.md) | 给 Tiny GPT 看 8 或 64 个字符 | 35 秒 |
+
+[实测耗时](tinyexp/examples/README.md#cpu-experiments)是安装后按默认配置运行一次的时间，不含第二次对照实验。六个实验均可离线运行，DQN 需安装 `rl` 依赖组。
+
+<a name="用两个-cpu-示例快速上手"></a>
+
+## 本地运行
+
+### TinyVLM 真的看图了吗？
+
+安装 Git 后，在全新的 Python 环境中运行下面两条命令，推荐 Python 3.12。TinyVLM 在本地画图、从零训练。PyPI 上的 0.2.3 版本尚未包含这个实验。
+
+```bash
+python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
+python -m tinyexp.examples.vision_language.tiny_vlm_exp
+```
+
+对比终端中的 `held out | matched` 和 `held out | shuffled`，再打开 `output/tiny_vlm_exp/predictions.png` 查看模型回答。也可以[在 Colab 里亲手换图](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb)。
 
 <a name="reconstruct-a-3d-duck-on-your-cpu"></a><a name="重建一只-3d-小鸭"></a><a name="3d-reconstruction"></a><a name="换个没见过的角度模型还能画出这只小鸭吗"></a>
 
@@ -34,10 +66,9 @@ TinyExp 是一部可以动手运行的深度学习实验百科。每个实验的
 
 **换个没见过的角度，模型还能画出这只小鸭吗？** 左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯重建的四个新视角。留意鸭嘴是怎样逐渐成形的。
 
-安装 Git 后，在全新的 Python 环境和可写目录中运行下面两条命令，推荐 Python 3.12。安装包已包含图片，训练可以离线完成，**CPU 实测约 10 秒**。
+沿用上面的环境。安装包已包含图片，训练可以离线完成，**CPU 实测约 10 秒**。
 
 ```bash
-python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
 python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 ```
 

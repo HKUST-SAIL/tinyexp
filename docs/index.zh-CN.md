@@ -2,13 +2,17 @@
 
 [English](index.md)
 
-用 PyTorch 训练一个模型，改一个设置，再比较两次结果。每个实验都把运行命令、配置和训练循环放在同一个 Python 文件里。
+用 PyTorch 训练一个模型，只改一个条件，看看它学到了什么。每个实验都有一个 Python 入口文件，包含运行命令、配置和训练循环。部分实验会复用模型或数据处理代码。
 
 **[从识别手写数字开始](getting-started.zh-CN.md#install-and-run-mnist)** · [按主题选实验](#browse-by-topic) · [按硬件查找全部实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
 
-## 用 CPU 离线跑一个实验
+<a id="用-cpu-离线跑一个实验"></a>
 
-[从源码安装](getting-started.zh-CN.md#from-source)后，下面四个实验都可以离线运行。如果从 PyPI 安装，可以先试试[重建小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md#run-offline-on-cpu)。下方时间来自安装后的一次实测。
+## 一分钟 CPU 实验室
+
+**无需本地安装：** 在 Colab [给 TinyVLM 换张图](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb)，或[旋转三维小鸭](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb)。
+
+[从源码安装](getting-started.zh-CN.md#from-source)后，下面六个实验都能离线运行。DQN 需要 `rl` 依赖组。下方时间是安装后按默认配置运行一次的实测值，具体耗时取决于机器。
 
 <div class="grid cards" markdown>
 
@@ -35,6 +39,18 @@
     [![读完 64 个字符后，模型预测 Alic 后面是 e 的概率为 96.38%](assets/preview-tiny-gpt.svg)](experiments/language-models/tiny_gpt.zh-CN.md)
 
     多读几句前文，能帮模型补全 Alice 的最后一个字母吗？
+
+-   **[看图回答问题](experiments/vision-language/tiny_vlm.zh-CN.md)** · TinyVLM · 25 秒
+
+    [![换图前后的问题与模型回答](assets/tiny-vlm.png)](experiments/vision-language/tiny_vlm.zh-CN.md)
+
+    只换图片，问题不变，模型的回答会变吗？
+
+-   **[让小车保持平衡](experiments/reinforcement-learning/dqn.zh-CN.md)** · DQN · 18 秒
+
+    [![五个训练种子下，开启和关闭经验回放的得分对比](assets/dqn-replay.png)](experiments/reinforcement-learning/dqn.zh-CN.md)
+
+    如果只从最近的 32 步学习，小车还能保持平衡吗？
 
 </div>
 
