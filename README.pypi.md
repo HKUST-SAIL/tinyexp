@@ -1,6 +1,6 @@
 # TinyExp · Single-file PyTorch experiments
 
-Train a PyTorch model, change one thing and see what it learned. Each experiment has one Python entry file with commands, settings and a training loop. Some examples share model or data code.
+**Train a model, change one thing, and see what it learned.** From CPU demos to multi-GPU training, start with one Python file for the commands, settings and training loop. Some experiments share model or data code.
 
 [Try TinyVLM in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=en) without installing anything, [train it in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb) or [pick a CPU experiment](https://hkust-sail.github.io/tinyexp/#one-minute-cpu-lab).
 

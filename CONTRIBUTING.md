@@ -196,6 +196,10 @@ git push origin name-of-your-bugfix-or-feature
 
 ## README translations
 
+Lead project descriptions with **Single-file PyTorch experiments** (中文：**单文件 PyTorch 实验**).
+Use **CPU demos** and **multi-GPU training** to describe the range. “Single-file” means one entry file per
+experiment; recipes can share model and data code. Keep individual tutorials focused on the question they test.
+
 Use the [English README](README.md) as the source for the [Simplified Chinese README](README.zh-CN.md).
 When you update the English README, update the corresponding Chinese sections in the same change. Keep the section
 order, examples, hardware requirements, and commands aligned. Both editions link to the same example files,

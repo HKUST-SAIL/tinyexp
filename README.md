@@ -4,8 +4,8 @@
 
 <p align="center">
   <b>Train a model, change one thing, and see what it learned.</b><br>
-  Each experiment has one Python entry file with commands, settings and a training loop. Some share model or data code.<br>
-  用 CPU 做对照实验：换一张图，模型的回答会变吗？
+  From CPU demos to multi-GPU training, each experiment has one Python entry file. Some share model or data code.<br>
+  <b>单文件 PyTorch 实验</b> · 从 CPU 对照实验到多卡训练
 </p>
 
 <p align="center">

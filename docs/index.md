@@ -1,8 +1,14 @@
+---
+title: Single-file PyTorch experiments
+---
+
 # TinyExp
 
 [简体中文](index.zh-CN.md)
 
-Train a PyTorch model, change one thing and see what it learned. Each experiment has one Python entry file with commands, settings and a training loop. Some experiments share model or data code.
+**Single-file PyTorch experiments, from CPU demos to multi-GPU training.** Train a model, change one thing, and see what it learned.
+
+Each experiment has one Python entry file with commands, settings and a training loop. Some experiments share model or data code.
 
 **[Start with MNIST](getting-started.md#install-and-run-mnist)** · [Browse by topic](#browse-by-topic) · [All experiments by hardware](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
 

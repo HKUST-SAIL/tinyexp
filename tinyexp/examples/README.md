@@ -2,7 +2,9 @@
 
 [By topic](#experiments-by-topic) · [CPU experiments](#cpu-experiments) · [One GPU](#one-gpu) · [ImageNet and distributed training](#imagenet-and-distributed-training)
 
-Each source file opens with runnable commands, dependencies and outputs. [Install from source](../../docs/getting-started.md#from-source) for the full collection. Check a configuration without training by adding `mode=help`.
+**Single-file PyTorch experiments, from CPU demos to multi-GPU training.** Start with the entry file for each experiment. Its header lists runnable commands, dependencies and outputs. Some experiments share model or data code.
+
+[Install from source](../../docs/getting-started.md#from-source) for the full collection. Check a configuration without training by adding `mode=help`.
 
 ```bash
 python -m tinyexp.examples.image_understanding.unet_seg_exp mode=help

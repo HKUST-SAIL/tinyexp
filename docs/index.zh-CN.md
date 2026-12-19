@@ -1,8 +1,14 @@
+---
+title: 单文件 PyTorch 实验
+---
+
 # TinyExp
 
 [English](index.md)
 
-用 PyTorch 训练一个模型，只改一个条件，看看它学到了什么。每个实验都有一个 Python 入口文件，包含运行命令、配置和训练循环。部分实验会复用模型或数据处理代码。
+**单文件 PyTorch 实验，从 CPU 对照实验到多卡训练。** 训练一个模型，只改一个条件，看看它学到了什么。
+
+每个实验都有一个 Python 入口文件，包含运行命令、配置和训练循环。部分实验会复用模型或数据处理代码。
 
 **[从识别手写数字开始](getting-started.zh-CN.md#install-and-run-mnist)** · [按主题选实验](#browse-by-topic) · [按硬件查找全部实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
 
