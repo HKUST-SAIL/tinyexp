@@ -1,80 +1,77 @@
 <a name="tinyexp"></a>
 
-<h1 align="center">TinyExp · 单文件 PyTorch 实验</h1>
+<h1 align="center">TinyExp</h1>
+
+<h3 align="center">一个文件，一颗 CPU，一分钟。</h3>
 
 <p align="center">
-  <b>训练一个模型，只改一个条件，看看它学到了什么。</b><br>
-  从 CPU 对照实验到多卡训练，每个实验都有一个 Python 入口文件。部分实验会复用模型或数据处理代码。
+  <b>用单文件 PyTorch 实验理解深度学习算法，快速验证自己的想法。</b>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
-  <a href="#一分钟-cpu-实验室"><b>CPU 实验室</b></a> ·
-  <a href="#本地运行">本地运行</a> ·
+  <b>10 秒</b>重建一只 3D 小鸭，<b>25 秒</b>训练 TinyVLM，<b>35 秒</b>训练 Tiny GPT。<br>
+  <a href="tinyexp/examples/README.md#cpu-experiments">实测耗时</a>为安装后用 1 或 2 个 CPU 线程按默认配置各运行一次的时间。
+</p>
+
+<p align="center">
+  <a href="#本地运行"><b>用 CPU 训练</b></a> ·
+  <a href="#一分钟-cpu-实验室">六个离线实验</a> ·
+  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=zh">在浏览器里玩 TinyVLM</a> ·
   <a href="https://hkust-sail.github.io/tinyexp/index.zh-CN/">中文文档</a> ·
-  <a href="#从-cpu-到多卡训练">多卡训练</a>
+  <a href="README.md">English</a>
 </p>
 
 <p align="center">
-  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=zh"><b>在浏览器里玩 TinyVLM →</b></a> · 无需登录或安装 · <a href="tinyexp/examples/README.md">查看全部实验</a>
-</p>
-
-<p align="center">
-  <a href="docs/experiments/image-understanding/unet_seg.zh-CN.md"><img src="docs/assets/readme-unet.png" width="23%" alt="U-Net 分割 CMP 建筑立面照片（Tyleček 和 Šára，CC BY-SA 3.0）"></a>
-  <a href="docs/experiments/language-models/tiny_gpt.zh-CN.md"><img src="docs/assets/readme-gpt.png" width="23%" alt="给定前 64 个字符，Tiny GPT 预测 Alic 后面是 e 的概率为 96.38%"></a>
-  <a href="docs/experiments/vision-language/clip.zh-CN.md"><img src="docs/assets/readme-clip.png" width="23%" alt="CLIP 根据文字找出蓝色三角形"></a>
-  <a href="docs/experiments/image-generation/sampling.zh-CN.md"><img src="docs/assets/readme-ddpm.png" width="23%" alt="DDPM 在 CIFAR-10 上生成的汽车和小狗"></a>
+  <a href="docs/experiments/3d-vision/gaussian_splat.zh-CN.md"><img src="docs/assets/gaussian-splat-training.gif" width="604" alt="左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯逐渐还原四个新视角的过程。"></a><br>
+  左边是四张训练照片。右边，96 个高斯点逐渐画出四个新角度下的小鸭。<br>
+  <a href="tinyexp/examples/vision_3d/gaussian_splat_exp.py">读 Python 实验文件</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb">在 Colab 旋转相机</a>
 </p>
 
 ## 一分钟 CPU 实验室
 
-**颜色和形状都答对了，描述整张图时却会答错吗？** [试试一列像素挑战](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh)，再遮住一列像素，观察三个答案。它们都由一个约 13 万参数的模型在你的设备上实时生成。
+点击第一列的实验名，就能在同一个 Python 文件里看到运行命令、配置和训练循环。部分实验会复用模型或数据处理代码。
 
-| 想验证的问题 | 改变的条件 | CPU 耗时 |
+| Python 实验文件 | 动手试一试 | CPU 耗时 |
 | --- | --- | ---: |
-| [CLIP 能找到没见过的蓝色三角形吗？](docs/experiments/vision-language/clip.zh-CN.md) | 训练 50 步和 400 步 | 8 秒 |
-| [96 个高斯点能画出新视角的小鸭吗？](docs/experiments/3d-vision/gaussian_splat.zh-CN.md) | 训练 120 步和 720 步 | 10 秒 |
-| [U-Net 能描出只有 3 像素宽的细条吗？](docs/experiments/image-understanding/unet_seg.zh-CN.md) | 关闭跳跃连接 | 17 秒 |
-| [只学最近的动作，小车还能保持平衡吗？](docs/experiments/reinforcement-learning/dqn.zh-CN.md) | 关闭经验回放 | 18 秒 |
-| [TinyVLM 真的看图了吗？](docs/experiments/vision-language/tiny_vlm.zh-CN.md) | 打乱图片或移除视觉输入 | 25 秒 |
-| [`Alic` 后面是哪个字母？](docs/experiments/language-models/tiny_gpt.zh-CN.md) | 给 Tiny GPT 看 8 或 64 个字符 | 35 秒 |
+| [CLIP](tinyexp/examples/vision_language/clip_exp.py) | [找出训练时没见过的蓝色三角形。](docs/experiments/vision-language/clip.zh-CN.md) | 8 秒 |
+| [三维高斯泼溅](tinyexp/examples/vision_3d/gaussian_splat_exp.py) | [对比训练 120 步和 720 步后画出的鸭嘴。](docs/experiments/3d-vision/gaussian_splat.zh-CN.md) | 10 秒 |
+| [U-Net](tinyexp/examples/image_understanding/unet_seg_exp.py) | [关掉跳跃连接，还能描出只有 3 像素宽的细条吗？](docs/experiments/image-understanding/unet_seg.zh-CN.md) | 17 秒 |
+| [DQN](tinyexp/examples/reinforcement_learning/dqn_exp.py) | [关掉经验回放，小车还能让杆子直立多久？](docs/experiments/reinforcement-learning/dqn.zh-CN.md) | 18 秒 |
+| [TinyVLM](tinyexp/examples/vision_language/tiny_vlm_exp.py) | [打乱图片，回答会变吗？](docs/experiments/vision-language/tiny_vlm.zh-CN.md) | 25 秒 |
+| [Tiny GPT](tinyexp/examples/language_models/tiny_gpt_exp.py) | [分别给出 8 和 64 个字符的前文，预测 `Alic` 后的字母。](docs/experiments/language-models/tiny_gpt.zh-CN.md) | 35 秒 |
 
-[实测耗时](tinyexp/examples/README.md#cpu-experiments)是安装后按默认配置运行一次的时间，不含第二次对照实验。六个实验均可离线运行，DQN 需安装 `rl` 依赖组。
+从 `dev` 安装后，六个实验都能离线训练和评估。DQN 需安装 `rl` 依赖组。[实测耗时](tinyexp/examples/README.md#cpu-experiments)为在 Intel Xeon Silver 4314 上按默认配置运行一次的时间，不含第二次对照实验。实际耗时因机器而异。
 
 <a name="用两个-cpu-示例快速上手"></a>
 
 ## 本地运行
 
-### TinyVLM 真的看图了吗？
-
-安装 Git 后，在全新的 Python 环境中运行下面两条命令，推荐 Python 3.12。TinyVLM 在本地画图、从零训练。PyPI 上的 0.2.3 版本尚未包含这个实验。
-
-```bash
-python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
-python -m tinyexp.examples.vision_language.tiny_vlm_exp
-```
-
-对比终端中的 `held out | matched` 和 `held out | shuffled`。[一次实测](docs/experiments/vision-language/tiny_vlm.zh-CN.md)中，192 张测试图里的颜色和形状组合都没在训练中出现过。打乱图片、仍按原答案评分，完整描述准确率从 86.5% 降到 4.2%。打开 `output/tiny_vlm_exp/predictions.png` 查看回答，或[在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb)。
-
 <a name="reconstruct-a-3d-duck-on-your-cpu"></a><a name="重建一只-3d-小鸭"></a><a name="3d-reconstruction"></a><a name="换个没见过的角度模型还能画出这只小鸭吗"></a>
 
 ### 在 CPU 上重建一只 3D 小鸭
 
-<p align="center">
-  <a href="docs/experiments/3d-vision/gaussian_splat.zh-CN.md"><img src="docs/assets/gaussian-splat-training.gif" width="604" alt="左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯逐渐还原四个新视角的过程。"></a>
-</p>
-
-**换个没见过的角度，模型还能画出这只小鸭吗？** 左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯重建的四个新视角。留意鸭嘴是怎样逐渐成形的。
-
-沿用上面的环境。安装包已包含图片，训练可以离线完成，**CPU 实测约 10 秒**。
+安装 Git 后，在全新的 Python 环境中运行下面两条命令，推荐 Python 3.12。安装包已包含 24 张训练照片和对应的相机位姿。
 
 ```bash
+python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
 python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 ```
 
-打开 `output/gaussian_splat_exp/comparison.png`，看第二列的鸭嘴。对照上排的目标图，中排最接近的训练照片和下排的重建图，哪一个更像？
+打开 `output/gaussian_splat_exp/comparison.png`，看第二列的鸭嘴。对照上排的目标图，中排最接近的训练照片和下排的重建图，哪一个更像？[对比 120 步和 720 步](docs/experiments/3d-vision/gaussian_splat.zh-CN.md#多训练-600-步有什么变化)。
 
-[对比 120 步和 720 步](docs/experiments/3d-vision/gaussian_splat.zh-CN.md#多训练-600-步有什么变化) · [在 Colab 旋转相机](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [训练代码](tinyexp/examples/vision_3d/gaussian_splat_exp.py)
+**试试自己的想法。** 高斯点小一点，鸭嘴会更清晰吗？[把初始尺寸减半](docs/experiments/3d-vision/gaussian_splat.zh-CN.md#试试自己的想法)，重新训练，再对比同样的四个视角。
+
+### TinyVLM 真的看图了吗？
+
+**颜色和形状都答对了，描述整张图时却会答错吗？** [试试一列像素挑战](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh)，再遮住一列像素，观察三个答案。浏览器在本机运行一个已训练好的模型，约有 13 万个参数，无需登录或安装。
+
+沿用上面安装的 `dev` 版本，自己从零训练一个模型。TinyVLM 在本地画图生成数据。PyPI 上的 0.2.3 版本尚未包含这个实验。
+
+```bash
+python -m tinyexp.examples.vision_language.tiny_vlm_exp
+```
+
+对比终端中的 `held out | matched` 和 `held out | shuffled`。[一次实测](docs/experiments/vision-language/tiny_vlm.zh-CN.md)中，192 张测试图里的颜色和形状组合都没在训练中出现过。打乱图片、仍按原答案评分，完整描述准确率从 86.5% 降到 4.2%。打开 `output/tiny_vlm_exp/predictions.png` 查看回答，或[在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb)。
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="cpu-quickstart"></a><a name="cpu-快速开始"></a><a name="try-mnist-on-cpu"></a><a name="在-cpu-上试跑-mnist"></a><a name="用-mnist-识别手写数字"></a><a name="第一个实验识别手写数字"></a><a name="改一个参数"></a>
 
@@ -99,7 +96,14 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 
 <a name="option-b-run-the-bundled-example-from-source-for-development"></a>
 
-按上面的命令安装后，U-Net、CLIP 和 Tiny GPT 都能在 CPU 上离线运行。从 0.2.3 升级时，可以对照[模块迁移表](CHANGELOG.md#breaking-changes)更新已有命令。
+<p align="center">
+  <a href="docs/experiments/language-models/tiny_gpt.zh-CN.md"><img src="docs/assets/readme-gpt.png" width="23%" alt="给定前 64 个字符，Tiny GPT 预测 Alic 后面是 e 的概率为 96.38%"></a>
+  <a href="docs/experiments/vision-language/clip.zh-CN.md"><img src="docs/assets/readme-clip.png" width="23%" alt="CLIP 根据文字找出蓝色三角形"></a>
+  <a href="docs/experiments/image-understanding/unet_seg.zh-CN.md"><img src="docs/assets/readme-unet.png" width="23%" alt="U-Net 分割 CMP 建筑立面照片（Tyleček 和 Šára，CC BY-SA 3.0）"></a>
+  <a href="docs/experiments/image-generation/sampling.zh-CN.md"><img src="docs/assets/readme-ddpm.png" width="23%" alt="DDPM 在 CIFAR-10 上生成的汽车和小狗"></a>
+</p>
+
+左边的 Tiny GPT 和 CLIP 可以用 CPU 训练。右边的建筑立面分割和 CIFAR-10 图像生成用 GPU 训练。从 0.2.3 升级时，可以对照[模块迁移表](CHANGELOG.md#breaking-changes)更新已有命令。
 
 - <a name="image-classification"></a><a name="self-supervised-learning"></a>**从图像分类到像素分割**。先[用 ResNet 分类几何图形](docs/getting-started.zh-CN.md#try-resnet-50-without-imagenet)，再[关闭 U-Net 的跳跃连接](docs/experiments/image-understanding/unet_seg.zh-CN.md)，看看模型还能否分清 3 像素宽的细条。
 - <a name="image-editing"></a>**视觉与语言**。训练时没见过蓝色三角形，[CLIP 能找到它吗](docs/experiments/vision-language/clip.zh-CN.md)？[TinyVLM 能描述它吗](docs/experiments/vision-language/tiny_vlm.zh-CN.md)？接下来试试[用一句话修改照片](docs/experiments/vision-language/instruct_pix2pix.zh-CN.md)。

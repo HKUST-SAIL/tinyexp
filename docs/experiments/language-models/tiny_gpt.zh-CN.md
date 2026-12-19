@@ -101,4 +101,12 @@ python -m tinyexp.examples.language_models.tiny_gpt_exp resume_from=output/tiny_
 
 种子 42 下，64 字符的分数从 2.2794 降到 2.2648 BPC。续训请沿用原来的后端和精度。学习率默认沿用检查点里的值，可用 `train_cfg.lr` 修改。
 
+<a id="try-your-own-idea"></a>
+
+## 试试自己的想法
+
+**去掉位置嵌入，更长的前文还有用吗？** 在 `tiny_gpt_exp.py` 里，把 `TinyGPT.forward` 的第一行改成 `x = self.token(tokens)`。保留构造函数中的 `self.position`，让其他权重的初始值保持一致。在最初的 CPU 训练命令后加上 `exp_name=gpt_no_pos`，从零训练。
+
+固定种子 42，训练 1,500 步。给出 64 个字符时，模型对 `Alice` 的 `e` **更有把握**了（96.38% → 98.46%），整章预测却**变差**了（2.2794 → 2.9755 BPC）。去掉位置嵌入后，8 个字符的窗口反而比 64 个字符更好，整章得分为 **2.6149 BPC**。要是只看 `Alice` 这一个词，你会选哪个窗口？
+
 Tiny GPT 每次预测一个字符。下一步可以[从零训练一个小型语言基础模型 MiniMind](minimind_pretrain.zh-CN.md)，让它预测下一个文字片段，再[用示范对话教它回答问题](minimind.zh-CN.md)。

@@ -1,5 +1,28 @@
 # Repository Guidelines
 
+## Guiding principle: One file. One CPU. One minute.
+
+**一个文件，一颗 CPU，一分钟。**
+
+**Mission:** Single-file PyTorch experiments to understand deep learning algorithms and test your own ideas.
+用单文件 PyTorch 实验理解深度学习算法，快速验证自己的想法。
+
+Keep the headline and mission stable across releases unless the maintainer explicitly asks to reposition TinyExp.
+Refresh the featured experiments and measured results as the project grows.
+
+- **One file:** Start with one readable Python entry file per experiment. Put the run commands, settings and
+  training loop together. Link straight to that file. Shared model or data code is fine; don't promise a standalone script.
+- **One CPU:** Prefer a real training run that works offline after installation and shows a prediction, metric or
+  image the reader can inspect. Label smoke checks, browser inference, downloads and GPU requirements separately.
+- **One minute:** Aim for reproducible CPU training and evaluation in under a minute for the starter lab. Quote
+  measured default runs after installation from [the catalog](tinyexp/examples/README.md#cpu-experiments), with
+  hardware and scope. Never generalize those timings to every machine, experiment or pair of comparison runs.
+
+Lead the English and Chinese READMEs, docs home, package summary and GitHub About with the headline and mission.
+Show a concrete CPU result, then how to test an idea. In starter tutorials, point to the code to change, a
+baseline and a metric. Keep conclusions specific to the experiment. Present GPU and distributed training as
+further paths. Keep both languages in sync and distinguish the released package from `dev`.
+
 ## Agent Quick Reference
 Use this index before reading source: the docstrings below are written to be sufficient. Names in backticks are
 importable; print a module's with `python -c "import tinyexp; print(tinyexp.__doc__)"` and a class's with

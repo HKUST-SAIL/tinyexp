@@ -1,7 +1,7 @@
 [project]
 site_name = "TinyExp"
 site_url = "https://hkust-sail.github.io/tinyexp/"
-site_description = "Single-file PyTorch experiments for hands-on deep learning, from CPU demos to multi-GPU training. Change one thing at a time and compare the results."
+site_description = "One file. One CPU. One minute. Single-file PyTorch experiments to understand deep learning algorithms and test your own ideas."
 site_author = "Zeming LI"
 repo_url = "https://github.com/HKUST-SAIL/tinyexp"
 repo_name = "HKUST-SAIL/tinyexp"

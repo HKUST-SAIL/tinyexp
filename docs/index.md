@@ -1,26 +1,28 @@
 ---
-title: Single-file PyTorch experiments
+title: Single-file PyTorch experiments on CPU
 ---
 
 # TinyExp
 
 [简体中文](index.zh-CN.md)
 
-**Single-file PyTorch experiments, from CPU demos to multi-GPU training.** Train a model, change one thing, and see what it learned.
+**One file. One CPU. One minute.**
 
-Each experiment has one Python entry file with commands, settings and a training loop. Some experiments share model or data code.
+Single-file PyTorch experiments to understand deep learning algorithms and test your own ideas.
 
-**[Start with MNIST](getting-started.md#install-and-run-mnist)** · [Browse by topic](#browse-by-topic) · [All experiments by hardware](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
+**[Reconstruct a duck on CPU](experiments/3d-vision/gaussian_splat.md#run-offline-on-cpu)** from 24 images. Our default run took **10 seconds** on one CPU thread after installation. Open [the Python file](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py) and [halve the initial splat size](experiments/3d-vision/gaussian_splat.md#try-your-own-idea). Does the beak look sharper from a new angle?
+
+[Browse by topic](#browse-by-topic) · [All experiments by hardware](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
 
 <a id="try-an-offline-cpu-experiment"></a>
 
 ## One-minute CPU lab
 
-**[Play with TinyVLM in your browser →](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=en)** No login or installation. Can you make it misread a shape by hiding just one more column of pixels?
+[Install from `dev`](getting-started.md#from-source) to train and evaluate all six models offline. DQN needs the `rl` extra. [Timings](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments) cover one default run per experiment after installation on one or two Intel Xeon Silver 4314 threads. Your times will vary.
+
+**[Try a trained TinyVLM in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=en)** without installing anything. Hide one more column of pixels. Does the caption still match the color and shape answers?
 
 In Colab, [train TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb) or [orbit a 3D duck](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb).
-
-[Install from source](getting-started.md#from-source) to run these six experiments offline. DQN needs the `rl` extra. Times are for one measured default run after installation and vary by machine.
 
 <div class="grid cards" markdown>
 

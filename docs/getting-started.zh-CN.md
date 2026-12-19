@@ -1,6 +1,6 @@
 # 快速入门
 
-**如果把学习率设为零，模型还能认出手写数字吗？** 只用 CPU 就能试一试。先正常训练一次，再让模型看同样的图片，但把学习率设为零，让参数保持初始值。最后对照两次的预测图和准确率。
+想先离线跑一次？试试[用 CPU 重建三维小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md#run-offline-on-cpu)。本教程用[同一个 Python 文件](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/mnist_exp.py)训练两次手写数字分类器，比较正常训练和学习率为零时的预测。首次运行会下载 MNIST，两次训练合计需要几分钟。
 
 <a id="install-and-run-mnist"></a>
 
@@ -31,6 +31,8 @@ python -m pip install -e ".[pytorch]"
 ```
 
 `--depth 1` 只下载 `dev` 分支的最新快照。需要完整克隆时可省略它，也可以稍后运行 `git fetch --unshallow` 补全该分支的历史。
+
+**想验证自己的想法？** 可编辑安装会直接使用仓库里的 Python 文件。先按默认配置跑一次，再改一行代码，在训练命令后加上新的 `exp_name`，就能分开保存两次结果。继续教程里的其他实验前，先恢复这一行。
 
 源码包含 0.2.3 之后新增的[图文检索](experiments/vision-language/clip.zh-CN.md)、[图像分割](experiments/image-understanding/unet_seg.zh-CN.md)和[字符预测](experiments/language-models/tiny_gpt.zh-CN.md)实验。你可以[按兴趣选一个](index.zh-CN.md#browse-by-topic)，也可以继续下面的手写数字实验。需要特定版本的 CUDA、ROCm 或厂商提供的 PyTorch 时，请看[环境要求](running-modes.zh-CN.md#common-requirements)。
 

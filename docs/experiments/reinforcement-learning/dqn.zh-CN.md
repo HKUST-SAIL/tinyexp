@@ -55,6 +55,12 @@ python -m tinyexp.examples.reinforcement_learning.dqn_exp train_cfg.replay=false
 
 下一状态的估值来自一份每 25 次更新才同步的网络副本，叫作**目标网络**。试试 `train_cfg.target_interval=1 exp_name=sync_each_update`，让副本每次都跟着变，再观察回报曲线。
 
+## 试试自己的想法
+
+**同一批里可以重复抽到一条经验，会怎样？** 在 `dqn_exp.py` 的 `Exp.train` 里，把 `sample.choice` 的 `replace=False` 改成 `replace=True`。保持经验回放开启，在默认 CPU 训练命令后加上 `exp_name=dqn_replace`，重新训练。
+
+固定种子 42，第 900 次更新时，有放回采样的平均得分以 **104.8 对 28.1** 领先。到第 3,000 次更新，却以 **82.4 对 147.7** 落后。看完两份 `returns.png` 里的完整曲线，再换一个种子对比，看看你会选哪种采样方式。
+
 ## 重载模型和改变批大小
 
 ```bash

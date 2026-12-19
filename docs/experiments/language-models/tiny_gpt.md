@@ -98,4 +98,10 @@ python -m tinyexp.examples.language_models.tiny_gpt_exp resume_from=output/tiny_
 
 With seed 42, the 64-character score fell from 2.2794 to 2.2648 BPC. Resume with the same backend and precision. The saved learning rate carries over unless you set `train_cfg.lr`.
 
+## Try your own idea
+
+**Does a longer context still help without learned positions?** In `tiny_gpt_exp.py`, replace the first line of `TinyGPT.forward` with `x = self.token(tokens)`. Leave `self.position` in the constructor so the other weights start identically. Repeat the original CPU training command with `exp_name=gpt_no_pos`, starting from scratch.
+
+At seed 42 after 1,500 updates, the model with 64 characters of context was **more** confident about the `e` in `Alice` (96.38% → 98.46%) but scored **worse** across the chapter (2.2794 → 2.9755 BPC). Without position embeddings, eight characters actually scored better than 64: **2.6149 BPC**. Would you pick the same window based on `Alice` alone?
+
 Tiny GPT predicts one character at a time. Next, [train a small base language model called MiniMind](minimind_pretrain.md) to predict pieces of words, then [teach it to answer questions using example conversations](minimind.md).

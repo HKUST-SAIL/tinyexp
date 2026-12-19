@@ -67,3 +67,9 @@ The first command saves a separate run in `output/vlm_short/`. At 100 steps the 
 The training seed matters too. With the same test images, adding `seed=43 exp_name=vlm43` or `seed=44 exp_name=vlm44` to the 1,000-step run gave 99.5% and 75.5% held-out caption accuracy respectively. Seed 44 scored 99.5% on color and 99.0% on shape. Getting the two attributes right separately does not guarantee a correct caption.
 
 For one CUDA GPU, add `accelerator_cfg.accelerator=ddp exp_name=vlm_gpu` and use one process. The model has 131,430 parameters and trains in FP32 with AdamW at a learning rate of 0.003. On two Intel Xeon Silver 4314 threads, startup, 1,000 updates, saving, evaluation and plotting took 25.11 s with 898 MiB peak RSS (Python 3.12.10, PyTorch 2.11.0+cu128).
+
+## Try your own idea
+
+**Do the four visual tokens need different image features?** In an [editable checkout](../../getting-started.md#from-source), open `tinyexp/examples/vision_language/tiny_vlm_exp.py`. In `TinyVLM.forward`, replace `self.projector(patches)` with `self.projector(patches.mean(dim=1)[:, None, :])`. All four positions now share one average feature vector but keep their own position embeddings. Repeat the default CPU run with `exp_name=vlm_mean`.
+
+Compare `held out | matched` after 1,000 steps at seed 42. Color accuracy rose from **95.8% to 99.0%**, while shape accuracy fell from **90.6% to 84.4%** and caption accuracy from **86.5% to 83.9%**. Which change would you miss if you checked only captions?

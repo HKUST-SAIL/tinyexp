@@ -55,6 +55,12 @@ Suppose the cart pushes left and the next state has estimates of 8 and 10. The m
 
 A copy of the model called the **target network** supplies the next-state estimates. It gets fresh weights every 25 updates. Try `train_cfg.target_interval=1 exp_name=sync_each_update` to refresh the copy after every update and compare the return curves.
 
+## Try your own idea
+
+**What if one transition can appear twice in a batch?** In `Exp.train` in `dqn_exp.py`, change `replace=False` to `replace=True` in `sample.choice`. Keep replay on and repeat the default CPU training command with `exp_name=dqn_replace`.
+
+With seed 42, sampling with replacement led **104.8 to 28.1** at update 900, but finished behind **82.4 to 147.7** at update 3,000. Compare the full curves in `returns.png` and repeat with another seed before choosing a sampling rule.
+
 ## Reload the model and change the batch size
 
 ```bash

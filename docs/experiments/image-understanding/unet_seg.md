@@ -47,6 +47,12 @@ python -m tinyexp.examples.image_understanding.unet_seg_exp mode=eval
 python -m tinyexp.examples.image_understanding.unet_seg_exp mode=eval exp_name=no_skip
 ```
 
+## Try your own idea
+
+**Is the finest skip connection enough for thin bars?** In `UNet.forward` in `unet_seg_exp.py`, replace `self.join(coarse, middle)` with `self.join(coarse, torch.zeros_like(middle))`. Leave the `fine` skip intact. Repeat the default CPU run with `exp_name=unet_fine` and skips enabled.
+
+At seed 42 after 300 steps, bar boundary error was **31.66%** without skips, **15.00%** with both and **12.30%** with just the fine skip. Try the opposite: restore the middle skip and zero only the `fine` input to the last join. Which resolution matters more?
+
 ## Segment building facades on one GPU
 
 Reverse the [pix2pix](../image-generation/pix2pix.md) task. Given the photo on the left of each pair, predict the 12 classes in the label map on the right. Use a CUDA build of PyTorch. The download is about 30 MB. If you already have the data, set `work` to the parent of `facades/` and skip the `mkdir` and `curl` lines.

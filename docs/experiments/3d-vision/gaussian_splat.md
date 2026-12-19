@@ -73,6 +73,12 @@ These are the bottom rows of the two `comparison.png` files. Look at the outline
 
 In [Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb), choose **Runtime > Run all**. Change `steps` to 360 and rerun the trial. Then set `angle` to 90 and rerun only the last cell. It rotates the camera around the vertical axis starting at the first test view. These extra angles do not enter the score.
 
+## Try your own idea
+
+**Would smaller splats sharpen the beak?** In an [editable checkout](../../getting-started.md#from-source), open `tinyexp/examples/vision_3d/gaussian_splat_exp.py`. In `GaussianScene.__init__`, change `math.log(0.12)` to `math.log(0.06)` for `self.log_scales`. This halves the starting size but still lets each splat grow. Run the CPU training command again with `exp_name=duck_small`.
+
+With seed 42, 96 splats and 720 updates, RGB PSNR on the four new views rose from **22.46 to 22.81 dB**. That score covers the whole image. Compare the beak in the second column of both `comparison.png` files. Can you see where the improvement came from?
+
 ## Higher quality on one GPU
 
 From the source checkout, generate native **256×256** images (2× supersampling) from 96 training cameras at four elevations. The four test cameras are exactly the ones in the 48px CPU fixture. The first command takes a new output directory; if it already contains a generated scene, skip this command. No downloads or native rasterizer builds are needed.

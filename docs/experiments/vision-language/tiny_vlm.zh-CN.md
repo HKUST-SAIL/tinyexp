@@ -67,3 +67,9 @@ python -m tinyexp.examples.vision_language.tiny_vlm_exp mode=eval
 训练种子也有影响。保持测试图不变，分别加上 `seed=43 exp_name=vlm43` 和 `seed=44 exp_name=vlm44` 训练 1,000 步，留出组合的完整描述准确率分别为 99.5% 和 75.5%。种子 44 的颜色和形状准确率分别为 99.5% 和 99.0%，单独答对两个属性并不保证能生成正确描述。
 
 单卡训练可用 `accelerator_cfg.accelerator=ddp exp_name=vlm_gpu`，保持单进程。模型有 131,430 个参数，默认使用 FP32 和 AdamW，学习率为 0.003。Intel Xeon Silver 4314 双线程实测 25.11 秒，峰值进程内存 898 MiB，包含启动、1,000 步训练、保存、评估和绘图。环境为 Python 3.12.10、PyTorch 2.11.0+cu128。
+
+## 试试自己的想法
+
+**四个视觉词元需要各自的图像特征吗？** [以可编辑方式安装源码](../../getting-started.zh-CN.md#from-source)，打开 `tinyexp/examples/vision_language/tiny_vlm_exp.py`。在 `TinyVLM.forward` 里，把 `self.projector(patches)` 换成 `self.projector(patches.mean(dim=1)[:, None, :])`。四个位置现在共用一个平均特征向量，仍各自保留位置嵌入。在默认 CPU 训练命令后加上 `exp_name=vlm_mean`，重新训练。
+
+固定种子 42，训练 1,000 步，对比 `held out | matched`。颜色准确率从 **95.8% 升到 99.0%**，形状准确率从 **90.6% 降到 84.4%**，完整描述准确率从 **86.5% 降到 83.9%**。如果只看完整描述，你会错过哪项变化？

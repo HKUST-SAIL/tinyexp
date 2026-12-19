@@ -47,6 +47,12 @@ python -m tinyexp.examples.image_understanding.unet_seg_exp mode=eval
 python -m tinyexp.examples.image_understanding.unet_seg_exp mode=eval exp_name=no_skip
 ```
 
+## 试试自己的想法
+
+**要描出细条，只留最高分辨率的跳跃连接够吗？** 在 `unet_seg_exp.py` 的 `UNet.forward` 里，把 `self.join(coarse, middle)` 改成 `self.join(coarse, torch.zeros_like(middle))`，保留 `fine` 这条连接。在默认 CPU 训练命令后加上 `exp_name=unet_fine`，保持跳跃连接开关开启，重新训练。
+
+固定种子 42，训练 300 步后，细条边界错误率在关闭全部连接时为 **31.66%**，两条都开时为 **15.00%**，只留高分辨率连接时为 **12.30%**。再反过来试试：恢复中间那条连接，只把最后一次拼接的 `fine` 输入置零。哪个分辨率更重要？
+
 <a id="segment-building-facades-on-one-gpu"></a>
 
 ## 在单卡上分割建筑立面

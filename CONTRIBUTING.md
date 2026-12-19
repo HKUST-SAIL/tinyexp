@@ -196,9 +196,13 @@ git push origin name-of-your-bugfix-or-feature
 
 ## README translations
 
-Lead project descriptions with **Single-file PyTorch experiments** (中文：**单文件 PyTorch 实验**).
-Use **CPU demos** and **multi-GPU training** to describe the range. “Single-file” means one entry file per
-experiment; recipes can share model and data code. Keep individual tutorials focused on the question they test.
+Keep the [project headline and mission](AGENTS.md#guiding-principle-one-file-one-cpu-one-minute) stable:
+**One file. One CPU. One minute.** (中文：**一个文件，一颗 CPU，一分钟。**)
+Single-file PyTorch experiments to understand deep learning algorithms and test your own ideas.
+
+Show a result from the [CPU lab](tinyexp/examples/README.md#cpu-experiments) and link to its Python entry file.
+When quoting a time, give the hardware and count one default run after installation. Give readers a way to test
+an idea: show where to edit the algorithm, what to keep fixed and which result to compare with the baseline.
 
 Use the [English README](README.md) as the source for the [Simplified Chinese README](README.zh-CN.md).
 When you update the English README, update the corresponding Chinese sections in the same change. Keep the section

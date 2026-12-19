@@ -1,26 +1,28 @@
 ---
-title: 单文件 PyTorch 实验
+title: 用 CPU 训练的单文件 PyTorch 实验
 ---
 
 # TinyExp
 
 [English](index.md)
 
-**单文件 PyTorch 实验，从 CPU 对照实验到多卡训练。** 训练一个模型，只改一个条件，看看它学到了什么。
+**一个文件，一颗 CPU，一分钟。**
 
-每个实验都有一个 Python 入口文件，包含运行命令、配置和训练循环。部分实验会复用模型或数据处理代码。
+用单文件 PyTorch 实验理解深度学习算法，快速验证自己的想法。
 
-**[从识别手写数字开始](getting-started.zh-CN.md#install-and-run-mnist)** · [按主题选实验](#browse-by-topic) · [按硬件查找全部实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
+**[用 CPU 从 24 张图重建一只小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md#run-offline-on-cpu)**。安装后按默认配置运行一次，单个 CPU 线程实测约 **10 秒**。打开[这个 Python 文件](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py)，[把高斯点的初始尺寸减半](experiments/3d-vision/gaussian_splat.zh-CN.md#try-your-own-idea)。从新角度看，鸭嘴会更清晰吗？
+
+[按主题选实验](#browse-by-topic) · [按硬件查找全部实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
 
 <a id="用-cpu-离线跑一个实验"></a>
 
 ## 一分钟 CPU 实验室
 
-**[在浏览器里玩 TinyVLM →](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=zh)** 无需登录或安装。能不能只多遮一列像素，就让模型认错形状？
+[从 `dev` 安装](getting-started.zh-CN.md#from-source)后，下面六个实验都能离线训练和评估。DQN 需要 `rl` 依赖组。[实测耗时](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments)为安装后在 Intel Xeon Silver 4314 上用 1 或 2 个线程按默认配置运行一次的时间。实际耗时因机器而异。
+
+**[在浏览器里试试训练好的 TinyVLM](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh)**，无需安装。再遮住一列像素，整句描述和单独问出的颜色、形状还一致吗？
 
 在 Colab [亲手训练 TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb)，或[旋转三维小鸭](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb)。
-
-[从源码安装](getting-started.zh-CN.md#from-source)后，下面六个实验都能离线运行。DQN 需要 `rl` 依赖组。下方时间是安装后按默认配置运行一次的实测值，具体耗时取决于机器。
 
 <div class="grid cards" markdown>
 

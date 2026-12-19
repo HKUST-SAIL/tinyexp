@@ -2,7 +2,9 @@
 
 [By topic](#experiments-by-topic) · [CPU experiments](#cpu-experiments) · [One GPU](#one-gpu) · [ImageNet and distributed training](#imagenet-and-distributed-training)
 
-**Single-file PyTorch experiments, from CPU demos to multi-GPU training.** Start with the entry file for each experiment. Its header lists runnable commands, dependencies and outputs. Some experiments share model or data code.
+**One file. One CPU. One minute.** Single-file PyTorch experiments to understand deep learning algorithms and test your own ideas.
+
+Start with [six offline CPU experiments](#cpu-experiments). [TinyVLM](vision_language/tiny_vlm_exp.py) learned to answer questions about shapes in a 25-second run on two CPU threads after installation. [What if you average its four image features?](../../docs/experiments/vision-language/tiny_vlm.md#try-your-own-idea) Each Python entry file includes the commands, settings and training loop. Some experiments share model or data code.
 
 [Install from source](../../docs/getting-started.md#from-source) for the full collection. Check a configuration without training by adding `mode=help`.
 
@@ -29,13 +31,13 @@ Choose a section by the run you want to reproduce. **CPU checks** on a few shape
 
 ### CPU experiments
 
-These runs train and evaluate on separate examples. The first six work offline after installation. Times cover one run, with a second training run needed for some comparisons.
+The first six experiments train and evaluate offline after installation. Each default run took under a minute on one or two Intel Xeon Silver 4314 threads. Times cover one run, including startup, training and evaluation. Some comparisons need a second run. Later rows include downloads and longer runs.
 
 | Experiment and source | What to compare | Measured run |
 | --- | --- | --- |
 | [CLIP](vision_language/clip_exp.py) | [Seen vs. unseen color–shape pairs](../../docs/experiments/vision-language/clip.md) · [中文](../../docs/experiments/vision-language/clip.zh-CN.md) | 400 FP32 steps, batch 24. Two CPU threads, 8.47 s, 868 MiB RSS. RTX 4080, 6.99 s, 24.0 MiB allocated. |
 | [TinyVLM](vision_language/tiny_vlm_exp.py) | [Try in browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/) · [Swap images](../../docs/experiments/vision-language/tiny_vlm.md) · [中文](../../docs/experiments/vision-language/tiny_vlm.zh-CN.md) · [Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb) | 1,000 FP32 steps, 24 images and 72 questions per step. Two CPU threads, 25.11 s, 898 MiB RSS. |
-| [Gaussian splatting](vision_3d/gaussian_splat_exp.py) | [New views of a duck](../../docs/experiments/3d-vision/gaussian_splat.md) · [中文](../../docs/experiments/3d-vision/gaussian_splat.zh-CN.md) · [Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) | Bundled 48px views, 9.65 s, 883 MiB RSS. [256px on one H100](../../docs/experiments/3d-vision/gaussian_splat.md#higher-quality-on-one-gpu), 68 s excluding startup, 231 MiB allocated. |
+| [Gaussian splatting](vision_3d/gaussian_splat_exp.py) | [New views of a duck](../../docs/experiments/3d-vision/gaussian_splat.md) · [中文](../../docs/experiments/3d-vision/gaussian_splat.zh-CN.md) · [Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) | Bundled 48px views. One CPU thread, 9.65 s, 883 MiB RSS. [256px on one H100](../../docs/experiments/3d-vision/gaussian_splat.md#higher-quality-on-one-gpu), 68 s excluding startup, 231 MiB allocated. |
 | [U-Net](image_understanding/unet_seg_exp.py) | [Boundaries with and without skips](../../docs/experiments/image-understanding/unet_seg.md) · [中文](../../docs/experiments/image-understanding/unet_seg.zh-CN.md) | FP32, batch 8. Shapes on two CPU threads, 300 steps, 17.06 s, 948 MiB RSS. Facades (30 MB) on RTX 4080, 1,500 steps, 28.81 s, 512 MiB sampled process peak. |
 | [Tiny GPT](language_models/tiny_gpt_exp.py) | [8 vs. 64 characters of context](../../docs/experiments/language-models/tiny_gpt.md) · [中文](../../docs/experiments/language-models/tiny_gpt.zh-CN.md) | [Bundled novel](assets/tiny_gpt/alice.txt). Two CPU threads, 35.06 s, 901 MiB RSS. RTX 4080, 21.75 s, 53.4 MiB allocated. |
 | [DQN](reinforcement_learning/dqn_exp.py) | [Balance a pole with and without replay](../../docs/experiments/reinforcement-learning/dqn.md) · [中文](../../docs/experiments/reinforcement-learning/dqn.zh-CN.md) | `tinyexp[rl]`, CartPole-v1. 96,000 steps, 3,000 FP32 updates, batch 32. One CPU thread, 17.87 s, 869 MiB RSS. |

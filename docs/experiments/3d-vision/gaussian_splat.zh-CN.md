@@ -1,6 +1,6 @@
 # 用 CPU 学 3D Gaussian Splatting：24 张图，96 个高斯
 
-[在 Colab 旋转相机](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [查看 304 行 PyTorch 实验](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/gaussian_splat_exp.py)
+[在 Colab 旋转相机](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [查看单文件 PyTorch 训练代码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py)
 
 换个角度看小鸭，直接找一张拍摄位置最近的训练图行不行？下面三列分别是随机初始化、训练 120 步和训练 720 步的场景。相机绕着它们转一圈，留意鸭嘴什么时候露出来，翅膀什么时候被身体挡住。
 
@@ -71,6 +71,14 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp train_cfg.steps=120 exp_
 | --- | ---: | ---: |
 | 2.11.0+cpu | 9.36 秒 | 375 MiB |
 | 2.15.0 | 9.65 秒 | 883 MiB |
+
+<a id="try-your-own-idea"></a>
+
+## 试试自己的想法
+
+**高斯点小一点，鸭嘴会更清晰吗？** [以可编辑方式安装源码](../../getting-started.zh-CN.md#from-source)，打开 `tinyexp/examples/vision_3d/gaussian_splat_exp.py`。在 `GaussianScene.__init__` 里，把 `self.log_scales` 的 `math.log(0.12)` 改成 `math.log(0.06)`。这样只把初始尺寸减半，训练时高斯点仍能变大。在原来的 CPU 训练命令后加上 `exp_name=duck_small`，重新训练。
+
+固定种子 42、96 个高斯点和 720 步训练，四个新视角的 RGB PSNR 从 **22.46 升到 22.81 dB**。这个分数衡量整张图。对比两份 `comparison.png` 第二列的鸭嘴，你能看出好在哪里吗？
 
 ## 把场景带走
 

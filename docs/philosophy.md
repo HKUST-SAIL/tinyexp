@@ -1,5 +1,11 @@
 # Design Philosophy
 
+**One file. One CPU. One minute.** The [starter lab](index.md#one-minute-cpu-lab) helps you understand a deep learning algorithm and test an idea of your own. Read the training loop in one Python entry file, train offline on CPU after installation and inspect a prediction. Some experiments share model or data code.
+
+Why a minute? A short run leaves time to question the result. [Remove Tiny GPT’s position embeddings](experiments/language-models/tiny_gpt.md#try-your-own-idea) and train again. In one run the model became more confident about the `e` in `Alice` but predicted the chapter less accurately. A single word and a whole chapter can tell different stories.
+
+Each time in the lab covers one measured default run. A small experiment helps you decide what to investigate next. Test the idea again on the data and at the scale you care about.
+
 ## Recommended boundary
 
 | Concern | TinyExp provides | The experiment decides |

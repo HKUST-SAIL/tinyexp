@@ -1,5 +1,7 @@
 # Getting started
 
+For a first offline run, [reconstruct a 3D duck on CPU](experiments/3d-vision/gaussian_splat.md#run-offline-on-cpu). This guide goes further: [train a digit classifier](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/mnist_exp.py) twice and compare predictions with and without learning. MNIST downloads on the first run. Allow several minutes for the comparison.
+
 ## Install and run MNIST
 
 Use a fresh Python environment (tested on 3.12) and a writable directory. Choose **one** installation, then [train on one CPU process](#single-process). If you already installed TinyExp for another tutorial, go straight to the training commands.
@@ -23,6 +25,8 @@ python -m pip install -e ".[pytorch]"
 ```
 
 `--depth 1` downloads only the latest `dev` snapshot. Omit it for a full clone, or run `git fetch --unshallow` later to fetch the branch history.
+
+**Testing an idea?** The editable install uses the Python files in your checkout. Run the default first, edit one line and repeat the training command with a new `exp_name` to keep both results. Restore the original line before trying the rest of the tutorial.
 
 You can now [choose an experiment](index.md#browse-by-topic) or continue with MNIST below. For a specific CUDA, ROCm or vendor build, see [environment setup](running-modes.md#common-requirements).
 

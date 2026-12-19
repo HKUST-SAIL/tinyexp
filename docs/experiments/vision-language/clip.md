@@ -56,6 +56,12 @@ At 400 steps, the blue triangle ranked first in both directions in all 32 galler
 2. **Encode each side.** A three-layer convolutional network maps each image to a 32-dimensional vector. Split each caption at the space, look up two learned vectors in an 11-word vocabulary and average them. Together the encoders have 26,016 parameters.
 3. **Match the pairs.** Normalize the vectors and take dot products to get a 24 × 24 matrix. Image `i` matches caption `i`. Divide scores by a temperature of 0.07, compute cross-entropy across rows and columns separately and average the two losses. Both directions learn to rank the diagonal first.
 
+## Try your own idea
+
+**Can training in just one direction teach both kinds of search?** In `clip_exp.py`, change the last line of `contrastive_loss` to `return F.cross_entropy(logits, matches)`. This trains on rows only. Repeat the default CPU run with `exp_name=clip_rows`.
+
+At seed 42 after 400 steps, held-out image-to-text R@1 went from **87.5% to 92.7%**. Even the reverse direction went from **97.9% to 100%**. Try the same comparison with seed 43: the original loss already scored 100% on image-to-text retrieval there.
+
 ## Reload or use one GPU
 
 The first command evaluates `output/clip_exp/last.ckpt`. The next two train and evaluate with CUDA-enabled PyTorch. The `ddp` backend runs in one process here.
