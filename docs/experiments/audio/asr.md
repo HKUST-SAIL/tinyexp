@@ -1,8 +1,8 @@
 # Automatic speech recognition (ASR)
 
-**How many times does the speaker repeat the word in the middle?** Listen to this [YesNo test recording](../../assets/asr-yesno.wav). The speaker says the Hebrew words for “no” and “yes”. We write them as `no` and `yes`.
+**How many times does the speaker repeat the word in the middle?** Listen to this [YesNo test recording](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/asr-yesno.wav). The speaker says the Hebrew words for “no” and “yes”. We write them as `no` and `yes`.
 
-<audio controls preload="none" aria-label="YesNo test recording" src="../../assets/asr-yesno.wav"></audio>
+<audio controls preload="none" aria-label="YesNo test recording" src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/asr-yesno.wav"></audio>
 
 ```text
 Reference             no yes no no no yes yes no

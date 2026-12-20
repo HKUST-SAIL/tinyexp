@@ -1,28 +1,19 @@
-import hashlib
 from pathlib import Path
 
 import pytest
 from PIL import Image, features
 
-from scripts.check_media import LEGACY_SHA256, check_media
+from scripts.check_media import check_media
 
 
-def test_preview_limit_and_legacy_replacement(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    preview = Path("docs/assets/legacy.svg")
-    original = b"<svg/>".ljust(100 * 1024 + 1)
-    monkeypatch.setitem(LEGACY_SHA256, preview.name, hashlib.sha256(original).hexdigest())
+def test_preview_limit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    preview = Path("docs/assets/preview.svg")
     monkeypatch.chdir(tmp_path)
     preview.parent.mkdir(parents=True)
-    preview.write_bytes(original)
+    preview.write_bytes(b"<svg/>".ljust(100 * 1024))
     assert not check_media(preview)
-
-    preview.write_bytes(original[:-1] + b"\n")
+    preview.write_bytes(preview.read_bytes() + b"\n")
     assert "100 KiB" in check_media(preview)
-    preview.write_bytes(original[:-1])
-    assert not check_media(preview)
-    copy = preview.with_name("copy.svg")
-    copy.write_bytes(original)
-    assert "100 KiB" in check_media(copy)
 
 
 @pytest.mark.parametrize("name", ["demo.GIF", "sample.wav", "clip.mp4"])

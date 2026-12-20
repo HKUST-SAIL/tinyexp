@@ -62,9 +62,9 @@ Before launching GPU or Ray jobs (anything beyond `mode=help` or CPU tests), con
 让源码仓库保持轻量，将持续增长的媒体资产、训练数据和模型权重与源码历史解耦。
 
 - New README and tutorial media in Git: only final static PNG, JPEG, SVG or WebP previews up to 100 KiB each,
-  under `docs/assets/`. Reuse files across translations. Do not expand the legacy exceptions in `scripts/check_media.py`.
+  under `docs/assets/`. Reuse files across translations. `scripts/check_media.py` enforces this limit.
 - Store larger images, GIFs, animations, audio, video and datasets in `zengarden/tinyexp-assets`; keep model weights
-  in model repositories. Pin immutable revisions, verify SHA-256 and mirror published animations via
+  in model repositories. Pin immutable revisions, verify SHA-256 and mirror published media via
   `scripts/mirror_docs_media.py`. Never use source history as asset storage.
 - Keep small offline inputs in `tinyexp/examples/assets/` and fixtures in `tests/` (512 KiB per binary).
   Exclude checkpoints, archives and intermediate renders. Follow [Assets and file sizes](CONTRIBUTING.md#assets-and-file-sizes).

@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/experiments/3d-vision/gaussian_splat.zh-CN.md"><img src="docs/assets/gaussian-splat-training.gif" width="604" alt="左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯逐渐还原四个新视角的过程。"></a><br>
+  <a href="docs/experiments/3d-vision/gaussian_splat.zh-CN.md"><img src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-training.webp" width="604" alt="左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯逐渐还原四个新视角的过程。"></a><br>
   左边是四张训练照片。右边，96 个高斯点逐渐画出四个新角度下的小鸭。<br>
   <a href="tinyexp/examples/vision_3d/gaussian_splat_exp.py">读 Python 实验文件</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb">在 Colab 旋转相机</a>
 </p>
@@ -119,19 +119,19 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 - **从奖励到动作**。[用 DQN 训练小车保持杆子直立](docs/experiments/reinforcement-learning/dqn.zh-CN.md)，CPU 实测约 18 秒。图中两辆车从同一起点出发，关闭经验回放的车坚持了 26 步，开启回放的车坚持了 144 步。五个训练种子中，有四个在开启回放后平均得分更高。
 
 <p align="center">
-  <a href="docs/experiments/reinforcement-learning/dqn.zh-CN.md"><img src="docs/assets/readme-dqn.gif" width="520" alt="两辆小车同时出发。关闭回放时，杆子在第 26 步倾倒。开启回放时，小车在第 144 步越过左边界。"></a>
+  <a href="docs/experiments/reinforcement-learning/dqn.zh-CN.md"><img src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/readme-dqn.webp" width="520" alt="两辆小车同时出发。关闭回放时，杆子在第 26 步倾倒。开启回放时，小车在第 144 步越过左边界。"></a>
 </p>
 
 - <a name="image-generation"></a>**从噪声到图像**。[对比 DDPM、Flow Matching 和 MeanFlow](docs/experiments/image-generation/sampling.zh-CN.md)，看看采样从 1,000 步缩到 32 步、5 步和 1 步，画面有什么变化。[在 Colab 直接生成图片](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb)
 
 <p align="center">
-  <a href="docs/experiments/image-generation/sampling.zh-CN.md"><img src="docs/assets/cifar10-cars.png" width="520" alt="从同一批噪声生成 CIFAR-10 汽车，从上到下依次是 DDPM 1,000 步、Flow Matching 32 步、Improved MeanFlow 5 步和 1 步。"></a>
+  <a href="docs/experiments/image-generation/sampling.zh-CN.md"><img src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/cifar10-cars.png" width="520" alt="从同一批噪声生成 CIFAR-10 汽车，从上到下依次是 DDPM 1,000 步、Flow Matching 32 步、Improved MeanFlow 5 步和 1 步。"></a>
 </p>
 
 - <a name="video-generation"></a>**从图像到视频**。[用四段短视频微调 Wan 2.1](docs/experiments/video-generation/wan21.zh-CN.md)。看左上角的训练样例，圆盘一路向右滑。这次实验中，微调后生成的圆盘变小了，却几乎没有向右移动。
 
 <p align="center">
-  <a href="docs/experiments/video-generation/wan21.zh-CN.md"><img src="docs/assets/wan-lora-comparison.gif" width="520" alt="训练样例中的圆盘向右滑动。原始模型和 LoRA 微调 30 步、300 步后生成的圆盘都几乎静止。"></a>
+  <a href="docs/experiments/video-generation/wan21.zh-CN.md"><img src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/wan-lora-comparison.webp" width="520" alt="训练样例中的圆盘向右滑动。原始模型和 LoRA 微调 30 步、300 步后生成的圆盘都几乎静止。"></a>
 </p>
 
 [按主题查找](docs/index.zh-CN.md#browse-by-topic) · [按硬件和耗时选择实验](tinyexp/examples/README.md)

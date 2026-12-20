@@ -73,7 +73,7 @@ python -m tinyexp.examples.image_understanding.unet_seg_exp accelerator_cfg.acce
 
 The experiment uses all 400 images in `train/` and scores all 106 images in `test/`. It resizes both halves to 128 × 128, using nearest-neighbor sampling for the label map. Each label pixel gets the [class ID](https://vision.csi.miamioh.edu/data/CMP-dataset/label_names.txt) of the closest palette color in RGB space. JPEG compression can shift colors at edges and affect boundary scores.
 
-![Both models identify rows of windows but miss many ground-floor shops and pillars between windows.](../../assets/unet-facades.png)
+![Both models identify rows of windows but miss many ground-floor shops and pillars between windows.](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/unet-facades.png)
 
 Both models picked out rows of windows. With skips at seed 42, window IoU reached 53.73% but pillar IoU was only 0.65%. Boundary error fell at both seeds, by much less than on synthetic shapes.
 

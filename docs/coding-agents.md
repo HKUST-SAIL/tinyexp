@@ -17,7 +17,7 @@ python -c "import tinyexp.examples.mnist_exp as m; print(m.__doc__)"
 | Test | What it checks |
 | --- | --- |
 | `tests/examples/test_examples_help_smoke.py` | Checks that the [catalog](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md) links to every experiment, each example handles its listed modes, and commands in run headers, root READMEs, the catalog, `SKILL.md` and `docs/**/*.md` use valid config keys and types. |
-| `test_documentation_assets_are_used` in the same file | Checks local assets and the Pages animation manifest against Markdown and HTML links. Excludes `.tape` sources and preserves older PyPI images. |
+| `test_documentation_assets_are_used` in the same file | Checks local assets and the Pages media manifest against Markdown and HTML links. Excludes `.tape` sources and preserves published PyPI images. |
 | `tests/test_tinyexp_artifacts.py` | Public modules have docstrings. In a fresh process, `import tinyexp` leaves torch, wandb, trackio and swanlab unloaded. |
 
 Invariants the docs rely on:

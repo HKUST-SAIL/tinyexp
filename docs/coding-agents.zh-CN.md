@@ -19,7 +19,7 @@ python -c "import tinyexp.examples.mnist_exp as m; print(m.__doc__)"
 | 测试文件 | 检查内容 |
 | --- | --- |
 | `tests/examples/test_examples_help_smoke.py` | 检查[实验目录](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)是否链接到全部实验、各示例是否处理列出的模式，并校验运行说明、根目录下的各份 README、实验目录、`SKILL.md` 和 `docs/**/*.md` 中命令的配置项名称和值类型。 |
-| 同文件的 `test_documentation_assets_are_used` | 对照 Markdown 和 HTML 链接检查本地资源与 Pages 动画清单，排除 `.tape` 源文件，保留旧版 PyPI 页面使用的图片。 |
+| 同文件的 `test_documentation_assets_are_used` | 对照 Markdown 和 HTML 链接检查本地资源与 Pages 媒体清单，排除 `.tape` 源文件，保留已发布的 PyPI 页面使用的图片。 |
 | `tests/test_tinyexp_artifacts.py` | 公开模块有文档字符串。在新进程中执行 `import tinyexp` 后，torch、wandb、trackio 和 swanlab 仍未加载。 |
 
 维护代码时，请保留文档依赖的几项约定。

@@ -35,7 +35,7 @@ In `output/gaussian_splat_exp/`:
 
 The [bundled data](https://github.com/HKUST-SAIL/tinyexp/tree/dev/tinyexp/examples/assets/gaussian_duck) contains the 24 synthetic 48×48 training images below and the position and orientation of each camera. The trainer never sees the original geometry. Four other images are used only for evaluation.
 
-![All 24 training views of the synthetic duck, including its sides, front and back.](../../assets/gaussian-duck-inputs.png)
+![All 24 training views of the synthetic duck, including its sides, front and back.](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-duck-inputs.png)
 
 The [single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.0/tinyexp/examples/vision_3d/gaussian_splat_exp.py) includes commands, configuration, training, evaluation and PLY export. Read these three parts first:
 
@@ -51,7 +51,7 @@ loss.backward()
 optimizer.step()
 ```
 
-![Four training images on the left, and four fixed test cameras as the scene changes on the right.](../../assets/gaussian-splat-training.gif)
+![Four training images on the left, and four fixed test cameras as the scene changes on the right.](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-training.webp)
 
 Here the cameras stay still and **the model changes**. In the orbit at the top, **the camera moves** and each model stays fixed.
 
@@ -93,7 +93,7 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp mode=render device=cuda 
 
 The high-resolution photos are generated from the scene, not enlarged from the CPU inputs. `scene_cfg.image_size` is a downsampling limit; changing it alone on the bundled dataset cannot add detail. Open `output/duck256_detail/comparison.png` for target, nearest training photo and fitted views, or load `scene.ply` in a splat viewer.
 
-![Four 256px held-out views of the duck: targets, the original CPU fit re-rendered at 256px, and the single-GPU fit.](../../assets/gaussian-splat-duck-gpu.png)
+![Four 256px held-out views of the duck: targets, the original CPU fit re-rendered at 256px, and the single-GPU fit.](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-duck-gpu.png)
 
 The middle row re-renders the original 96-Gaussian CPU checkpoint at 256px. It is not an enlarged PNG. All rows share the same cameras. The foreground column below scores target pixels with alpha above 0.5, so matching the white background cannot hide missing detail on the duck.
 

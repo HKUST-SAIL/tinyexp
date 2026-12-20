@@ -74,7 +74,7 @@ jobs:
       - name: Build documentation
         run: make docs-test
 
-      - name: Mirror verified animations and TinyVLM weights
+      - name: Mirror verified tutorial media and TinyVLM weights
         run: python scripts/mirror_docs_media.py
 
       - name: Upload Pages artifact

@@ -10,7 +10,7 @@
 
 | iMF 一步 | iMF 五步 | 流匹配 32 步 |
 | --- | --- | --- |
-| ![一步生成的图片](../../assets/meanflow-cifar10-1step-cfg425.png)<br>计算 1 次，0.29 秒 | ![五步生成的图片](../../assets/meanflow-cifar10-5step-cfg425.png)<br>计算 5 次，0.25 秒 | ![流匹配 32 步生成的图片](../../assets/flow-matching-cifar10-32step-cfg425.png)<br>计算 64 次，0.45 秒 |
+| ![一步生成的图片](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/meanflow-cifar10-1step-cfg425.png)<br>计算 1 次，0.29 秒 | ![五步生成的图片](../../assets/meanflow-cifar10-5step-cfg425.png)<br>计算 5 次，0.25 秒 | ![流匹配 32 步生成的图片](../../assets/flow-matching-cifar10-32step-cfg425.png)<br>计算 64 次，0.45 秒 |
 
 三组都使用最终的指数移动平均权重（EMA）、种子 42 和引导强度 4.25，按数据集顺序每类展示四张图。比较前两列的飞机和卡车。初始噪声相同，五步生成的轮廓更清楚，杂色也更少。
 

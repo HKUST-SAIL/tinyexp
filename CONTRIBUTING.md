@@ -57,17 +57,14 @@ Choose storage by purpose before adding a file. The same rules apply to new file
 
 `make check` runs the same media policy as the commit hook. To check just media, run
 `uv run pre-commit run check-media --all-files`. The general limits are 512 KiB per binary and 2,000 KiB per file.
-Previously published media are exempt from the stricter limits only at the exact path and SHA-256 listed in
-[`scripts/check_media.py`](scripts/check_media.py). Remove entries as files migrate; do not add new exceptions.
-Keep `task-gallery.svg` and `gaussian-splat-duck.png` available at their existing Pages URLs for older PyPI releases.
 
-For tutorial animations, upload the final lossless WebP under `docs/` in `tinyexp-assets`. Use its full
-commit-pinned `resolve` URL in both translations and add the URL and SHA-256 to `ANIMATIONS` in
-[`scripts/mirror_docs_media.py`](scripts/mirror_docs_media.py). Use a unique filename for each animation.
-GitHub and the local preview load the remote image. Pages runs the script after `make docs-test` to serve
-verified copies from its own `assets/` directory. Run `python scripts/mirror_docs_media.py` after the build
-to reproduce this step locally. Pages also mirrors the original GIFs from `legacy/docs/` in `tinyexp-assets`
-so their published URLs work independently of the source repository's Git history.
+Upload full-size figures, audio and lossless WebP animations under `docs/` in `tinyexp-assets` with unique
+filenames. Use the full commit-pinned `resolve` URL in both translations and add the URL and SHA-256 to `MEDIA`
+in [`scripts/mirror_docs_media.py`](scripts/mirror_docs_media.py). GitHub and local previews load the remote files.
+After `make docs-test`, run `python scripts/mirror_docs_media.py` to reproduce the Pages build. It verifies
+downloads and serves them from `assets/`, including the original GIFs and gallery in `LEGACY`.
+Keep `task-gallery.svg`, `gaussian-splat-duck.png` and `gaussian-splat-training.gif` at their existing Pages
+URLs for published PyPI releases.
 
 The [TinyVLM playground](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/) is a static page in
 `docs/play/tiny-vlm/`. Preview it at `/play/tiny-vlm/` with `make docs`. The worker verifies the model in

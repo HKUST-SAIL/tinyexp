@@ -29,7 +29,7 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 
 这是全部 24 张训练图，每张 48×48 像素。[安装包](https://github.com/HKUST-SAIL/tinyexp/tree/dev/tinyexp/examples/assets/gaussian_duck)还给出了拍摄每张图时相机的位置、朝向和视场角。小鸭是合成场景，但训练器拿不到原始几何。另有四张测试图，只用于评估，不参与参数更新。
 
-![全部 24 张训练图，包含正面、侧面和背面。](../../assets/gaussian-duck-inputs.png)
+![全部 24 张训练图，包含正面、侧面和背面。](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-duck-inputs.png)
 
 从这三个地方读代码：
 
@@ -45,7 +45,7 @@ loss.backward()
 optimizer.step()
 ```
 
-![相机固定时，右侧四个未见视角的渲染结果随训练逐渐成形。](../../assets/gaussian-splat-training.gif)
+![相机固定时，右侧四个未见视角的渲染结果随训练逐渐成形。](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-training.webp)
 
 两段动画分别改变了一个条件：开头固定模型、转动相机；这里固定相机、更新模型。
 
@@ -121,7 +121,7 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp mode=render device=cuda 
 
 打开 `output/duck256_detail/comparison.png` 对比目标图、最近的训练照片和重建结果。也可以在查看器中打开 `scene.ply`。
 
-![四个测试视角下的目标图、CPU 模型重新渲染的图片和单卡训练结果](../../assets/gaussian-splat-duck-gpu.png)
+![四个测试视角下的目标图、CPU 模型重新渲染的图片和单卡训练结果](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-duck-gpu.png)
 
 中间一行用原来 96 个高斯的 CPU 检查点重新渲染到 256 × 256。为了看清小鸭本身的重建质量，表中还单独统计了目标图中透明度通道值大于 0.5 的前景像素，排除大片白色背景的影响。
 

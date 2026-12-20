@@ -2,13 +2,13 @@
 
 **Can you hear the word over the sound of washing dishes?** Both clips use the same recording. Try the noisy version first.
 
-[With background noise](../../assets/speech-yes-dishes.wav)
+[With background noise](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/speech-yes-dishes.wav)
 
-<audio controls preload="none" aria-label="Command with background noise" src="../../assets/speech-yes-dishes.wav"></audio>
+<audio controls preload="none" aria-label="Command with background noise" src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/speech-yes-dishes.wav"></audio>
 
-[Original recording](../../assets/speech-yes.wav)
+[Original recording](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/speech-yes.wav)
 
-<audio controls preload="none" aria-label="Original command" src="../../assets/speech-yes.wav"></audio>
+<audio controls preload="none" aria-label="Original command" src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/speech-yes.wav"></audio>
 
 The speaker said `yes`. A model trained on the original recordings heard `go` in the first clip and `yes` in the second. Another model trained with five background sounds, including a running tap and an exercise bike, got both right. **Neither model heard the dishwashing recording during training.**
 

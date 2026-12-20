@@ -19,8 +19,6 @@ repos:
         name: Check binary files (512 KiB)
         types: [file, binary]
         args: ['--maxkb=512', '--enforce-all']
-        # check-media pins the only two oversized binaries by digest.
-        exclude: ^docs/assets/(cifar10-sampling\.png|gaussian-splat-training\.gif)$
       - id: check-case-conflict
       - id: check-merge-conflict
       - id: check-toml

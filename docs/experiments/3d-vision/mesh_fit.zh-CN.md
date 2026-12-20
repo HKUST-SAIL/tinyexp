@@ -24,7 +24,7 @@ OMP_NUM_THREADS=2 python -m tinyexp.examples.vision_3d.mesh_fit_exp
 
 ## 和完整的 PyTorch3D 教程对比
 
-![两个视角下的真实模型、默认 CPU 结果和使用 20 个视角的完整实验结果](../../assets/mesh-fit-full-comparison.png)
+![两个视角下的真实模型、默认 CPU 结果和使用 20 个视角的完整实验结果](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/mesh-fit-full-comparison.png)
 
 每行从左到右依次是目标、上面的 CPU 实验结果，以及按 [PyTorch3D 教程](https://pytorch3d.org/tutorials/fit_textured_mesh)使用 20 个视角的 TinyExp 结果。
 

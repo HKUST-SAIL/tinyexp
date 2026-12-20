@@ -75,7 +75,7 @@ python -m tinyexp.examples.image_understanding.unet_seg_exp accelerator_cfg.acce
 
 按原划分用 `train/` 的 400 张图训练，在 `test/` 的 106 张图上评分。两半都缩到 128 × 128。标注用最近邻缩放，再按 RGB 距离匹配调色板中最近的颜色，得到[类别编号](https://vision.csi.miamioh.edu/data/CMP-dataset/label_names.txt)。JPEG 压缩会改变边缘颜色，边界评分也会受影响。
 
-![两组都能辨认成排的窗户，但仍然漏掉了底层店铺和窗间立柱](../../assets/unet-facades.png)
+![两组都能辨认成排的窗户，但仍然漏掉了底层店铺和窗间立柱](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/unet-facades.png)
 
 两组都找到了成排的窗户。图中开启跳跃连接后，窗户 IoU 达到 53.73%，立柱却只有 0.65%。两个种子的整体边界错误率都有所下降，改善幅度比合成图形小。
 

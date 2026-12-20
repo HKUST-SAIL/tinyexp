@@ -2,13 +2,13 @@
 
 **听写全对，两段声音就一样吗？** 下面两段合成语音读的是同一句 `no yes no no no yes yes no`。注意听中间连续三个 `no` 的音色。
 
-[A · 直接生成波形](../../assets/tts-zero-phase.wav)
+[A · 直接生成波形](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tts-zero-phase.wav)
 
-<audio controls preload="none" aria-label="零相位合成语音" src="../../assets/tts-zero-phase.wav"></audio>
+<audio controls preload="none" aria-label="零相位合成语音" src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tts-zero-phase.wav"></audio>
 
-[B · 迭代恢复相位](../../assets/tts-speech.wav)
+[B · 迭代恢复相位](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tts-speech.wav)
 
-<audio controls preload="none" aria-label="恢复相位后的合成语音" src="../../assets/tts-speech.wav"></audio>
+<audio controls preload="none" aria-label="恢复相位后的合成语音" src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tts-speech.wav"></audio>
 
 [上一节的语音识别模型（ASR）](asr.zh-CN.md)把两段都听写对了。这里把任务反过来：**语音合成（Text-to-Speech，TTS）** 从文字生成语音。两段使用同一个模型预测的频谱，音量按均方根匹配，区别在于怎样把频谱还原成波形。
 
@@ -35,7 +35,7 @@ python -m tinyexp.examples.audio.tts_exp mode=eval 'text="yes no no yes"'
 
 模型把每个词和左右相邻词一起编码，预测 56 帧对数幅度谱，每帧相隔 10 毫秒。**幅度**描述各频率的强弱，**相位**决定这些振动如何叠加。同一时刻会落在多个重叠的分析窗口里，如果所有相位都设为零，窗口之间就可能互相抵消。
 
-![从上到下是模型预测的幅度谱、零相位波形的幅度谱和迭代 32 次后的幅度谱。第三行比第二行保留了更多第一行的亮纹。](../../assets/tts-spectrogram.png)
+![从上到下是模型预测的幅度谱、零相位波形的幅度谱和迭代 32 次后的幅度谱。第三行比第二行保留了更多第一行的亮纹。](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tts-spectrogram.png)
 
 图中从左到右是时间，从下到上是频率。第一行是模型的预测。第二行是把 A 重新变回频谱的结果。看第二个词 `yes`，中间的亮纹淡了很多。**Griffin–Lim** 每轮从当前波形重新估计相位，配回模型预测的幅度，再生成波形。第三行是 B 迭代 32 次后的结果。
 

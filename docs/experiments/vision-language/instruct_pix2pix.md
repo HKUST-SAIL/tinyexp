@@ -17,7 +17,7 @@ python -m tinyexp.examples.vision_language.instruct_pix2pix_lora_exp mode=compar
 
 Open `output/instruct_pix2pix_lora_exp/comparison.png`: **original | pretrained edit | LoRA edit | target**. Each photo appears twice (black and white, then sepia), with the same seed for every edit. The 80-step demo used 5.39 GiB of peak allocated GPU memory for training on an H20.
 
-![Coffee and cat photos: original, pretrained edit, LoRA edit after 80 updates, and target.](../../assets/instruct-pix2pix-photo-edits.jpg)
+![Coffee and cat photos: original, pretrained edit, LoRA edit after 80 updates, and target.](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/instruct-pix2pix-photo-edits.jpg)
 
 The first run downloads the [pretrained editor](https://huggingface.co/timbrooks/instruct-pix2pix); the four pairs are bundled. To try the base model alone, run just `mode=baseline` and open `baseline.png`.
 

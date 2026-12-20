@@ -22,7 +22,7 @@ import pytest
 from hydra import compose, initialize
 from hydra.core.config_store import ConfigStore
 
-from scripts.mirror_docs_media import ANIMATIONS, HUB
+from scripts.mirror_docs_media import HUB, LEGACY, MEDIA
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES_DIR = PROJECT_ROOT / "tinyexp" / "examples"
@@ -179,15 +179,16 @@ def test_example_catalog_links_to_all_experiments() -> None:
 
 def test_documentation_assets_are_used() -> None:
     assets = PROJECT_ROOT / "docs" / "assets"
-    animations = set()
+    remote = set()
     # Published PyPI descriptions still load these URLs even if current docs stop linking to them.
-    referenced = {assets / "task-gallery.svg", assets / "gaussian-splat-duck.png"}
+    pages = {"task-gallery.svg", "gaussian-splat-duck.png", "gaussian-splat-training.gif"}
+    referenced = set()
     for page in USER_DOCS:
         for link in re.findall(r"""(?:\]\(|(?:src|href)=["'])([^\s"')?#]+)""", page.read_text()):
             if link.startswith(HUB) and "/docs/" in link:
-                animations.add(link)
+                remote.add(link)
             elif link.startswith("https://hkust-sail.github.io/tinyexp/assets/"):
-                referenced.add(assets / link.split("/assets/", 1)[1])
+                pages.add(link.split("/assets/", 1)[1])
             elif "assets/" in link and "://" not in link:
                 target = (page.parent / link).resolve()
                 if assets in target.parents:
@@ -198,8 +199,11 @@ def test_documentation_assets_are_used() -> None:
         for path in assets.rglob("*")
         if path.is_file() and path.suffix != ".tape" and not path.name.startswith(".")
     }
-    assert published == referenced
-    assert animations == set(ANIMATIONS)
+    assert remote == set(MEDIA)
+    mirrored = {url.rsplit("/", 1)[1] for url in (*MEDIA, *LEGACY)}
+    assert len(mirrored) == len(MEDIA) + len(LEGACY)
+    assert not mirrored.intersection(path.name for path in published)
+    assert published == referenced | {assets / name for name in pages - mirrored}
 
 
 def test_user_docs_contain_checked_commands() -> None:

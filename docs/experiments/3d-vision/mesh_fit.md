@@ -24,7 +24,7 @@ The first run downloads the cow. Open **`output/mesh_fit_exp/comparison.png`** t
 
 ## Full tutorial comparison
 
-![Two views, each showing the target cow, default CPU fit and full 20-view TinyExp fit from left to right.](../../assets/mesh-fit-full-comparison.png)
+![Two views, each showing the target cow, default CPU fit and full 20-view TinyExp fit from left to right.](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/mesh-fit-full-comparison.png)
 
 From left to right, each row shows the target, the CPU result above and a 20-view fit following the [PyTorch3D tutorial](https://pytorch3d.org/tutorials/fit_textured_mesh).
 

@@ -6,7 +6,7 @@ In Colab, select **Runtime > Run all**. Keep the seed fixed and change the numbe
 
 **The cleanest comparison is on the right.** Both columns use the same Improved MeanFlow (iMF) weights and starting noise. In one step, the airplanes have recognizable silhouettes but speckled backgrounds. In five, the wings and sky separate more clearly. On the left, DDPM and Flow Matching use the same U-Net architecture but learn different targets.
 
-![All 40 samples per setting: DDPM, Flow Matching, then five-step and one-step Improved MeanFlow.](../../assets/cifar10-sampling.png)
+![All 40 samples per setting: DDPM, Flow Matching, then five-step and one-step Improved MeanFlow.](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/cifar10-sampling.png)
 
 Each row shows four 32×32 samples per setting for one class, enlarged without smoothing. We retrained all three models and included every sample from each 40-image batch. All four samplers started from the same noise tensor. DDPM also draws noise during the reverse process.
 

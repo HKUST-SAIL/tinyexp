@@ -1,8 +1,8 @@
 # 自动语音识别（ASR）
 
-**中间那个词连说了几次？** 先听这段 [YesNo 测试录音](../../assets/asr-yesno.wav)。说话人用希伯来语说“否”和“是”，分别记作 `no` 和 `yes`。
+**中间那个词连说了几次？** 先听这段 [YesNo 测试录音](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/asr-yesno.wav)。说话人用希伯来语说“否”和“是”，分别记作 `no` 和 `yes`。
 
-<audio controls preload="none" aria-label="YesNo 测试录音" src="../../assets/asr-yesno.wav"></audio>
+<audio controls preload="none" aria-label="YesNo 测试录音" src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/asr-yesno.wav"></audio>
 
 ```text
 人工转写       no yes no no no yes yes no

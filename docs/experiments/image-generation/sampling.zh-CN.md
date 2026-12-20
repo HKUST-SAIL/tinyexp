@@ -6,7 +6,7 @@
 
 先看最右边的两列。**同一份 Improved MeanFlow（iMF）权重，从同一批噪声出发，只改变采样步数。** 一步已经能看出飞机的轮廓，但天空里还有不少杂色。多走四步，机翼和背景分得更开。再看最下面一行，卡车的车身也更容易辨认。
 
-![从左到右是 DDPM 1,000 步、Flow Matching 32 步、iMF 5 步和 1 步，每组每类四张。](../../assets/cifar10-sampling.png)
+![从左到右是 DDPM 1,000 步、Flow Matching 32 步、iMF 5 步和 1 步，每组每类四张。](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/cifar10-sampling.png)
 
 我们重新训练了三个模型，图中是本轮四组采样的全部 160 张图片。每行对应一个类别，每组四张，原图为 32×32 像素，放大时没有平滑处理。已核对四组的初始噪声张量完全相同。DDPM 在后续去噪时还会引入随机噪声。
 

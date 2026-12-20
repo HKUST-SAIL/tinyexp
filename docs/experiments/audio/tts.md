@@ -2,13 +2,13 @@
 
 **If both transcripts are perfect, do the voices sound the same?** Both clips say `no yes no no no yes yes no`. Listen for the three repetitions of `no` in the middle.
 
-[A · Direct reconstruction](../../assets/tts-zero-phase.wav)
+[A · Direct reconstruction](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tts-zero-phase.wav)
 
-<audio controls preload="none" aria-label="Speech synthesized with zero phase" src="../../assets/tts-zero-phase.wav"></audio>
+<audio controls preload="none" aria-label="Speech synthesized with zero phase" src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tts-zero-phase.wav"></audio>
 
-[B · Iterative phase recovery](../../assets/tts-speech.wav)
+[B · Iterative phase recovery](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tts-speech.wav)
 
-<audio controls preload="none" aria-label="Speech synthesized after phase recovery" src="../../assets/tts-speech.wav"></audio>
+<audio controls preload="none" aria-label="Speech synthesized after phase recovery" src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tts-speech.wav"></audio>
 
 The [speech recognizer (ASR)](asr.md) transcribed both clips correctly. **Text-to-speech (TTS)** reverses that task: it generates speech from text. Both clips use the same predicted spectrogram and have matching RMS levels. What changes is how we turn that spectrogram into a waveform.
 
@@ -35,7 +35,7 @@ The [experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples
 
 The model encodes each word with its immediate neighbors and predicts 56 frames of log magnitude spaced 10 ms apart. **Magnitude** describes the strength of each frequency. **Phase** determines how those vibrations add up. Multiple overlapping windows cover the same instant. If we set every phase to zero, contributions from different windows can cancel out.
 
-![Predicted magnitude, magnitude after zero-phase reconstruction and magnitude after 32 iterations. The bottom row preserves more of the bright bands in the top row.](../../assets/tts-spectrogram.png)
+![Predicted magnitude, magnitude after zero-phase reconstruction and magnitude after 32 iterations. The bottom row preserves more of the bright bands in the top row.](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tts-spectrogram.png)
 
 Time runs left to right and frequency increases upward. The top row is the prediction. The middle row shows what we get when we analyze clip A. Look at the second word, `yes`: several bright bands have faded. **Griffin–Lim** takes the phase from the current waveform, combines it with the predicted magnitude and reconstructs a new waveform. The bottom row shows clip B after 32 iterations.
 

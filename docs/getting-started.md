@@ -80,7 +80,7 @@ The two [single-process runs](#single-process) used two CPU cores and excluded d
 
 ## Run and inspect an experiment
 
-![A terminal session shows the MNIST configuration before and after a batch-size override](assets/tinyexp-demo-short.min.gif)
+![A terminal session shows the MNIST configuration before and after a batch-size override](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tinyexp-demo-short.webp)
 
 These examples use `launcher=mp` for one CPU training process. To try a different batch size, run the second command instead of the first:
 

@@ -100,7 +100,7 @@ python -m tinyexp.examples.mnist_exp optimizer_cfg.lr_per_img=0.0 exp_name=mnist
 
 ## 查看配置、修改批量和加载模型
 
-![终端中对比修改每批图片数量前后的 MNIST 配置](assets/tinyexp-demo-short.min.gif)
+![终端中对比修改每批图片数量前后的 MNIST 配置](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tinyexp-demo-short.webp)
 
 TinyExp 用 Hydra 的 `key=value` 写法修改配置。比如想让模型每次读 16 张图片，训练时选下面第二条命令。两条都用一个 CPU 进程。
 

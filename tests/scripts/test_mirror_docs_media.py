@@ -21,8 +21,13 @@ def test_mirror_verifies_downloads_and_preserves_old_urls(tmp_path: Path, monkey
     page = tmp_path / "experiments" / "demo" / "index.html"
     page.parent.mkdir(parents=True)
     url = media.WEBP + "demo.webp"
-    page.write_text(f'<img src="{url}"><a href="{url}">Source</a>')
-    monkeypatch.setattr(media, "ANIMATIONS", {url: hashlib.sha256(b"webp").hexdigest()})
+    audio = media.WEBP + "clip.wav"
+    page.write_text(
+        f'<img src="{url}"><a href="{url}">Source</a><audio src="{audio}"></audio><a href="{audio}">Listen</a>'
+    )
+    monkeypatch.setattr(
+        media, "MEDIA", {url: hashlib.sha256(b"webp").hexdigest(), audio: hashlib.sha256(b"wav").hexdigest()}
+    )
     monkeypatch.setattr(media, "LEGACY", {media.OLD + "demo.gif": hashlib.sha256(b"gif").hexdigest()})
     monkeypatch.setattr(media, "urlopen", lambda url, timeout: BytesIO(b"corrupted"))
 
@@ -36,4 +41,8 @@ def test_mirror_verifies_downloads_and_preserves_old_urls(tmp_path: Path, monkey
     assert (assets / "demo.webp").read_bytes() == b"webp"
     assert (assets / "demo.gif").read_bytes() == b"gif"
     assert (lab / "model.safetensors").read_bytes() == b"safetensors"
-    assert page.read_text() == f'<img src="../../assets/demo.webp"><a href="{url}">Source</a>'
+    assert (assets / "clip.wav").read_bytes() == b"wav"
+    assert page.read_text() == (
+        f'<img src="../../assets/demo.webp"><a href="{url}">Source</a>'
+        '<audio src="../../assets/clip.wav"></audio><a href="../../assets/clip.wav">Listen</a>'
+    )
