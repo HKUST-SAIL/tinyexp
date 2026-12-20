@@ -24,7 +24,7 @@
 <p align="center">
   <a href="docs/experiments/3d-vision/gaussian_splat.zh-CN.md"><img src="docs/assets/gaussian-splat-training.gif" width="604" alt="左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯逐渐还原四个新视角的过程。"></a><br>
   左边是四张训练照片。右边，96 个高斯点逐渐画出四个新角度下的小鸭。<br>
-  <a href="tinyexp/examples/vision_3d/gaussian_splat_exp.py">读 Python 实验文件</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb">在 Colab 旋转相机</a>
+  <a href="tinyexp/examples/vision_3d/gaussian_splat_exp.py">读 Python 实验文件</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb">在 Colab 旋转相机</a>
 </p>
 
 ## 一分钟 CPU 实验室
@@ -40,7 +40,7 @@
 | [TinyVLM](tinyexp/examples/vision_language/tiny_vlm_exp.py) | [打乱图片，回答会变吗？](docs/experiments/vision-language/tiny_vlm.zh-CN.md) | 25 秒 |
 | [Tiny GPT](tinyexp/examples/language_models/tiny_gpt_exp.py) | [分别给出 8 和 64 个字符的前文，预测 `Alic` 后的字母。](docs/experiments/language-models/tiny_gpt.zh-CN.md) | 35 秒 |
 
-从 `dev` 安装后，六个实验都能离线训练和评估。DQN 需安装 `rl` 依赖组。[实测耗时](tinyexp/examples/README.md#cpu-experiments)为在 Intel Xeon Silver 4314 上按默认配置运行一次的时间，不含第二次对照实验。实际耗时因机器而异。
+从 PyPI 安装后，六个实验都能离线训练和评估。要运行 DQN，把下方命令中的 `tinyexp[pytorch]` 换成 `tinyexp[rl]`。[实测耗时](tinyexp/examples/README.md#cpu-experiments)为在 Intel Xeon Silver 4314 上按默认配置运行一次的时间，不含第二次对照实验。实际耗时因机器而异。
 
 <a name="用两个-cpu-示例快速上手"></a>
 
@@ -50,10 +50,11 @@
 
 ### 在 CPU 上重建一只 3D 小鸭
 
-安装 Git 后，在全新的 Python 环境中运行下面两条命令，推荐 Python 3.12。安装包已包含 24 张训练照片和对应的相机位姿。
+准备一个独立的 Python 环境（实测 Python 3.12）。在 Linux 或 Windows 上，第一条命令安装 CPU 版 PyTorch，避免下载 GPU 依赖。**使用 macOS 或已安装兼容的 PyTorch 和 TorchVision 时，跳过第一条命令。** 安装包已包含 24 张训练照片和对应的相机位姿。
 
 ```bash
-python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install "tinyexp[pytorch]==0.3.0"
 python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 ```
 
@@ -65,13 +66,13 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 
 **颜色和形状都答对了，描述整张图时却会答错吗？** [试试一列像素挑战](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh)，再遮住一列像素，观察三个答案。浏览器在本机运行一个已训练好的模型，约有 13 万个参数，无需登录或安装。
 
-沿用上面安装的 `dev` 版本，自己从零训练一个模型。TinyVLM 在本地画图生成数据。PyPI 上的 0.2.3 版本尚未包含这个实验。
+沿用上面的安装环境，从零训练 TinyVLM。实验在本地画图生成数据。
 
 ```bash
 python -m tinyexp.examples.vision_language.tiny_vlm_exp
 ```
 
-对比终端中的 `held out | matched` 和 `held out | shuffled`。[一次实测](docs/experiments/vision-language/tiny_vlm.zh-CN.md)中，192 张测试图里的颜色和形状组合都没在训练中出现过。打乱图片、仍按原答案评分，完整描述准确率从 86.5% 降到 4.2%。打开 `output/tiny_vlm_exp/predictions.png` 查看回答，或[在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb)。
+对比终端中的 `held out | matched` 和 `held out | shuffled`。[一次实测](docs/experiments/vision-language/tiny_vlm.zh-CN.md)中，192 张测试图里的颜色和形状组合都没在训练中出现过。打乱图片、仍按原答案评分，完整描述准确率从 86.5% 降到 4.2%。打开 `output/tiny_vlm_exp/predictions.png` 查看回答，或[在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb)。
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="cpu-quickstart"></a><a name="cpu-快速开始"></a><a name="try-mnist-on-cpu"></a><a name="在-cpu-上试跑-mnist"></a><a name="用-mnist-识别手写数字"></a><a name="第一个实验识别手写数字"></a><a name="改一个参数"></a>
 
@@ -107,7 +108,7 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 
 - <a name="image-classification"></a><a name="self-supervised-learning"></a>**从图像分类到像素分割**。先[用 ResNet 分类几何图形](docs/getting-started.zh-CN.md#try-resnet-50-without-imagenet)，再[关闭 U-Net 的跳跃连接](docs/experiments/image-understanding/unet_seg.zh-CN.md)，看看模型还能否分清 3 像素宽的细条。
 - <a name="image-editing"></a>**视觉与语言**。训练时没见过蓝色三角形，[CLIP 能找到它吗](docs/experiments/vision-language/clip.zh-CN.md)？[TinyVLM 能描述它吗](docs/experiments/vision-language/tiny_vlm.zh-CN.md)？接下来试试[用一句话修改照片](docs/experiments/vision-language/instruct_pix2pix.zh-CN.md)。
-- <a name="language-model-pretraining"></a><a name="language-model-fine-tuning-and-alignment"></a>**从续写到算术**。先[用《爱丽丝梦游仙境》训练 Tiny GPT](docs/experiments/language-models/tiny_gpt.zh-CN.md)，再[在 Colab 修改 MiniMind 的奖励](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)。[实测中](docs/experiments/language-models/minimind_arithmetic.zh-CN.md#arithmetic-benchmark)，监督微调后的 MiniMind 每次都只回答一个整数，128 道加法却只算对了 20 道。接着用 PPO 或 GRPO 训练，都能答对 33 道。给它一个计算器，[它知道何时继续算、何时停下来回答吗](docs/experiments/language-models/minimind_agent.zh-CN.md)？
+- <a name="language-model-pretraining"></a><a name="language-model-fine-tuning-and-alignment"></a>**从续写到算术**。先[用《爱丽丝梦游仙境》训练 Tiny GPT](docs/experiments/language-models/tiny_gpt.zh-CN.md)，再[在 Colab 修改 MiniMind 的奖励](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/minimind_arithmetic.ipynb)。[实测中](docs/experiments/language-models/minimind_arithmetic.zh-CN.md#arithmetic-benchmark)，监督微调后的 MiniMind 每次都只回答一个整数，128 道加法却只算对了 20 道。接着用 PPO 或 GRPO 训练，都能答对 33 道。给它一个计算器，[它知道何时继续算、何时停下来回答吗](docs/experiments/language-models/minimind_agent.zh-CN.md)？
 
 <p align="center">
   <a href="docs/experiments/language-models/minimind_arithmetic.zh-CN.md#arithmetic-benchmark"><img src="docs/assets/minimind-arithmetic.png" width="520" alt="MiniMind 的提升主要来自不进位的加法。PPO 和 GRPO 都算对了 128 道题中的 33 道。"></a>

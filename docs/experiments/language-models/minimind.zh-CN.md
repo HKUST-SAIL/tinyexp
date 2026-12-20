@@ -12,10 +12,10 @@
 
 ## 先用 CPU 问三个问题
 
-首次运行下载两份公开权重，合计约 275 MB。无需训练或下载奖励模型。pip 安装的 wheel 不含 `scripts/`，请先克隆 `dev` 分支，在仓库根目录新建 Python 3.12 虚拟环境。下文命令都在这里运行。本地 MiniMind 固定使用 Transformers 4.57.6，不要与 Wan 或 Colab 共用环境。
+首次运行下载两份公开权重，合计约 275 MB。无需训练或下载奖励模型。pip 安装的 wheel 不含 `scripts/`，请先克隆 `v0.3.0` 标签对应的源码，在仓库根目录新建 Python 3.12 虚拟环境。下文命令都在这里运行。本地 MiniMind 固定使用 Transformers 4.57.6，不要与 Wan 或 Colab 共用环境。
 
 ```bash
-git clone --branch dev https://github.com/HKUST-SAIL/tinyexp.git
+git clone --depth 1 --branch v0.3.0 https://github.com/HKUST-SAIL/tinyexp.git
 cd tinyexp
 python3.12 -m venv ~/.venvs/tinyexp-minimind
 source ~/.venvs/tinyexp-minimind/bin/activate

@@ -53,8 +53,8 @@ preserve optional packages when syncing the core environment. Selecting an accel
 or `uv sync` uses the locked PyPI build. On Apple Silicon with Python 3.10–3.14, that build requires macOS 14 or newer.
 
 After a source installation, run `source .venv/bin/activate` or use `.venv/bin/python` for the commands below.
-The ResNet commands use the [source checkout](getting-started.md#from-source). In the 0.2.3 release, omit
-`image_understanding.` from the module name or `image_understanding/` from the file path.
+The ResNet module path is the same in TinyExp 0.3.0 and the [source checkout](getting-started.md#from-source).
+For commands that reference files in the repository, run from the checkout root.
 
 Check the active environment before launching:
 

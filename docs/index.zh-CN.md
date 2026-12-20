@@ -18,11 +18,11 @@ title: 用 CPU 训练的单文件 PyTorch 实验
 
 ## 一分钟 CPU 实验室
 
-[从 `dev` 安装](getting-started.zh-CN.md#from-source)后，下面六个实验都能离线训练和评估。DQN 需要 `rl` 依赖组。[实测耗时](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments)为安装后在 Intel Xeon Silver 4314 上用 1 或 2 个线程按默认配置运行一次的时间。实际耗时因机器而异。
+[从 PyPI 安装 TinyExp 0.3.0](getting-started.zh-CN.md#from-pypi)后，下面六个实验都能离线训练和评估。DQN 需要 `rl` 依赖组。[实测耗时](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments)为安装后在 Intel Xeon Silver 4314 上用 1 或 2 个线程按默认配置运行一次的时间。实际耗时因机器而异。
 
 **[在浏览器里试试训练好的 TinyVLM](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh)**，无需安装。再遮住一列像素，整句描述和单独问出的颜色、形状还一致吗？
 
-在 Colab [亲手训练 TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb)，或[旋转三维小鸭](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb)。
+在 Colab [亲手训练 TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb)，或[旋转三维小鸭](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb)。
 
 <div class="grid cards" markdown>
 

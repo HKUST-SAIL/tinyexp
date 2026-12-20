@@ -6,10 +6,10 @@
 
 ## Watch the cart lose its balance
 
-Run these commands from the [source checkout](../../getting-started.md#from-source). The `rl` extra includes PyTorch and Gymnasium. Once installed, the experiment runs offline on CPU without a display or a dataset.
+For a fresh environment, see the [CPU installation guide](../../getting-started.md#from-pypi). The `rl` extra includes PyTorch and Gymnasium. Once installed, the experiment runs offline on CPU without a display or a dataset.
 
 ```bash
-python -m pip install -e ".[rl]"
+python -m pip install "tinyexp[rl]==0.3.0"
 python -m tinyexp.examples.reinforcement_learning.dqn_exp
 ```
 
@@ -56,6 +56,8 @@ Suppose the cart pushes left and the next state has estimates of 8 and 10. The m
 A copy of the model called the **target network** supplies the next-state estimates. It gets fresh weights every 25 updates. Try `train_cfg.target_interval=1 exp_name=sync_each_update` to refresh the copy after every update and compare the return curves.
 
 ## Try your own idea
+
+[Install the editable source](../../getting-started.md#from-source) before changing the code.
 
 **What if one transition can appear twice in a batch?** In `Exp.train` in `dqn_exp.py`, change `replace=False` to `replace=True` in `sample.choice`. Keep replay on and repeat the default CPU training command with `exp_name=dqn_replace`.
 

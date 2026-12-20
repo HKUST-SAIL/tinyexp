@@ -6,12 +6,10 @@
 
 ## Run offline
 
-PyPI 0.2.3 predates this experiment. Install from source in a Python environment (tested on 3.12). If you already have the checkout, run just the last line from its root.
+Install from PyPI (tested on Python 3.12). In a fresh environment, [install CPU-only PyTorch first](../../getting-started.md#from-pypi) to avoid downloading GPU libraries.
 
 ```bash
-git clone --branch dev https://github.com/HKUST-SAIL/tinyexp.git
-cd tinyexp
-python -m pip install -e ".[pytorch]"
+python -m pip install "tinyexp[pytorch]==0.3.0"
 ```
 
 After installation, train offline in a writable directory. The book is bundled. The default CPU run takes about 35 seconds on our machine.
@@ -99,6 +97,8 @@ python -m tinyexp.examples.language_models.tiny_gpt_exp resume_from=output/tiny_
 With seed 42, the 64-character score fell from 2.2794 to 2.2648 BPC. Resume with the same backend and precision. The saved learning rate carries over unless you set `train_cfg.lr`.
 
 ## Try your own idea
+
+[Install the editable source](../../getting-started.md#from-source) before changing the code.
 
 **Does a longer context still help without learned positions?** In `tiny_gpt_exp.py`, replace the first line of `TinyGPT.forward` with `x = self.token(tokens)`. Leave `self.position` in the constructor so the other weights start identically. Repeat the original CPU training command with `exp_name=gpt_no_pos`, starting from scratch.
 

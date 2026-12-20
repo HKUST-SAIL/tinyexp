@@ -6,10 +6,10 @@
 
 ## 在 CPU 上跑两组对照
 
-在[源码仓库](../../getting-started.zh-CN.md#from-source)根目录运行。已安装依赖时跳过第一行。默认离线生成数据，双线程 CPU 每组约 17 秒。
+新环境请先看 [CPU 安装说明](../../getting-started.zh-CN.md#from-pypi)。已安装 TinyExp 0.3.0 时跳过第一行。默认离线生成数据，双线程 CPU 每组约 17 秒。
 
 ```bash
-python -m pip install -e ".[pytorch]"
+python -m pip install "tinyexp[pytorch]==0.3.0"
 python -m tinyexp.examples.image_understanding.unet_seg_exp
 python -m tinyexp.examples.image_understanding.unet_seg_exp model_cfg.skip=false exp_name=no_skip
 ```
@@ -48,6 +48,8 @@ python -m tinyexp.examples.image_understanding.unet_seg_exp mode=eval exp_name=n
 ```
 
 ## 试试自己的想法
+
+修改代码前，先[以可编辑方式安装源码](../../getting-started.zh-CN.md#from-source)。
 
 **要描出细条，只留最高分辨率的跳跃连接够吗？** 在 `unet_seg_exp.py` 的 `UNet.forward` 里，把 `self.join(coarse, middle)` 改成 `self.join(coarse, torch.zeros_like(middle))`，保留 `fine` 这条连接。在默认 CPU 训练命令后加上 `exp_name=unet_fine`，保持跳跃连接开关开启，重新训练。
 

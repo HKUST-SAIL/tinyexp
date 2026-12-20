@@ -8,23 +8,24 @@ Use a fresh Python environment (tested on 3.12) and a writable directory. Choose
 
 ### From PyPI
 
-Use the package for MNIST accuracy and checkpoints or the [offline 3D duck](experiments/3d-vision/gaussian_splat.md#run-offline-on-cpu). For the MNIST prediction image and the latest examples, choose [source](#from-source).
+TinyExp 0.3.0 includes MNIST and the [six offline CPU experiments](index.md#one-minute-cpu-lab). On Linux or Windows, the first command installs CPU-only PyTorch. Skip it on macOS or if you already have compatible PyTorch and TorchVision builds. For DQN, replace `pytorch` with `rl` in the second command.
 
 ```bash
-python -m pip install "tinyexp[pytorch]>=0.2.3"
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install "tinyexp[pytorch]==0.3.0"
 ```
 
 ### From source
 
-Use the `dev` branch for [CLIP](experiments/vision-language/clip.md), [U-Net](experiments/image-understanding/unet_seg.md) and [Tiny GPT](experiments/language-models/tiny_gpt.md). These experiments were added after 0.2.3. With Git installed, run the following commands. If you already have the checkout, run only the last line from its root.
+To edit the algorithms, use Git to check out the release that matches the tutorials. For ongoing development, replace `v0.3.0` with `dev`. If you already have the checkout, run only the last line from its root. For DQN, use `.[rl]`.
 
 ```bash
-git clone --depth 1 --branch dev https://github.com/HKUST-SAIL/tinyexp.git
+git clone --depth 1 --branch v0.3.0 https://github.com/HKUST-SAIL/tinyexp.git
 cd tinyexp
 python -m pip install -e ".[pytorch]"
 ```
 
-`--depth 1` downloads only the latest `dev` snapshot. Omit it for a full clone, or run `git fetch --unshallow` later to fetch the branch history.
+`--depth 1` downloads only the selected snapshot. Omit it for a full clone, or run `git fetch --unshallow` later to fetch the history.
 
 **Testing an idea?** The editable install uses the Python files in your checkout. Run the default first, edit one line and repeat the training command with a new `exp_name` to keep both results. Restore the original line before trying the rest of the tutorial.
 
@@ -52,7 +53,7 @@ python -m tinyexp.examples.mnist_exp optimizer_cfg.lr_per_img=0.0 exp_name=mnist
 
 ![Ten test digits with predicted and true labels after three epochs.](assets/mnist-predictions.png)
 
-Open `output/mnist_exp/predictions.png` in the source version. **Pred** is the predicted digit (green for a match, red for a mistake). **True** is the dataset label. The preview shows up to ten digits from the first test batch on rank 0. The default two-worker run splits the test set between workers, so its preview shows every other digit, starting at index 0. The score covers both workers.
+Open `output/mnist_exp/predictions.png`. **Pred** is the predicted digit (green for a match, red for a mistake). **True** is the dataset label. The preview shows up to ten digits from the first test batch on rank 0. The default two-worker run splits the test set between workers, so its preview shows every other digit, starting at index 0. The score covers both workers.
 
 In the terminal or `output/mnist_exp/log.txt`, look for:
 

@@ -13,7 +13,7 @@ The training disc travels about 499 pixels to the right. In all three generated 
 Use a BF16-capable CUDA GPU and a [compatible PyTorch build](../../running-modes.md#common-requirements). Use a separate environment from the local MiniMind recipes: recent Diffusers and Transformers 4.57.6 require incompatible Hub versions. The first run downloads [Wan weights](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers). Start with 30 training updates to check the workflow:
 
 ```bash
-python -m pip install "tinyexp[video] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
+python -m pip install "tinyexp[video]==0.3.0"
 python -m tinyexp.examples.video_generation.wan21_lora_exp train_cfg.steps=30
 python -m tinyexp.examples.video_generation.wan21_lora_exp mode=sample
 ```

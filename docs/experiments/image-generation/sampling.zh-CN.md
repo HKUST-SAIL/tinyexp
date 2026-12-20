@@ -58,7 +58,7 @@ loss = adaptive_l2(estimate - target) + adaptive_l2(instant - target)
 
 这段动图记录了一次 32 步采样的起点和每次更新。**第 5 次更新只走完了 5/32 的路；独立跑 5 步，每步走 1/5，最后已经走完全程。**
 
-[打开 Notebook](https://github.com/HKUST-SAIL/tinyexp/blob/dev/notebooks/flow_matching.ipynb)，用 CPU 在五张内置几何图上训练 1,200 次。固定权重、噪声和类别，分别跑 1、5、32 步，还可以加上 8 步看看变化。这是帮助理解采样的独立小实验，不是开头的 CIFAR-10 模型。
+[打开 Notebook](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/flow_matching.ipynb)，用 CPU 在五张内置几何图上训练 1,200 次。固定权重、噪声和类别，分别跑 1、5、32 步，还可以加上 8 步看看变化。这是帮助理解采样的独立小实验，不是开头的 CIFAR-10 模型。
 
 <a id="training-cost-and-limits"></a>
 

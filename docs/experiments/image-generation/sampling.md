@@ -56,7 +56,7 @@ Read the implementations: [DDPM noise schedule](https://github.com/HKUST-SAIL/ti
 
 ![A 32-step Flow Matching trajectory on five bundled shapes, from noise to a circle, cross, diamond, square and triangle.](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/b154d9aec235c0433dbc40deba5e5acf733bab21/docs/flow-shapes-trajectory.webp)
 
-The [CPU notebook](https://github.com/HKUST-SAIL/tinyexp/blob/dev/notebooks/flow_matching.ipynb) trains a small U-Net for 1,200 updates on five bundled shapes. It compares **three complete runs** of 1, 5 and 32 Euler steps from the same noise. The animation instead shows **one run**: the starting noise and all 32 updates. After five updates, this run has covered only 5/32 of the time interval. A five-step sampler has already covered the entire interval. This toy experiment does not use the CIFAR-10 weights.
+The [CPU notebook](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/flow_matching.ipynb) trains a small U-Net for 1,200 updates on five bundled shapes. It compares **three complete runs** of 1, 5 and 32 Euler steps from the same noise. The animation instead shows **one run**: the starting noise and all 32 updates. After five updates, this run has covered only 5/32 of the time interval. A five-step sampler has already covered the entire interval. This toy experiment does not use the CIFAR-10 weights.
 
 ## Training cost and limits
 

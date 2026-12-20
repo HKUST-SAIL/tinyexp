@@ -1,6 +1,6 @@
 # 用 CPU 学 3D Gaussian Splatting：24 张图，96 个高斯
 
-[在 Colab 旋转相机](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) · [查看单文件 PyTorch 训练代码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py)
+[在 Colab 旋转相机](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb) · [查看单文件 PyTorch 训练代码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py)
 
 换个角度看小鸭，直接找一张拍摄位置最近的训练图行不行？下面三列分别是随机初始化、训练 120 步和训练 720 步的场景。相机绕着它们转一圈，留意鸭嘴什么时候露出来，翅膀什么时候被身体挡住。
 
@@ -10,10 +10,10 @@
 
 ## 先跑一次
 
-安装 Git 后，在可写目录里运行以下两条命令。第一条从源码安装 TinyExp，第二条可以离线运行。无需 CUDA、预训练权重、额外数据集或编译渲染器。
+新环境可[先安装 CPU 版 PyTorch](../../getting-started.zh-CN.md#from-pypi)，避免下载 GPU 依赖。在可写目录里运行以下两条命令。第一条从 PyPI 安装 TinyExp，第二条可以离线运行。无需 CUDA、预训练权重、额外数据集或编译渲染器。
 
 ```bash
-python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
+python -m pip install "tinyexp[pytorch]==0.3.0"
 python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 ```
 
@@ -33,9 +33,9 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 
 从这三个地方读代码：
 
-1. [初始化](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/gaussian_splat_exp.py#L58-L65)。可以把每个高斯想成一个边缘渐淡的彩色椭球。位置 3 个数、旋转 4 个、尺寸 3 个、颜色 3 个、不透明度 1 个，共 **96 × 14 = 1,344 个可学习参数**。
-2. [渲染](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/gaussian_splat_exp.py#L67-L115)。从相机看过去，椭球投影成椭圆。按从近到远的顺序混合颜色，前面的高斯越不透明，后面的颜色就越难看到。
-3. [更新](https://github.com/HKUST-SAIL/tinyexp/blob/v0.2.3/tinyexp/examples/gaussian_splat_exp.py#L263-L275)。每步随机选一个训练视角，有放回地抽取 512 个像素位置，计算预测颜色和真实颜色的平均绝对误差。Adam 根据梯度调整高斯，相机保持不变。
+1. [初始化](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.0/tinyexp/examples/vision_3d/gaussian_splat_exp.py#L60-L67)。可以把每个高斯想成一个边缘渐淡的彩色椭球。位置 3 个数、旋转 4 个、尺寸 3 个、颜色 3 个、不透明度 1 个，共 **96 × 14 = 1,344 个可学习参数**。
+2. [渲染](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.0/tinyexp/examples/vision_3d/gaussian_splat_exp.py#L69-L117)。从相机看过去，椭球投影成椭圆。按从近到远的顺序混合颜色，前面的高斯越不透明，后面的颜色就越难看到。
+3. [更新](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.0/tinyexp/examples/vision_3d/gaussian_splat_exp.py#L265-L277)。每步随机选一个训练视角，有放回地抽取 512 个像素位置，计算预测颜色和真实颜色的平均绝对误差。Adam 根据梯度调整高斯，相机保持不变。
 
 ```python
 prediction = model(views[index], width, height, cameras["focal"], pixels[batch])
@@ -63,7 +63,7 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp train_cfg.steps=120 exp_
 | --- | ---: | ---: | ---: | ---: | ---: |
 | RGB PSNR | 10.70 dB | 18.64 dB | 20.24 dB | 21.55 dB | 22.46 dB |
 
-在 [Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb) 选择「全部运行」。把 `steps` 调到 360，重新运行试验单元格。再把 `angle` 调到 90，只运行最后一个单元格。此时转动的是相机，不会重新训练。角度 0 对应第一张测试图，额外渲染的角度不计入上表。
+在 [Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb) 选择「全部运行」。把 `steps` 调到 360，重新运行试验单元格。再把 `angle` 调到 90，只运行最后一个单元格。此时转动的是相机，不会重新训练。角度 0 对应第一张测试图，额外渲染的角度不计入上表。
 
 同一台 Intel Xeon Silver 4314 上使用单线程、Python 3.12.10 和 TinyExp 0.2.3，默认 720 步的两次独立记录如下。耗时包括 Python 启动、训练、评估和导出，不含安装。内存为进程峰值 RSS，并非最低配置要求。
 

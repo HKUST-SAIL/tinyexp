@@ -47,7 +47,7 @@ uv pip install --python .venv/bin/python torch torchvision accelerate \
 
 已有兼容的 PyTorch 时，可以直接补装实验依赖，例如 `uv pip install --python .venv -e '.[video]'`。`make install`、常规 `uv run` 和 `uv sync --inexact` 同步核心环境时会保留可选包。通过 `uv run` 或 `uv sync` 指定加速器依赖组时，会使用锁定的 PyPI 版本。在搭载 Apple 芯片、使用 Python 3.10–3.14 的机器上，这个版本需要 macOS 14 或更高版本。
 
-源码安装后，运行 `source .venv/bin/activate` 激活环境，也可以直接使用 `.venv/bin/python`。下文的 ResNet 命令使用[源码仓库](getting-started.zh-CN.md#from-source)中的路径。使用 0.2.3 发布版时，去掉模块名里的 `image_understanding.` 或文件路径里的 `image_understanding/`。
+源码安装后，运行 `source .venv/bin/activate` 激活环境，也可以直接使用 `.venv/bin/python`。TinyExp 0.3.0 和[源码仓库](getting-started.zh-CN.md#from-source)中的 ResNet 模块路径相同。引用仓库内文件的命令请在仓库根目录运行。
 
 先检查解释器、依赖版本和命令路径。
 

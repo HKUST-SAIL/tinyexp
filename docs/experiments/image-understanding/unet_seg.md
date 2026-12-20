@@ -6,10 +6,10 @@
 
 ## Run both models on CPU
 
-Run from the [source checkout](../../getting-started.md#from-source). Skip the first line if the dependencies are installed. The experiment draws its own data offline and took about 17 seconds per run on two CPU threads.
+Use the [CPU installation guide](../../getting-started.md#from-pypi) for a fresh environment. Skip the first line if TinyExp 0.3.0 is installed. The experiment draws its own data offline and took about 17 seconds per run on two CPU threads.
 
 ```bash
-python -m pip install -e ".[pytorch]"
+python -m pip install "tinyexp[pytorch]==0.3.0"
 python -m tinyexp.examples.image_understanding.unet_seg_exp
 python -m tinyexp.examples.image_understanding.unet_seg_exp model_cfg.skip=false exp_name=no_skip
 ```
@@ -48,6 +48,8 @@ python -m tinyexp.examples.image_understanding.unet_seg_exp mode=eval exp_name=n
 ```
 
 ## Try your own idea
+
+[Install the editable source](../../getting-started.md#from-source) before changing the code.
 
 **Is the finest skip connection enough for thin bars?** In `UNet.forward` in `unet_seg_exp.py`, replace `self.join(coarse, middle)` with `self.join(coarse, torch.zeros_like(middle))`. Leave the `fine` skip intact. Repeat the default CPU run with `exp_name=unet_fine` and skips enabled.
 

@@ -1,6 +1,6 @@
 # MiniMind arithmetic lab
 
-**[Open the notebook in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/minimind_arithmetic.ipynb)** · [720 problems](https://huggingface.co/datasets/zengarden/tinyexp-minimind-arithmetic) · [MiniMind basics](minimind.md)
+**[Open the notebook in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/minimind_arithmetic.ipynb)** · [720 problems](https://huggingface.co/datasets/zengarden/tinyexp-minimind-arithmetic) · [MiniMind basics](minimind.md)
 
 [MiniMind](https://github.com/jingyaogong/minimind) is a small language model by Jingyao Gong and contributors. Can it learn to reply with just a number before it learns to add? Start in Colab, [ask one question locally](#ask-one-question-locally), then [run the full GPU comparison](#reproduce-the-benchmark).
 
@@ -18,10 +18,10 @@ Try one change at a time:
 
 ### Ask one question locally
 
-The pip wheel omits `scripts/`. Clone `dev` and work from the repository root in a clean Python 3.12 environment. Local MiniMind requires Transformers 4.57.6. Do not share this environment with Wan or Colab. If you completed [CPU setup](minimind.md#compare-replies-on-cpu), just run the last command.
+The pip wheel omits `scripts/`. Clone `v0.3.0` and work from the repository root in a clean Python 3.12 environment. Local MiniMind requires Transformers 4.57.6. Do not share this environment with Wan or Colab. If you completed [CPU setup](minimind.md#compare-replies-on-cpu), just run the last command.
 
 ```bash
-git clone --branch dev https://github.com/HKUST-SAIL/tinyexp.git
+git clone --depth 1 --branch v0.3.0 https://github.com/HKUST-SAIL/tinyexp.git
 cd tinyexp
 python3.12 -m venv ~/.venvs/tinyexp-minimind
 source ~/.venvs/tinyexp-minimind/bin/activate

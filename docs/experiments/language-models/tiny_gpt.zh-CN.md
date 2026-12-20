@@ -6,12 +6,10 @@
 
 ## 第一次运行
 
-PyPI 0.2.3 尚未包含这个实验。请在 Python 环境中从源码安装（实测 Python 3.12）。已有源码时，在仓库根目录执行最后一行即可。
+从 PyPI 安装（实测 Python 3.12）。新环境可[先安装 CPU 版 PyTorch](../../getting-started.zh-CN.md#from-pypi)，避免下载 GPU 依赖。
 
 ```bash
-git clone --branch dev https://github.com/HKUST-SAIL/tinyexp.git
-cd tinyexp
-python -m pip install -e ".[pytorch]"
+python -m pip install "tinyexp[pytorch]==0.3.0"
 ```
 
 小说已随包提供。下面这条命令可离线完成训练、续写和评估，双线程 CPU 实测约 35 秒。
@@ -104,6 +102,8 @@ python -m tinyexp.examples.language_models.tiny_gpt_exp resume_from=output/tiny_
 <a id="try-your-own-idea"></a>
 
 ## 试试自己的想法
+
+修改代码前，先[以可编辑方式安装源码](../../getting-started.zh-CN.md#from-source)。
 
 **去掉位置嵌入，更长的前文还有用吗？** 在 `tiny_gpt_exp.py` 里，把 `TinyGPT.forward` 的第一行改成 `x = self.token(tokens)`。保留构造函数中的 `self.position`，让其他权重的初始值保持一致。在最初的 CPU 训练命令后加上 `exp_name=gpt_no_pos`，从零训练。
 

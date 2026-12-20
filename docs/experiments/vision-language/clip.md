@@ -6,10 +6,10 @@
 
 ## Find the blue triangle
 
-Run from the [source checkout](../../getting-started.md#from-source). Skip the first line if you already installed the dependencies. The experiment draws its own images and needs no dataset or pretrained weights.
+Use the [CPU installation guide](../../getting-started.md#from-pypi) for a fresh environment. Skip the first line if TinyExp 0.3.0 is installed. The experiment draws its own images and needs no dataset or pretrained weights.
 
 ```bash
-python -m pip install -e ".[pytorch]"
+python -m pip install "tinyexp[pytorch]==0.3.0"
 python -m tinyexp.examples.vision_language.clip_exp
 ```
 
@@ -57,6 +57,8 @@ At 400 steps, the blue triangle ranked first in both directions in all 32 galler
 3. **Match the pairs.** Normalize the vectors and take dot products to get a 24 × 24 matrix. Image `i` matches caption `i`. Divide scores by a temperature of 0.07, compute cross-entropy across rows and columns separately and average the two losses. Both directions learn to rank the diagonal first.
 
 ## Try your own idea
+
+[Install the editable source](../../getting-started.md#from-source) before changing the code.
 
 **Can training in just one direction teach both kinds of search?** In `clip_exp.py`, change the last line of `contrastive_loss` to `return F.cross_entropy(logits, matches)`. This trains on rows only. Repeat the default CPU run with `exp_name=clip_rows`.
 

@@ -1,6 +1,6 @@
 # TinyVLM 回答问题时看图了吗？
 
-[在浏览器里玩](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=zh) · [在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb) · [实验源码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [English](tiny_vlm.md)
+[在浏览器里玩](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=zh) · [在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb) · [实验源码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [English](tiny_vlm.md)
 
 [CLIP](clip.zh-CN.md) 从 30 句候选描述中找出最匹配的一句。TinyVLM 看到同一张蓝色三角形时，要自己生成 `blue`、`triangle`，然后停下来。训练时，两个模型都没见过这个组合。
 
@@ -14,10 +14,10 @@
 
 ## 先看换图后答案怎么变
 
-在 Colab 选择「运行时 → 全部运行」，然后在最后一个单元格更换颜色或形状。在本地运行时，准备一个全新的 Python 环境并安装 Git。已安装最新源码版时跳过第一行。模型在 CPU 上从零训练，本地画图，无需下载数据或权重。
+在 Colab 选择「运行时 → 全部运行」，然后在最后一个单元格更换颜色或形状。本地运行请参考 [CPU 安装说明](../../getting-started.zh-CN.md#from-pypi)。已安装 TinyExp 0.3.0 时跳过第一行。模型在 CPU 上从零训练，本地画图，无需下载数据或权重。
 
 ```bash
-python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
+python -m pip install "tinyexp[pytorch]==0.3.0"
 python -m tinyexp.examples.vision_language.tiny_vlm_exp
 ```
 

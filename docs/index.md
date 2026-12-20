@@ -18,11 +18,11 @@ Single-file PyTorch experiments to understand deep learning algorithms and test 
 
 ## One-minute CPU lab
 
-[Install from `dev`](getting-started.md#from-source) to train and evaluate all six models offline. DQN needs the `rl` extra. [Timings](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments) cover one default run per experiment after installation on one or two Intel Xeon Silver 4314 threads. Your times will vary.
+[Install TinyExp 0.3.0 from PyPI](getting-started.md#from-pypi) to train and evaluate all six models offline. DQN needs the `rl` extra. [Timings](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments) cover one default run per experiment after installation on one or two Intel Xeon Silver 4314 threads. Your times will vary.
 
 **[Try a trained TinyVLM in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=en)** without installing anything. Hide one more column of pixels. Does the caption still match the color and shape answers?
 
-In Colab, [train TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb) or [orbit a 3D duck](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/gaussian_splat.ipynb).
+In Colab, [train TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb) or [orbit a 3D duck](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb).
 
 <div class="grid cards" markdown>
 

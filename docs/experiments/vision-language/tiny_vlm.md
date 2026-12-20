@@ -1,6 +1,6 @@
 # Does TinyVLM look at the image?
 
-[Play in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=en) · [Train in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/dev/notebooks/tiny_vlm.ipynb) · [Experiment source](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [中文](tiny_vlm.zh-CN.md)
+[Play in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=en) · [Train in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb) · [Experiment source](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [中文](tiny_vlm.zh-CN.md)
 
 [CLIP](clip.md) picks a caption from 30 candidates. Given the same picture, TinyVLM has to generate `blue`, then `triangle`, then stop. Neither model saw a blue triangle during training.
 
@@ -14,10 +14,10 @@ The [browser model](https://huggingface.co/zengarden/tinyexp-tinyvlm) runs local
 
 ## Swap the image and watch the answer change
 
-In Colab, select **Runtime → Run all**, then change the color or shape in the last cell. To run locally, use a fresh environment with Git installed. Skip the first line if you installed the current source version. The model trains from scratch on CPU and draws its own images. It downloads no data or weights.
+In Colab, select **Runtime → Run all**, then change the color or shape in the last cell. To run locally, see the [CPU installation guide](../../getting-started.md#from-pypi). Skip the first line if TinyExp 0.3.0 is installed. The model trains from scratch on CPU and draws its own images. It downloads no data or weights.
 
 ```bash
-python -m pip install "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tinyexp.git@dev"
+python -m pip install "tinyexp[pytorch]==0.3.0"
 python -m tinyexp.examples.vision_language.tiny_vlm_exp
 ```
 

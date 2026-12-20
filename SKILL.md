@@ -21,7 +21,7 @@ install is too old; upgrade it (`[vit]` for `vit_tp_exp`; for a CUDA/ROCm PyTorc
 `torch`/`torchvision` from that backend's index):
 
 ```bash
-python -m pip install -U "tinyexp[pytorch] @ git+https://github.com/HKUST-SAIL/tinyexp.git"
+python -m pip install -U "tinyexp[pytorch]>=0.3.0"
 ```
 
 Print the documentation of a module, class, nested class or method by dotted name (an overriding method shows its

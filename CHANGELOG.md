@@ -1,11 +1,32 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.0] - 2026-12-20
+
+**One file. One CPU. One minute.** Train a model, inspect its predictions and change one line to test your own idea. All six [CPU experiments](https://hkust-sail.github.io/tinyexp/#one-minute-cpu-lab) now run from PyPI without a Git checkout.
+
+### Quick start
+
+On Linux or Windows, install CPU-only PyTorch first. Skip the first command on macOS or if you already have compatible PyTorch and TorchVision builds.
+
+```bash
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install "tinyexp[rl]==0.3.0"
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp
+```
+
+Open `output/gaussian_splat_exp/comparison.png` to see four new views of the duck. The `rl` extra includes PyTorch and Gymnasium for all six experiments. Use `tinyexp[pytorch]==0.3.0` if you don't need DQN.
+
+### Added
+
+- Train Tiny GPT on *Alice's Adventures in Wonderland*, retrieve image–text pairs with CLIP, segment thin shapes with U-Net, balance a pole with DQN and answer visual questions with TinyVLM. These five experiments join the 3D Gaussian splatting duck. All six train and evaluate offline after installation.
+- Compare a baseline with a one-line algorithm change in each English and Chinese starter tutorial. [Try the trained TinyVLM in a browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/) or train it yourself in Colab.
+- Explore MiniMind pretraining and multi-step tool use, keyword spotting, speech recognition and speech synthesis. See the [experiment catalog](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.0/tinyexp/examples/README.md) for data and hardware requirements.
 
 ### Breaking changes
 
-Update `python -m` commands and imports using the table below. Paths are relative to `tinyexp.examples`.
-The default run directory names are unchanged. Notebooks pinned to TinyExp 0.2.3 use the old paths.
+Experiment modules are grouped by topic. For example, replace `python -m tinyexp.examples.gaussian_splat_exp` with `python -m tinyexp.examples.vision_3d.gaussian_splat_exp`. Apply the same change to Python imports. Paths below are relative to `tinyexp.examples`.
+
+Default run directory names are unchanged. `mnist_exp` and `pi_exp` stay at the top level. The [0.3.0 notebooks](https://github.com/HKUST-SAIL/tinyexp/tree/v0.3.0/notebooks) use the new paths. For an older notebook, keep its 0.2.3 pin until you update its imports.
 
 | Previous module | New module |
 | --- | --- |

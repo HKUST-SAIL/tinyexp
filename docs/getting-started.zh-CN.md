@@ -12,29 +12,30 @@ MNIST 是一套手写数字图片，每张图都标出了正确答案，范围�
 
 ### 从 PyPI 安装
 
-如果想查看准确率、保存模型，或试试[离线重建三维小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md#run-offline-on-cpu)，用这一条命令就够了。要生成下文的预测对比图或运行最新实验，请[从源码安装](#from-source)。
+TinyExp 0.3.0 包含 MNIST 和[六个离线 CPU 实验](index.zh-CN.md#cpu)。在 Linux 或 Windows 上，第一条命令安装 CPU 版 PyTorch。使用 macOS 或已安装兼容的 PyTorch 和 TorchVision 时，跳过第一条命令。要运行 DQN，把第二条命令中的 `pytorch` 换成 `rl`。
 
 ```bash
-python -m pip install "tinyexp[pytorch]>=0.2.3"
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install "tinyexp[pytorch]==0.3.0"
 ```
 
 <a id="from-source"></a>
 
 ### 从源码安装
 
-安装 Git 后，运行下面三条命令。第一条下载 `dev` 分支的代码，第二条进入项目目录，第三条安装 TinyExp 和运行实验所需的依赖。如果已经下载了源码，在仓库根目录运行最后一条即可。
+想修改算法时，用 Git 下载与教程对应的正式版源码。参与开发时可将 `v0.3.0` 换成 `dev`。已有源码时，在仓库根目录运行最后一条即可。要运行 DQN，请使用 `.[rl]`。
 
 ```bash
-git clone --depth 1 --branch dev https://github.com/HKUST-SAIL/tinyexp.git
+git clone --depth 1 --branch v0.3.0 https://github.com/HKUST-SAIL/tinyexp.git
 cd tinyexp
 python -m pip install -e ".[pytorch]"
 ```
 
-`--depth 1` 只下载 `dev` 分支的最新快照。需要完整克隆时可省略它，也可以稍后运行 `git fetch --unshallow` 补全该分支的历史。
+`--depth 1` 只下载指定版本的快照。需要完整克隆时可省略它，也可以稍后运行 `git fetch --unshallow` 补全历史。
 
 **想验证自己的想法？** 可编辑安装会直接使用仓库里的 Python 文件。先按默认配置跑一次，再改一行代码，在训练命令后加上新的 `exp_name`，就能分开保存两次结果。继续教程里的其他实验前，先恢复这一行。
 
-源码包含 0.2.3 之后新增的[图文检索](experiments/vision-language/clip.zh-CN.md)、[图像分割](experiments/image-understanding/unet_seg.zh-CN.md)和[字符预测](experiments/language-models/tiny_gpt.zh-CN.md)实验。你可以[按兴趣选一个](index.zh-CN.md#browse-by-topic)，也可以继续下面的手写数字实验。需要特定版本的 CUDA、ROCm 或厂商提供的 PyTorch 时，请看[环境要求](running-modes.zh-CN.md#common-requirements)。
+你可以[按兴趣选一个](index.zh-CN.md#browse-by-topic)，也可以继续下面的手写数字实验。需要特定版本的 CUDA、ROCm 或厂商提供的 PyTorch 时，请看[环境要求](running-modes.zh-CN.md#common-requirements)。
 
 <a id="single-process"></a>
 
@@ -66,7 +67,7 @@ python -m tinyexp.examples.mnist_exp optimizer_cfg.lr_per_img=0.0 exp_name=mnist
 
 ![模型训练三轮后对十张测试图片的预测和正确答案](assets/mnist-predictions.png)
 
-从源码安装后，打开 `output/mnist_exp/predictions.png`。**Pred** 是模型猜的数字，猜对显示绿色，猜错显示红色。**True** 是数据集给出的正确答案。
+打开 `output/mnist_exp/predictions.png`。**Pred** 是模型猜的数字，猜对显示绿色，猜错显示红色。**True** 是数据集给出的正确答案。
 
 预览图最多展示编号为 0 的进程拿到的第一批测试图片中的 10 张。两个进程会分摊测试集，所以默认运行的预览从第 0 张开始，每隔一张取一张。最终准确率统计了两个进程的全部结果。
 

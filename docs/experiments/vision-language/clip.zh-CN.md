@@ -6,10 +6,10 @@
 
 ## 先找蓝色三角形
 
-在[源码仓库](../../getting-started.zh-CN.md#from-source)根目录运行。已安装依赖时跳过第一行。程序在本地画图，无需下载数据或预训练权重。
+新环境请先看 [CPU 安装说明](../../getting-started.zh-CN.md#from-pypi)。已安装 TinyExp 0.3.0 时跳过第一行。程序在本地画图，无需下载数据或预训练权重。
 
 ```bash
-python -m pip install -e ".[pytorch]"
+python -m pip install "tinyexp[pytorch]==0.3.0"
 python -m tinyexp.examples.vision_language.clip_exp
 ```
 
@@ -57,6 +57,8 @@ python -m tinyexp.examples.vision_language.clip_exp train_cfg.steps=50 exp_name=
 3. **对齐**。向量归一化后做点积，得到 24 × 24 的相似度矩阵。第 `i` 张图对应第 `i` 句描述。分数除以温度 0.07，分别按行和按列计算交叉熵，再取平均。这样两个方向都在学习把正确配对排到第一。
 
 ## 试试自己的想法
+
+修改代码前，先[以可编辑方式安装源码](../../getting-started.zh-CN.md#from-source)。
 
 **只训练一个检索方向，两个方向都能学会吗？** 在 `clip_exp.py` 里，把 `contrastive_loss` 的最后一行改为 `return F.cross_entropy(logits, matches)`，只按行计算损失。在默认 CPU 训练命令后加上 `exp_name=clip_rows`，重新训练。
 

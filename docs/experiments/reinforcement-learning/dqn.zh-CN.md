@@ -6,10 +6,10 @@
 
 ## 先看小车怎样失去平衡
 
-在[源码仓库](../../getting-started.zh-CN.md#from-source)根目录运行。`rl` 包含 PyTorch 和 Gymnasium。安装后用 CPU 离线运行，无需显示器或数据集。
+新环境请先看 [CPU 安装说明](../../getting-started.zh-CN.md#from-pypi)。`rl` 包含 PyTorch 和 Gymnasium。安装后用 CPU 离线运行，无需显示器或数据集。
 
 ```bash
-python -m pip install -e ".[rl]"
+python -m pip install "tinyexp[rl]==0.3.0"
 python -m tinyexp.examples.reinforcement_learning.dqn_exp
 ```
 
@@ -56,6 +56,8 @@ python -m tinyexp.examples.reinforcement_learning.dqn_exp train_cfg.replay=false
 下一状态的估值来自一份每 25 次更新才同步的网络副本，叫作**目标网络**。试试 `train_cfg.target_interval=1 exp_name=sync_each_update`，让副本每次都跟着变，再观察回报曲线。
 
 ## 试试自己的想法
+
+修改代码前，先[以可编辑方式安装源码](../../getting-started.zh-CN.md#from-source)。
 
 **同一批里可以重复抽到一条经验，会怎样？** 在 `dqn_exp.py` 的 `Exp.train` 里，把 `sample.choice` 的 `replace=False` 改成 `replace=True`。保持经验回放开启，在默认 CPU 训练命令后加上 `exp_name=dqn_replace`，重新训练。
 

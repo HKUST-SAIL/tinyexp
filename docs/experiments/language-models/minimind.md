@@ -20,10 +20,10 @@ Choose one branch after SFT. The bundled model, tokenizer and data processing co
 
 ## Compare replies on CPU
 
-The [comparison script](https://github.com/HKUST-SAIL/tinyexp/blob/dev/scripts/compare_minimind.py) downloads two published checkpoints (about 275 MB total). No training or reward model is needed. Clone `dev` first: the pip wheel does not include `scripts/`. Run all commands from the repository root in a fresh Python 3.12 environment. Local MiniMind pins Transformers 4.57.6; keep it separate from Wan and Colab.
+The [comparison script](https://github.com/HKUST-SAIL/tinyexp/blob/dev/scripts/compare_minimind.py) downloads two published checkpoints (about 275 MB total). No training or reward model is needed. Clone `v0.3.0` first: the pip wheel does not include `scripts/`. Run all commands from the repository root in a fresh Python 3.12 environment. Local MiniMind pins Transformers 4.57.6; keep it separate from Wan and Colab.
 
 ```bash
-git clone --branch dev https://github.com/HKUST-SAIL/tinyexp.git
+git clone --depth 1 --branch v0.3.0 https://github.com/HKUST-SAIL/tinyexp.git
 cd tinyexp
 python3.12 -m venv ~/.venvs/tinyexp-minimind
 source ~/.venvs/tinyexp-minimind/bin/activate
