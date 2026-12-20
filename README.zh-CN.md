@@ -5,38 +5,36 @@
 <h3 align="center">一个文件，一颗 CPU，一分钟。</h3>
 
 <p align="center">
-  <b>用单文件 PyTorch 实验理解深度学习算法，快速验证自己的想法。</b>
+  <a href="README.md">English</a> · <b>简体中文</b>
 </p>
 
 <p align="center">
-  <b>10 秒</b>重建一只 3D 小鸭，<b>25 秒</b>训练 TinyVLM，<b>35 秒</b>训练 Tiny GPT。<br>
-  <a href="tinyexp/examples/README.md#cpu-experiments">实测耗时</a>为安装后用 1 或 2 个 CPU 线程按默认配置各运行一次的时间。
+  用单文件 PyTorch 实验理解深度学习算法，快速验证自己的想法。
 </p>
 
 <p align="center">
-  <a href="#一分钟-cpu-实验室">六个离线实验</a> ·
-  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=zh">在浏览器里玩 TinyVLM</a> ·
-  <a href="https://hkust-sail.github.io/tinyexp/index.zh-CN/">中文文档</a> ·
-  <a href="README.md">English</a>
+  <a href="#一分钟-cpu-实验室">六个 CPU 实验</a> ·
+  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=zh">在线体验 TinyVLM</a> ·
+  <a href="https://hkust-sail.github.io/tinyexp/index.zh-CN/">文档</a>
 </p>
 
 <a name="本地运行"></a><a name="用两个-cpu-示例快速上手"></a><a name="在-cpu-上重建一只-3d-小鸭"></a><a name="reconstruct-a-3d-duck-on-your-cpu"></a><a name="重建一只-3d-小鸭"></a><a name="3d-reconstruction"></a><a name="换个没见过的角度模型还能画出这只小鸭吗"></a>
 
-**用 CPU 重建一只小鸭。** 可以沿用已有的 PyTorch 和 TorchVision（CPU 或 GPU 版）。<br>
-Linux 或 Windows 全新环境可[先装 CPU 版](docs/getting-started.zh-CN.md#cpu-only-pytorch)，避免下载 GPU 依赖。[安装指南](docs/getting-started.zh-CN.md#from-pypi)
+**用 CPU 重建一只 3D 小鸭。** 安装后按默认配置运行一次[约 10 秒](tinyexp/examples/README.md#cpu-experiments)（Intel Xeon Silver 4314 单线程实测）。<br>
+已有配套的 PyTorch 和 TorchVision 可直接复用。Linux 或 Windows 全新环境建议[先装 CPU 版](docs/getting-started.zh-CN.md#cpu-only-pytorch)，避免下载 GPU 依赖。
 
 ```bash
 python -m pip install "tinyexp[pytorch]"
 python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 ```
 
-打开 `output/gaussian_splat_exp/comparison.png`，看第二列的鸭嘴。对照上排的目标图，中排最接近的训练照片和下排的重建图，哪一个更像？
-
 <p align="center">
   <a href="docs/experiments/3d-vision/gaussian_splat.zh-CN.md"><img src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-training.webp" width="604" alt="左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯逐渐还原四个新视角的过程。"></a><br>
   安装包自带 24 张训练照片和相机位姿，左边展示了其中四张。右边，96 个高斯点逐渐画出四个新角度下的小鸭。<br>
   <a href="tinyexp/examples/vision_3d/gaussian_splat_exp.py">读 Python 实验文件</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb">在 Colab 旋转相机</a>
 </p>
+
+打开 `output/gaussian_splat_exp/comparison.png`，看第二列的鸭嘴。对照上排的目标图，中排最接近的训练照片和下排的重建图，哪一个更像？
 
 **少训练 600 步会怎样？** 在训练命令后加上 `train_cfg.steps=120 exp_name=duck120`。打开 `output/duck120/comparison.png`，[对比训练 120 步和 720 步后画出的鸭嘴](docs/experiments/3d-vision/gaussian_splat.zh-CN.md#多训练-600-步有什么变化)。
 
@@ -57,21 +55,27 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 
 ### TinyVLM 真的看图了吗？
 
-**颜色和形状都答对了，描述整张图时却会答错吗？** [试试一列像素挑战](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh)，再遮住一列像素，观察三个答案。浏览器在本机运行一个已训练好的模型，约有 13 万个参数，无需登录或安装。
+**在浏览器里试试：** [再遮住一列像素](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh)。TinyVLM 仍能答对颜色和形状，但它对整张图的描述变了吗？浏览器在本机运行已训练好的模型，无需登录或安装。
 
-沿用上面的安装环境，从零训练 TinyVLM。实验在本地画图生成数据。
+<p align="center">
+  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh"><img src="docs/assets/tiny-vlm-lab.png" width="520" alt="遮住 13 列像素后，TinyVLM 分别答对了橙色和菱形，却把整张图描述成橙色圆形。"></a>
+</p>
+
+**用 CPU 从零训练：** 沿用上面的安装环境，实验会在本地画图生成训练数据。
 
 ```bash
 python -m tinyexp.examples.vision_language.tiny_vlm_exp
 ```
 
-对比终端中的 `held out | matched` 和 `held out | shuffled`。[一次实测](docs/experiments/vision-language/tiny_vlm.zh-CN.md)中，192 张测试图里的颜色和形状组合都没在训练中出现过。打乱图片、仍按原答案评分，完整描述准确率从 86.5% 降到 4.2%。打开 `output/tiny_vlm_exp/predictions.png` 查看回答，或[在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb)。
+对比终端中的 `held out | matched` 和 `held out | shuffled`。[一次实测](docs/experiments/vision-language/tiny_vlm.zh-CN.md)中，192 张测试图里的颜色和形状组合都没在训练中出现过。打乱图片、仍按原答案评分，完整描述准确率从 **86.5% 降到 4.2%**。
 
-<a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="cpu-quickstart"></a><a name="cpu-快速开始"></a><a name="try-mnist-on-cpu"></a><a name="在-cpu-上试跑-mnist"></a><a name="用-mnist-识别手写数字"></a><a name="第一个实验识别手写数字"></a><a name="改一个参数"></a>
+打开 `output/tiny_vlm_exp/predictions.png` 看看哪些回答变了，或[在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb)。
 
-## 在 MNIST 上改一个参数
+<a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="cpu-quickstart"></a><a name="cpu-快速开始"></a><a name="try-mnist-on-cpu"></a><a name="在-cpu-上试跑-mnist"></a><a name="用-mnist-识别手写数字"></a><a name="第一个实验识别手写数字"></a><a name="改一个参数"></a><a name="在-mnist-上改一个参数"></a>
 
-**把学习率设为零，模型还能学会认数字吗？** 沿用上面的环境，用 CPU 训练两次，合计需要几分钟。第一次会下载 MNIST，第二次用 `exp_name=mnist_frozen` 将结果分开保存。
+## 学习率为零，模型还能学会认数字吗？
+
+用 CPU 在 MNIST 上训练两次，先用默认学习率，再把它设为零。两次合计需要几分钟。首次运行会下载 MNIST，第二次用 `exp_name=mnist_frozen` 将结果分开保存。
 
 ```bash
 python -m tinyexp.examples.mnist_exp launcher=mp
@@ -97,35 +101,19 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
   <a href="docs/experiments/image-generation/sampling.zh-CN.md"><img src="docs/assets/readme-ddpm.png" width="23%" alt="DDPM 在 CIFAR-10 上生成的汽车和小狗"></a>
 </p>
 
-左边的 Tiny GPT 和 CLIP 可以用 CPU 训练。右边的建筑立面分割和 CIFAR-10 图像生成用 GPU 训练。
+左侧的 Tiny GPT 和 CLIP 可以用 CPU 训练。右侧的建筑立面分割和汽车生成示例用 GPU 训练。
 
-- <a name="image-classification"></a><a name="self-supervised-learning"></a>**从图像分类到像素分割**。先[用 ResNet 分类几何图形](docs/getting-started.zh-CN.md#try-resnet-50-without-imagenet)，再[关闭 U-Net 的跳跃连接](docs/experiments/image-understanding/unet_seg.zh-CN.md)，看看模型还能否分清 3 像素宽的细条。
-- <a name="image-editing"></a>**视觉与语言**。训练时没见过蓝色三角形，[CLIP 能找到它吗](docs/experiments/vision-language/clip.zh-CN.md)？[TinyVLM 能描述它吗](docs/experiments/vision-language/tiny_vlm.zh-CN.md)？接下来试试[用一句话修改照片](docs/experiments/vision-language/instruct_pix2pix.zh-CN.md)。
-- <a name="language-model-pretraining"></a><a name="language-model-fine-tuning-and-alignment"></a>**从续写到算术**。先[用《爱丽丝梦游仙境》训练 Tiny GPT](docs/experiments/language-models/tiny_gpt.zh-CN.md)，再[在 Colab 修改 MiniMind 的奖励](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/minimind_arithmetic.ipynb)。[实测中](docs/experiments/language-models/minimind_arithmetic.zh-CN.md#arithmetic-benchmark)，监督微调后的 MiniMind 每次都只回答一个整数，128 道加法却只算对了 20 道。接着用 PPO 或 GRPO 训练，都能答对 33 道。给它一个计算器，[它知道何时继续算、何时停下来回答吗](docs/experiments/language-models/minimind_agent.zh-CN.md)？
-
-<p align="center">
-  <a href="docs/experiments/language-models/minimind_arithmetic.zh-CN.md#arithmetic-benchmark"><img src="docs/assets/minimind-arithmetic.png" width="520" alt="MiniMind 的提升主要来自不进位的加法。PPO 和 GRPO 都算对了 128 道题中的 33 道。"></a>
-</p>
-
-- **从声音到口令**。同一句 `yes`，混入洗碗声后，模型听成了 `go`。[用 50 条录音在 CPU 上跑通关键词检测（KWS）](docs/experiments/audio/speech_commands.zh-CN.md)。首次只需下载 1.2 MiB，还可以用大数据集比较加噪训练的效果。
-- **从语音到文字，再读出来**。一个拖长的 `no` 和连说三次的 `no`，模型怎么区分？[在 CPU 上训练自动语音识别（ASR）模型](docs/experiments/audio/asr.zh-CN.md)，再[用语音合成（TTS）读出同一句话](docs/experiments/audio/tts.zh-CN.md)。两段合成语音，模型都听写对了，你能听出区别吗？
-- **从奖励到动作**。[用 DQN 训练小车保持杆子直立](docs/experiments/reinforcement-learning/dqn.zh-CN.md)，CPU 实测约 18 秒。图中两辆车从同一起点出发，关闭经验回放的车坚持了 26 步，开启回放的车坚持了 144 步。五个训练种子中，有四个在开启回放后平均得分更高。
-
-<p align="center">
-  <a href="docs/experiments/reinforcement-learning/dqn.zh-CN.md"><img src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/readme-dqn.webp" width="520" alt="两辆小车同时出发。关闭回放时，杆子在第 26 步倾倒。开启回放时，小车在第 144 步越过左边界。"></a>
-</p>
-
-- <a name="image-generation"></a>**从噪声到图像**。[对比 DDPM、Flow Matching 和 MeanFlow](docs/experiments/image-generation/sampling.zh-CN.md)，看看采样从 1,000 步缩到 32 步、5 步和 1 步，画面有什么变化。[在 Colab 直接生成图片](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb)
-
-<p align="center">
-  <a href="docs/experiments/image-generation/sampling.zh-CN.md"><img src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/cifar10-cars.png" width="520" alt="从同一批噪声生成 CIFAR-10 汽车，从上到下依次是 DDPM 1,000 步、Flow Matching 32 步、Improved MeanFlow 5 步和 1 步。"></a>
-</p>
-
-- <a name="video-generation"></a>**从图像到视频**。[用四段短视频微调 Wan 2.1](docs/experiments/video-generation/wan21.zh-CN.md)。看左上角的训练样例，圆盘一路向右滑。这次实验中，微调后生成的圆盘变小了，却几乎没有向右移动。
-
-<p align="center">
-  <a href="docs/experiments/video-generation/wan21.zh-CN.md"><img src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/wan-lora-comparison.webp" width="520" alt="训练样例中的圆盘向右滑动。原始模型和 LoRA 微调 30 步、300 步后生成的圆盘都几乎静止。"></a>
-</p>
+| 方向 | 从这里开始 → 下一步 |
+| --- | --- |
+| <a name="image-classification"></a><a name="self-supervised-learning"></a>图像理解 | [用 ResNet 分类几何图形](docs/getting-started.zh-CN.md#try-resnet-50-without-imagenet) → [用 U-Net 描出边界](docs/experiments/image-understanding/unet_seg.zh-CN.md) |
+| <a name="image-editing"></a>视觉语言 | [用 CLIP 找图形](docs/experiments/vision-language/clip.zh-CN.md) → [让 TinyVLM 描述它](docs/experiments/vision-language/tiny_vlm.zh-CN.md) · [用一句话改图](docs/experiments/vision-language/instruct_pix2pix.zh-CN.md)（GPU） |
+| 三维视觉 | [重建一只小鸭](docs/experiments/3d-vision/gaussian_splat.zh-CN.md) → [用 12 个视角拟合网格](docs/experiments/3d-vision/mesh_fit.zh-CN.md)（PyTorch3D） |
+| <a name="language-model-pretraining"></a>语言模型 | [用 Tiny GPT 预测字母](docs/experiments/language-models/tiny_gpt.zh-CN.md) → [预训练 MiniMind](docs/experiments/language-models/minimind_pretrain.zh-CN.md)（GPU）· [教它遵循指令](docs/experiments/language-models/minimind.zh-CN.md) |
+| <a name="language-model-fine-tuning-and-alignment"></a>算术推理 | [让 MiniMind 做 128 道加法](docs/experiments/language-models/minimind_arithmetic.zh-CN.md#arithmetic-benchmark) → [在 Colab 改奖励](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/minimind_arithmetic.ipynb) · [给它一个计算器](docs/experiments/language-models/minimind_agent.zh-CN.md) |
+| 语音 | [在噪声中识别口令](docs/experiments/audio/speech_commands.zh-CN.md) → [把语音转成文字](docs/experiments/audio/asr.zh-CN.md) · [再读出来](docs/experiments/audio/tts.zh-CN.md) |
+| 强化学习 | [用 DQN 让杆子保持直立](docs/experiments/reinforcement-learning/dqn.zh-CN.md) → [关闭经验回放](docs/experiments/reinforcement-learning/dqn.zh-CN.md#关掉经验回放) · [看两辆小车的对比动画](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/readme-dqn.webp) |
+| <a name="image-generation"></a>图像生成 | [对比 DDPM、Flow Matching 和 MeanFlow](docs/experiments/image-generation/sampling.zh-CN.md) → [汽车对比图](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/cifar10-cars.png) · [Colab](https://colab.research.google.com/#fileId=https://huggingface.co/zengarden/tinyexp-cifar10/blob/main/cifar10.ipynb) |
+| <a name="video-generation"></a>视频生成 | [微调 Wan 2.1](docs/experiments/video-generation/wan21.zh-CN.md)（GPU） → [训练 30 步和 300 步后，圆盘动了吗？](docs/experiments/video-generation/wan21.zh-CN.md#比较训练-30-步和-300-步的结果) |
 
 [按主题查找](docs/index.zh-CN.md#browse-by-topic) · [按硬件和耗时选择实验](tinyexp/examples/README.md)
 
@@ -143,10 +131,12 @@ torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerato
 
 ## 文档
 
-- [在本地修改实验](docs/getting-started.zh-CN.md#from-source) · [试试用更小的高斯点重建小鸭](docs/experiments/3d-vision/gaussian_splat.zh-CN.md#试试自己的想法) · [从 0.2.3 升级](CHANGELOG.md#breaking-changes)
-- <a name="why-tinyexp"></a><a name="how-it-works"></a>[编写实验](docs/getting-started.zh-CN.md#how-it-works) · <a name="design-philosophy"></a>[设计理念](docs/philosophy.zh-CN.md) · [API 参考](docs/modules.zh-CN.md)
-- <a name="choose-how-workers-are-created"></a>[环境配置](docs/running-modes.zh-CN.md#common-requirements) · [Redis 与实验追踪](docs/running-modes.zh-CN.md#optional-services) · <a name="codex-skill"></a>[编程智能体](docs/coding-agents.zh-CN.md#use-the-tinyexp-agent-skill)
-- <a name="development"></a><a name="contributing"></a>[参与贡献](CONTRIBUTING.md) · [构建与发布](CONTRIBUTING.md#build-and-release) · <a name="license"></a>[MIT 许可证](LICENSE)
+- **实验：** [在本地修改](docs/getting-started.zh-CN.md#from-source) · [试试更小的高斯点](docs/experiments/3d-vision/gaussian_splat.zh-CN.md#试试自己的想法) · <a name="how-it-works"></a>[编写自己的实验](docs/getting-started.zh-CN.md#how-it-works)
+- <a name="why-tinyexp"></a><a name="design-philosophy"></a>**框架：** [设计理念](docs/philosophy.zh-CN.md) · [API 参考](docs/modules.zh-CN.md) · <a name="codex-skill"></a>[编程智能体](docs/coding-agents.zh-CN.md#use-the-tinyexp-agent-skill)
+- <a name="choose-how-workers-are-created"></a>**环境：** [运行要求](docs/running-modes.zh-CN.md#common-requirements) · [Redis 与实验追踪](docs/running-modes.zh-CN.md#optional-services) · [从 0.2.3 升级](CHANGELOG.md#breaking-changes)
+- <a name="development"></a><a name="contributing"></a>**项目：** [参与贡献](CONTRIBUTING.md) · [构建与发布](CONTRIBUTING.md#build-and-release) · <a name="license"></a>[MIT 许可证](LICENSE)
+
+[MiniMind](https://github.com/jingyaogong/minimind) 由 Jingyao Gong 和贡献者开发。随 TinyExp 提供的[模型代码、分词器和数据处理代码](https://github.com/jingyaogong/minimind/tree/96de8920ad12d888fb5c1c8ab4a42065f4c2ed98)遵循 [Apache 2.0 许可证](tinyexp/examples/language_models/minimind/LICENSE)。
 
 <p align="center">
   <a href="https://github.com/HKUST-SAIL/tinyexp/actions/workflows/main.yml"><img src="https://github.com/HKUST-SAIL/tinyexp/actions/workflows/main.yml/badge.svg?branch=main" alt="main 分支构建状态"></a>
