@@ -1,6 +1,6 @@
 # Does TinyVLM look at the image?
 
-[Play in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=en) · [Train in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb) · [Experiment source](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [中文](tiny_vlm.zh-CN.md)
+[Play in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=en) · [Train in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb) · [Experiment source](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [中文](tiny_vlm.zh-CN.md)
 
 [CLIP](clip.md) picks a caption from 30 candidates. Given the same picture, TinyVLM has to generate `blue`, then `triangle`, then stop. Neither model saw a blue triangle during training.
 

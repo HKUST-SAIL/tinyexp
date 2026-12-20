@@ -1,6 +1,6 @@
 # 3D Gaussian Splatting on CPU: reconstruct a duck from 24 views
 
-[Run in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb) · [Read the single-file PyTorch trainer](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py)
+[Run in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb) · [Read the single-file PyTorch trainer](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py)
 
 **Can 96 soft, colored blobs predict a view the camera never captured for training?** Watch the beak as the camera moves. The left scene has random parameters. The other two show the same initialization after 120 and 720 updates. Each column uses a fixed 3D scene throughout the orbit.
 
@@ -37,11 +37,11 @@ The [bundled data](https://github.com/HKUST-SAIL/tinyexp/tree/dev/tinyexp/exampl
 
 ![All 24 training views of the synthetic duck, including its sides, front and back.](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-duck-inputs.png)
 
-The [single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.0/tinyexp/examples/vision_3d/gaussian_splat_exp.py) includes commands, configuration, training, evaluation and PLY export. Read these three parts first:
+The [single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_3d/gaussian_splat_exp.py) includes commands, configuration, training, evaluation and PLY export. Read these three parts first:
 
-1. [Initialize the scene](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.0/tinyexp/examples/vision_3d/gaussian_splat_exp.py#L60-L67). Each Gaussian stores 3 coordinates, 4 rotation values, 3 scales, 3 color values and 1 opacity. That is **96 × 14 = 1,344 trainable scalars**. The camera poses stay fixed.
-2. [Render one view](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.0/tinyexp/examples/vision_3d/gaussian_splat_exp.py#L69-L117). Project the 3D ellipsoids onto the image as soft ellipses. Blend them front to back: an opaque beak can hide the body behind it.
-3. [Correct the scene](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.0/tinyexp/examples/vision_3d/gaussian_splat_exp.py#L265-L277). Pick one training view and sample 512 pixel positions with replacement. Adam updates the Gaussians to reduce the absolute RGB error at those pixels.
+1. [Initialize the scene](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_3d/gaussian_splat_exp.py#L63-L70). Each Gaussian stores 3 coordinates, 4 rotation values, 3 scales, 3 color values and 1 opacity. That is **96 × 14 = 1,344 trainable scalars**. The camera poses stay fixed.
+2. [Render one view](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_3d/gaussian_splat_exp.py#L72-L120). Project the 3D ellipsoids onto the image as soft ellipses. Blend them front to back: an opaque beak can hide the body behind it.
+3. [Correct the scene](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_3d/gaussian_splat_exp.py#L268-L280). Pick one training view and sample 512 pixel positions with replacement. Adam updates the Gaussians to reduce the absolute RGB error at those pixels.
 
 ```python
 prediction = model(views[index], width, height, cameras["focal"], pixels[batch])
@@ -71,7 +71,7 @@ These are the bottom rows of the two `comparison.png` files. Look at the outline
 | --- | ---: | ---: | ---: | ---: | ---: |
 | RGB PSNR | 10.70 dB | 18.64 dB | 20.24 dB | 21.55 dB | 22.46 dB |
 
-In [Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb), choose **Runtime > Run all**. Change `steps` to 360 and rerun the trial. Then set `angle` to 90 and rerun only the last cell. It rotates the camera around the vertical axis starting at the first test view. These extra angles do not enter the score.
+In [Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb), choose **Runtime > Run all**. Change `steps` to 360 and rerun the trial. Then set `angle` to 90 and rerun only the last cell. It rotates the camera around the vertical axis starting at the first test view. These extra angles do not enter the score.
 
 ## Try your own idea
 

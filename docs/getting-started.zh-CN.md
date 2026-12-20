@@ -10,7 +10,7 @@
 
 激活 Python 环境（实测使用 3.12），在可写目录中打开终端。可以沿用已有的 PyTorch 和 TorchVision（CPU 或 GPU 版）。Linux 或 Windows 全新环境可[先装 CPU 版](#cpu-only-pytorch)，避免下载 GPU 依赖。
 
-使用 Python 3.15 或安装 Ray 失败？请[换用这条安装命令](#without-ray)。只装了 `torch`？请[先补装匹配的 TorchVision](#pytorch-versions)。
+只装了 `torch`？请[先补装匹配的 TorchVision](#pytorch-versions)。
 
 ```bash
 python -m pip install "tinyexp[pytorch]"
@@ -101,20 +101,7 @@ python -m tinyexp.examples.mnist_exp launcher=mp mode=eval resume_from=./output/
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ```
 
-装好后回到[小鸭实验](#from-pypi)或原来的教程，继续执行安装和训练命令。使用 Python 3.15 时，改用下面的[替代安装命令](#without-ray)。
-
-<a id="without-ray"></a>
-
-### Python 3.15 或找不到 Ray 安装包
-
-TinyExp 0.3.0 依赖 Ray，但 PyPI 上的 Ray 2.61.0 没有 CPython 3.15 对应的安装包，因此可能提示 `No matching distribution found for ray`。只跑 CPU 实验时，用下面的固定提交**替代** 0.3.0，无需安装 Ray。已在配好 PyTorch 和 TorchVision 的 Linux x86-64、Python 3.15.2 环境中验证。要跑 DQN，把 `pytorch` 换成 `rl`。
-
-```bash
-python -m pip install "tinyexp[pytorch] @ https://codeload.github.com/HKUST-SAIL/tinyexp/zip/8a865d00af23bcb09c4b671643b4f1dd80673f16"
-python -m tinyexp.examples.vision_3d.gaussian_splat_exp
-```
-
-继续其他 CPU 教程时，跳过从 PyPI 安装的那一行，直接运行实验命令。这个固定提交仍会安装 Accelerate。MNIST 请用[单进程模式](#single-process)。需要 Ray 时，建议另建兼容的环境，例如 Python 3.12。
+装好后回到[小鸭实验](#from-pypi)或原来的教程，继续执行安装和训练命令。
 
 <a id="upgrade-tinyexp"></a>
 
@@ -134,16 +121,16 @@ python -m pip install -U "tinyexp[pytorch]"
 
 如果只装了 `torch`，先按 PyTorch 版本和计算后端[选择配套的 TorchVision](https://pytorch.org/get-started/previous-versions/)，再安装 TinyExp。需要特定版本的 CUDA、ROCm 或厂商提供的 PyTorch 时，请看[环境要求](running-modes.zh-CN.md#common-requirements)。
 
-**在 CPU 上遇到 `cannot import name 'DTensor'`？** 安装 [`dev` 源码](#from-source)，CPU 实验会跳过张量并行后端。我们在 Python 3.12、PyTorch 2.3.1 CPU、TorchVision 0.18.1 CPU 和 NumPy 1.26.4 的环境里跑通了全部六个实验。
+**在 CPU 上遇到 `cannot import name 'DTensor'`？** 请将 [TinyExp 升级](#upgrade-tinyexp)到 0.3.1 或更高版本，CPU 实验就会跳过张量并行后端。我们在 Python 3.12、PyTorch 2.3.1 CPU、TorchVision 0.18.1 CPU 和 NumPy 1.26.4 的环境里跑通了全部六个实验。
 
 <a id="from-source"></a>
 
 ### 从源码安装
 
-想修改算法时，选择与已安装版本对应的 Git 标签（例如 `v0.3.0`）。参与开发或[当前 Python 没有匹配的 Ray 安装包](#without-ray)时，改用 `dev`。已有源码时，在仓库根目录运行最后一条即可。要运行 DQN，请使用 `.[rl]`。
+想修改算法时，选择与已安装版本对应的 Git 标签（例如 `v0.3.1`）。参与开发时，改用 `dev`。已有源码时，在仓库根目录运行最后一条即可。要运行 DQN，请使用 `.[rl]`。
 
 ```bash
-git clone --depth 1 --branch v0.3.0 https://github.com/HKUST-SAIL/tinyexp.git
+git clone --depth 1 --branch v0.3.1 https://github.com/HKUST-SAIL/tinyexp.git
 cd tinyexp
 python -m pip install -e ".[pytorch]"
 ```
@@ -154,19 +141,21 @@ python -m pip install -e ".[pytorch]"
 
 ### 按需选择：核心框架、PyTorch 入门或完整安装
 
-在 `dev` 中用 `.[pytorch]` 可跑五个 CPU 实验，用 `.[rl]` 可跑全部六个，都无需安装 Accelerate、Ray、Redis、W&B 和 Trackio。[没有匹配的 Ray 安装包](#without-ray)时，选这两种之一。PyPI 0.3.0 和 `dev` 的 `all` 都依赖 Ray。
+从 0.3.1 起，用 `pytorch` 可跑五个 CPU 实验，用 `rl` 可跑全部六个，都无需安装 Accelerate、Ray、Redis、W&B 和 Trackio。已安装 0.3.0 时，请[先升级](#upgrade-tinyexp)，因为旧版依赖 Ray 且不提供 `all`。
 
-| 用途 | PyPI | `dev` 仓库根目录 |
+| 用途 | PyPI | 源码仓库根目录 |
 | --- | --- | --- |
 | 核心框架，不含 PyTorch | `pip install tinyexp` | `pip install -e .` |
 | 推荐入门 | `pip install "tinyexp[pytorch]"` | `pip install -e ".[pytorch]"` |
-| 全部运行时依赖组 | 0.3.0 适用：`pip install "tinyexp[pytorch,rl,vit,video,swanlab]"` | `pip install -e ".[all]"` |
-
-**等支持 `all` 的版本发布后**，才能直接用 `pip install "tinyexp[all]"`。使用 0.3.0 时，pip 可能只提示缺少 `all` 就结束安装，并未装全可选依赖。[免 Ray 安装方式](#without-ray)使用的固定提交也不提供 `all`。
+| 全部运行时依赖组 | `pip install "tinyexp[all]"` | `pip install -e ".[all]"` |
 
 `all` 包含视频模型依赖，不含开发和文档工具。Trackio 需要 Python 3.10 及以上，Python 3.9 会跳过它。只需要某项功能时，可[按需选择组件](running-modes.zh-CN.md#common-requirements)。
 
 特殊要求请看实验文件开头的运行说明。例如，网格拟合需要另装匹配的 PyTorch3D；如果 MiniMind 指定的 Transformers 版本与当前环境不同，建议单独建环境。GPU 驱动、Redis 服务端也需要另行安装。
+
+<a id="without-ray"></a>
+
+**使用 Python 3.15 或提示 `No matching distribution found for ray`？** `ray` 和 `all` 都需要 Ray，但 PyPI 上的 Ray 2.61.0 没有 CPython 3.15 对应的安装包。只跑 CPU 实验时，安装 `tinyexp[pytorch]` 或 `tinyexp[rl]` 即可，MNIST 请用[单进程模式](#single-process)。需要 Ray 时，建议另建兼容的环境，例如 Python 3.12。
 
 ## 进阶实验
 
@@ -174,7 +163,7 @@ python -m pip install -e ".[pytorch]"
 
 ### 用两个 Ray 进程训练 MNIST
 
-使用 `dev` 时，请先在仓库根目录运行 `python -m pip install -e ".[pytorch,ray]"`。单进程 MNIST 和 `torchrun` 都不需要 Ray。
+请先运行 `python -m pip install "tinyexp[pytorch,ray]"`。单进程 MNIST 和 `torchrun` 都[不需要 Ray](#without-ray)。
 
 如果机器有 8 个逻辑 CPU，可以去掉 `launcher=mp`，让默认的 Ray 启动两个工作进程。想保留前面的单进程结果，请换一个工作目录再运行。
 

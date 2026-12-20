@@ -24,7 +24,7 @@ The final TinyExp linear probe reached 91.41% top-5.
 
 ## Try both stages on CPU
 
-From a [`dev` checkout](../../getting-started.md#from-source), run `python -m pip install -e ".[vit]"` in your active environment. The CPU example needs no Ray or Redis. Inspect the full configuration or pretrain a two-block ViT for one step on the five bundled training shapes:
+Run `python -m pip install "tinyexp[vit]"` in your active environment. The CPU example needs no Ray or Redis. Inspect the full configuration or pretrain a two-block ViT for one step on the five bundled training shapes:
 
 ```bash
 python -m tinyexp.examples.self_supervised.dinov1_exp mode=help
@@ -68,9 +68,9 @@ torchrun --nproc-per-node=8 -m tinyexp.examples.self_supervised.dinov1_exp launc
 | Optimizer | FP32 AdamW, 64 images per rank, base LR `0.0005 × global_batch / 256` |
 | Schedule | 100 epochs, 10 warmup epochs, then cosine LR toward `1e-6`; cosine weight decay 0.04 → 0.4 and teacher momentum 0.996 → 1 |
 
-Without `torchrun`, `python -m tinyexp.examples.self_supervised.dinov1_exp` defaults to Ray with one GPU and nine CPUs per worker. For one GPU without Ray, pass `launcher=mp`.
+Without `torchrun`, `python -m tinyexp.examples.self_supervised.dinov1_exp` defaults to Ray with one GPU and nine CPUs per worker. Install `tinyexp[vit,ray]` for this mode. For one GPU without Ray, pass `launcher=mp`.
 
-**Optional Redis cache (off by default).** Enable it on slow shared filesystems to cache the original image bytes from `train/` and `val/`. Random crops and color transforms are recomputed on every access. Ray manages Redis itself; for `torchrun`, use the project wrapper:
+**Optional Redis cache (off by default).** Add the `redis` extra to cache the original image bytes from `train/` and `val/` on slow shared filesystems. Random crops and color transforms are recomputed on every access. Ray manages Redis itself; for `torchrun`, use the project wrapper:
 
 ```bash
 tinyexp-run-with-redis -- torchrun --standalone --nproc-per-node=8 \

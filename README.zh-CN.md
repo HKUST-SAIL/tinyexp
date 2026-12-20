@@ -35,7 +35,7 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 <p align="center">
   <a href="docs/experiments/3d-vision/gaussian_splat.zh-CN.md"><img src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-training.webp" width="604" alt="左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯逐渐还原四个新视角的过程。"></a><br>
   安装包自带 24 张训练照片和相机位姿，左边展示了其中四张。右边，96 个高斯点逐渐画出四个新角度下的小鸭。<br>
-  <a href="tinyexp/examples/vision_3d/gaussian_splat_exp.py">读 Python 实验文件</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb">在 Colab 旋转相机</a>
+  <a href="tinyexp/examples/vision_3d/gaussian_splat_exp.py">读 Python 实验文件</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb">在 Colab 旋转相机</a>
 </p>
 
 **少训练 600 步会怎样？** 在训练命令后加上 `train_cfg.steps=120 exp_name=duck120`。打开 `output/duck120/comparison.png`，[对比训练 120 步和 720 步后画出的鸭嘴](docs/experiments/3d-vision/gaussian_splat.zh-CN.md#多训练-600-步有什么变化)。
@@ -65,7 +65,7 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 python -m tinyexp.examples.vision_language.tiny_vlm_exp
 ```
 
-对比终端中的 `held out | matched` 和 `held out | shuffled`。[一次实测](docs/experiments/vision-language/tiny_vlm.zh-CN.md)中，192 张测试图里的颜色和形状组合都没在训练中出现过。打乱图片、仍按原答案评分，完整描述准确率从 86.5% 降到 4.2%。打开 `output/tiny_vlm_exp/predictions.png` 查看回答，或[在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb)。
+对比终端中的 `held out | matched` 和 `held out | shuffled`。[一次实测](docs/experiments/vision-language/tiny_vlm.zh-CN.md)中，192 张测试图里的颜色和形状组合都没在训练中出现过。打乱图片、仍按原答案评分，完整描述准确率从 86.5% 降到 4.2%。打开 `output/tiny_vlm_exp/predictions.png` 查看回答，或[在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb)。
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="cpu-quickstart"></a><a name="cpu-快速开始"></a><a name="try-mnist-on-cpu"></a><a name="在-cpu-上试跑-mnist"></a><a name="用-mnist-识别手写数字"></a><a name="第一个实验识别手写数字"></a><a name="改一个参数"></a>
 
@@ -101,7 +101,7 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 
 - <a name="image-classification"></a><a name="self-supervised-learning"></a>**从图像分类到像素分割**。先[用 ResNet 分类几何图形](docs/getting-started.zh-CN.md#try-resnet-50-without-imagenet)，再[关闭 U-Net 的跳跃连接](docs/experiments/image-understanding/unet_seg.zh-CN.md)，看看模型还能否分清 3 像素宽的细条。
 - <a name="image-editing"></a>**视觉与语言**。训练时没见过蓝色三角形，[CLIP 能找到它吗](docs/experiments/vision-language/clip.zh-CN.md)？[TinyVLM 能描述它吗](docs/experiments/vision-language/tiny_vlm.zh-CN.md)？接下来试试[用一句话修改照片](docs/experiments/vision-language/instruct_pix2pix.zh-CN.md)。
-- <a name="language-model-pretraining"></a><a name="language-model-fine-tuning-and-alignment"></a>**从续写到算术**。先[用《爱丽丝梦游仙境》训练 Tiny GPT](docs/experiments/language-models/tiny_gpt.zh-CN.md)，再[在 Colab 修改 MiniMind 的奖励](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/minimind_arithmetic.ipynb)。[实测中](docs/experiments/language-models/minimind_arithmetic.zh-CN.md#arithmetic-benchmark)，监督微调后的 MiniMind 每次都只回答一个整数，128 道加法却只算对了 20 道。接着用 PPO 或 GRPO 训练，都能答对 33 道。给它一个计算器，[它知道何时继续算、何时停下来回答吗](docs/experiments/language-models/minimind_agent.zh-CN.md)？
+- <a name="language-model-pretraining"></a><a name="language-model-fine-tuning-and-alignment"></a>**从续写到算术**。先[用《爱丽丝梦游仙境》训练 Tiny GPT](docs/experiments/language-models/tiny_gpt.zh-CN.md)，再[在 Colab 修改 MiniMind 的奖励](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/minimind_arithmetic.ipynb)。[实测中](docs/experiments/language-models/minimind_arithmetic.zh-CN.md#arithmetic-benchmark)，监督微调后的 MiniMind 每次都只回答一个整数，128 道加法却只算对了 20 道。接着用 PPO 或 GRPO 训练，都能答对 33 道。给它一个计算器，[它知道何时继续算、何时停下来回答吗](docs/experiments/language-models/minimind_agent.zh-CN.md)？
 
 <p align="center">
   <a href="docs/experiments/language-models/minimind_arithmetic.zh-CN.md#arithmetic-benchmark"><img src="docs/assets/minimind-arithmetic.png" width="520" alt="MiniMind 的提升主要来自不进位的加法。PPO 和 GRPO 都算对了 128 道题中的 33 道。"></a>

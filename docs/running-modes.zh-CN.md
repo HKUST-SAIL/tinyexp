@@ -31,7 +31,7 @@
 
 已有配套的 PyTorch 和 TorchVision（CPU 或 GPU 版）时，在当前环境中[从 PyPI](getting-started.zh-CN.md#from-pypi) 或[从源码](getting-started.zh-CN.md#from-source)安装 TinyExp 即可。需要[补装 TorchVision](getting-started.zh-CN.md#pytorch-versions) 或[找不到匹配的 Ray 安装包](getting-started.zh-CN.md#without-ray)时，请看安装指南。
 
-在 `dev` 源码仓库中新建实验环境时，下面的命令会自动选择计算后端并安装 `pytorch` 依赖组，无需开发工具或 Ray。需要其他依赖组时，按实验文件开头的说明指定 `EXTRAS`，例如 `make install-pytorch EXTRAS=video`。多个组用逗号分隔。
+在源码仓库中新建实验环境时，下面的命令会自动选择计算后端并安装 `pytorch` 依赖组，无需开发工具或 Ray。需要其他依赖组时，按实验文件开头的说明指定 `EXTRAS`，例如 `make install-pytorch EXTRAS=video`。多个组用逗号分隔。
 
 ```bash
 make install-pytorch
@@ -39,17 +39,17 @@ make install-pytorch
 
 想在全新环境里安装发布版并自动选择计算后端，可激活虚拟环境后运行 `uv pip install --torch-backend auto 'tinyexp[pytorch]'`，按需替换方括号内的依赖组。普通 `pip` 使用它配置的软件包索引。
 
-**用 pip 安装 `dev` 源码时**，按需选择组件。PyPI 0.3.0 的 `pytorch` 依赖组包含 Accelerate、Ray、Redis、W&B 和 Trackio（Python 3.10 及以上）。开发时，`make install` 会安装后四项供测试使用，PyTorch 后端由你选择。
+**按启动方式选择组件。** 从源码安装时，方括号里的依赖组相同。例如在仓库根目录运行 `python -m pip install -e ".[pytorch,ray]"`。
 
-| 用途 | 在 `dev` 仓库根目录运行 |
+| 用途 | PyPI（0.3.1 及以上） |
 | --- | --- |
-| 单进程或 `torchrun` | `python -m pip install -e ".[pytorch]"` |
-| `accelerate launch` 或 ResNet 的 `hf` 后端 | `python -m pip install -e ".[pytorch,accelerate]"` |
-| Ray 工作进程（MNIST、π 的默认启动方式） | `python -m pip install -e ".[pytorch,ray]"` |
-| 单独使用 Redis 缓存 | `python -m pip install -e ".[pytorch,redis]"` |
-| 默认 ResNet（Ray 和 Redis） | `python -m pip install -e ".[pytorch,ray,redis]"` |
+| 单进程或 `torchrun` | `python -m pip install "tinyexp[pytorch]"` |
+| `accelerate launch` 或 ResNet 的 `hf` 后端 | `python -m pip install "tinyexp[pytorch,accelerate]"` |
+| Ray 工作进程（MNIST、π 的默认启动方式） | `python -m pip install "tinyexp[pytorch,ray]"` |
+| 单独使用 Redis 缓存 | `python -m pip install "tinyexp[pytorch,redis]"` |
+| 默认 ResNet（Ray 和 Redis） | `python -m pip install "tinyexp[pytorch,ray,redis]"` |
 
-要记录实验指标，在方括号内加上 `wandb` 或 `trackio`，例如 `.[pytorch,ray,trackio]`。Trackio 需要 Python 3.10 及以上。每个节点都要安装相同的组件。服务端与日志设置见[可选服务](#optional-services)。
+要记录实验指标，在方括号内加上 `wandb` 或 `trackio`，例如 `tinyexp[pytorch,ray,trackio]`。Trackio 需要 Python 3.10 及以上。每个节点都要安装相同的组件。服务端与日志设置见[可选服务](#optional-services)。
 
 需要特定的 CUDA、ROCm 或厂商版本时，先安装核心环境，再按提供方的说明安装。如果 PyTorch 来自单独的索引，把下面的 `<pytorch-index-url>` 换成对应地址。
 
@@ -61,7 +61,7 @@ uv pip install --python .venv/bin/python torch torchvision \
 
 已有兼容的 PyTorch 时，可以直接补装实验依赖，例如 `uv pip install --python .venv -e '.[video]'`。保持环境轻量，请激活环境后直接运行，或使用 `uv run --no-dev`。普通 `uv run` 还会安装包括 Ray 在内的开发依赖。通过 `uv run` 或 `uv sync` 指定加速器依赖组时，会使用锁定的 PyPI 版本。在搭载 Apple 芯片、使用 Python 3.10–3.14 的机器上，这个版本需要 macOS 14 或更高版本。
 
-源码安装后，运行 `source .venv/bin/activate` 激活环境，也可以直接使用 `.venv/bin/python`。TinyExp 0.3.0 和[源码仓库](getting-started.zh-CN.md#from-source)中的 ResNet 模块路径相同。引用仓库内文件的命令请在仓库根目录运行。
+源码安装后，运行 `source .venv/bin/activate` 激活环境，也可以直接使用 `.venv/bin/python`。引用仓库内文件的命令请在仓库根目录运行。
 
 运行 PyTorch 实验前，先检查当前解释器和依赖版本。
 
@@ -198,7 +198,7 @@ torchrun \
 
 ## 用 Accelerate 启动
 
-在 `dev` 上使用 Accelerate 命令行或 `HFAccelerator` 时，[加装 `accelerate` 依赖组](#common-requirements)。`video` 依赖组也会通过 PEFT 引入 Accelerate。六个 CPU 入门实验和原生 PyTorch 后端都可以独立运行。
+使用 Accelerate 命令行或 `HFAccelerator` 时，[加装 `accelerate` 依赖组](#common-requirements)。`video` 依赖组也会通过 PEFT 引入 Accelerate。六个 CPU 入门实验和原生 PyTorch 后端都可以独立运行。
 
 `accelerate launch` 负责创建进程，因此实验使用 `launcher=mp`。先在 CPU 上试一次。
 

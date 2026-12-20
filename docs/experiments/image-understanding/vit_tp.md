@@ -23,8 +23,7 @@ Point `IMAGENET_HOME` or `dataloader_cfg.data_root` (default `./data/imagenet/`)
 
 ## Usage
 
-From the [source checkout](../../getting-started.md#from-source), install the ViT dependencies with `python -m pip install -e ".[vit]"`.
-On `dev`, use `.[vit,ray]` for the Ray commands below. Add `trackio` for local metrics or `redis` for the byte cache.
+Run `python -m pip install "tinyexp[vit,ray]"` for the Ray commands below. Add `trackio` for local metrics or `redis` for the byte cache.
 
 Full recipe (2 GPUs, TP=2, official defaults: 300 epochs, AdamW wd 0.05, cosine with
 5-epoch warmup, mixup 0.8/cutmix 1.0, repeated augmentation):

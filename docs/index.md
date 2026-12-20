@@ -74,7 +74,7 @@ All six train and evaluate offline after installation. [Timings](https://github.
 
 </div>
 
-**No local setup?** [Try a trained TinyVLM in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=en). In Colab, [train TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb) or [orbit the duck](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb).
+**No local setup?** [Try a trained TinyVLM in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=en). In Colab, [train TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb) or [orbit the duck](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb).
 
 ## Browse by topic
 

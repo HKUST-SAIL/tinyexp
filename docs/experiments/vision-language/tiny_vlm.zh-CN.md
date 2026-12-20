@@ -1,6 +1,6 @@
 # TinyVLM 回答问题时看图了吗？
 
-[在浏览器里玩](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=zh) · [在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb) · [实验源码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [English](tiny_vlm.md)
+[在浏览器里玩](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=zh) · [在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb) · [实验源码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [English](tiny_vlm.md)
 
 [CLIP](clip.zh-CN.md) 从 30 句候选描述中找出最匹配的一句。TinyVLM 看到同一张蓝色三角形时，要自己生成 `blue`、`triangle`，然后停下来。训练时，两个模型都没见过这个组合。
 

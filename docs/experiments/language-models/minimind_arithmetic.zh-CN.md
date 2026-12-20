@@ -1,6 +1,6 @@
 # MiniMind 加法实验
 
-**[在 Colab 打开 Notebook](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/minimind_arithmetic.ipynb)** · [查看 720 道题](https://huggingface.co/datasets/zengarden/tinyexp-minimind-arithmetic) · [MiniMind 基础教程](minimind.zh-CN.md)
+**[在 Colab 打开 Notebook](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/minimind_arithmetic.ipynb)** · [查看 720 道题](https://huggingface.co/datasets/zengarden/tinyexp-minimind-arithmetic) · [MiniMind 基础教程](minimind.zh-CN.md)
 
 [MiniMind](https://github.com/jingyaogong/minimind) 是 Jingyao Gong 和其他贡献者开发的小型语言模型。做加法时，它会不会先学会「只写一个数」，再学会算对？先在 Colab 改一次评分规则，再用本地 CPU 问一道题。最后一节介绍怎样在 GPU 上复现实验。
 
@@ -20,10 +20,10 @@
 
 ### 用本地 CPU 问一道题
 
-pip 安装的 wheel 不含 `scripts/`。请先克隆 `v0.3.0` 标签对应的源码，在仓库根目录新建 Python 3.12 虚拟环境。本地 MiniMind 固定使用 Transformers 4.57.6，不要与 Wan 或 Colab 共用环境。如果已按[基础教程](minimind.zh-CN.md)配好环境，只需运行最后一行。
+pip 安装的 wheel 不含 `scripts/`。请先克隆 `v0.3.1` 标签对应的源码，在仓库根目录新建 Python 3.12 虚拟环境。本地 MiniMind 固定使用 Transformers 4.57.6，不要与 Wan 或 Colab 共用环境。如果已按[基础教程](minimind.zh-CN.md)配好环境，只需运行最后一行。
 
 ```bash
-git clone --depth 1 --branch v0.3.0 https://github.com/HKUST-SAIL/tinyexp.git
+git clone --depth 1 --branch v0.3.1 https://github.com/HKUST-SAIL/tinyexp.git
 cd tinyexp
 python3.12 -m venv ~/.venvs/tinyexp-minimind
 source ~/.venvs/tinyexp-minimind/bin/activate

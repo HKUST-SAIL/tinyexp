@@ -1,10 +1,20 @@
 # Changelog
 
-## Unreleased
+## [0.3.1] - 2026-12-20
 
-- Install all runtime extras with `python -m pip install -e ".[all]"` from the checkout. [Special requirements](docs/getting-started.md#all-extras) such as PyTorch3D still apply.
-- Ray, Redis, W&B and Trackio are now optional. The six CPU experiments still use `.[rl]` (`.[pytorch]` without DQN). Trackio requires Python 3.10+. See [installation by launcher](docs/running-modes.md#common-requirements).
-- Accelerate is no longer installed by `pytorch`, `rl` or `vit`. Add `accelerate` for `accelerate launch` or `HFAccelerator`. Native backends no longer import it. To restore the previous integrations, run `python -m pip install -e ".[pytorch,accelerate,ray,redis,wandb,trackio]"` from the checkout.
+**Lightweight by default.** Run the CPU lab without Ray, Redis, W&B, Trackio or Accelerate. Start with `python -m pip install "tinyexp[pytorch]"`. Use `tinyexp[rl]` for all six experiments, including DQN.
+
+### Upgrading from 0.3.0
+
+- Run `python -m pip install -U "tinyexp[pytorch]"` to upgrade. In fresh environments, add the integrations you use explicitly. Ray, Redis, W&B and Trackio are no longer core dependencies. The `pytorch`, `rl` and `vit` extras no longer install Accelerate.
+- For MNIST, run `python -m tinyexp.examples.mnist_exp launcher=mp` in one process or install `tinyexp[pytorch,ray]` for the default two workers. For `accelerate launch` or `HFAccelerator`, install `tinyexp[pytorch,accelerate]`.
+- To reproduce the previous integration set, run `python -m pip install -U "tinyexp[pytorch,accelerate,ray,redis,wandb,trackio]"`. Trackio requires Python 3.10+.
+
+### Added and fixed
+
+- `python -m pip install "tinyexp[all]"` installs all declared runtime extras, including Ray and video dependencies. See the [installation guide](https://hkust-sail.github.io/tinyexp/getting-started/#all-extras) for platform limits and experiment-specific requirements.
+- CPU runs no longer import tensor-parallel APIs that are missing from older PyTorch builds. The six offline experiments were verified with PyTorch 2.3.1 CPU and TorchVision 0.18.1 CPU.
+- Missing optional packages now point to the extra needed by the selected experiment. The bilingual quick start shows how to compare two runs without overwriting the baseline.
 
 ## [0.3.0] - 2026-12-20
 

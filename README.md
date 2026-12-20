@@ -35,7 +35,7 @@ Open `output/gaussian_splat_exp/comparison.png`. Look at the beak in the second 
 <p align="center">
   <a href="docs/experiments/3d-vision/gaussian_splat.md"><img src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-training.webp" width="604" alt="Four of 24 training images on the left. On the right, 96 Gaussian splats learn to render four unseen views."></a><br>
   Left: four of the 24 training photos bundled with their camera poses. Right: 96 Gaussian splats learn to draw the duck from four new angles.<br>
-  <a href="tinyexp/examples/vision_3d/gaussian_splat_exp.py">Read the Python file</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb">Orbit the duck in Colab</a>
+  <a href="tinyexp/examples/vision_3d/gaussian_splat_exp.py">Read the Python file</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb">Orbit the duck in Colab</a>
 </p>
 
 **What if you stop early?** Append `train_cfg.steps=120 exp_name=duck120` to the training command. Open `output/duck120/comparison.png` and [compare the beak after 120 and 720 steps](docs/experiments/3d-vision/gaussian_splat.md#compare-120-and-720-steps).
@@ -65,7 +65,7 @@ Use the same installation to train TinyVLM from scratch. It draws its own images
 python -m tinyexp.examples.vision_language.tiny_vlm_exp
 ```
 
-Compare `held out | matched` with `held out | shuffled` in the terminal. In [one run](docs/experiments/vision-language/tiny_vlm.md), caption accuracy on 192 pictures of unseen combinations fell from 86.5% to 4.2% when we shuffled images but kept the answer key. Open `output/tiny_vlm_exp/predictions.png` or [train in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb).
+Compare `held out | matched` with `held out | shuffled` in the terminal. In [one run](docs/experiments/vision-language/tiny_vlm.md), caption accuracy on 192 pictures of unseen combinations fell from 86.5% to 4.2% when we shuffled images but kept the answer key. Open `output/tiny_vlm_exp/predictions.png` or [train in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb).
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="cpu-quickstart"></a><a name="try-mnist-on-cpu"></a><a name="classify-handwritten-digits-with-mnist"></a><a name="first-experiment-recognize-handwritten-digits"></a><a name="change-one-setting"></a>
 
@@ -103,7 +103,7 @@ Try Tiny GPT and CLIP on CPU. The facade segmentation and CIFAR-10 generation sh
 - <a name="image-editing"></a>**Vision and language.** Hold back blue triangles during training. Can [CLIP find one](docs/experiments/vision-language/clip.md)? Can [TinyVLM describe it](docs/experiments/vision-language/tiny_vlm.md)? Then [edit a photo with a sentence](docs/experiments/vision-language/instruct_pix2pix.md).
 - <a name="language-model-pretraining"></a><a name="language-model-fine-tuning-and-alignment"></a>**From finishing a sentence to answering a question.** On a CPU, [teach Tiny GPT to predict the next letter in *Alice*](docs/experiments/language-models/tiny_gpt.md). On one GPU, try [MiniMind](https://github.com/jingyaogong/minimind), a small language model by Jingyao Gong and contributors. [Train the base model to continue text](docs/experiments/language-models/minimind_pretrain.md), then [teach it to follow instructions with example conversations](docs/experiments/language-models/minimind.md).
 
-  Can a model learn to reply with just a number before it learns to add? In [our arithmetic experiment](docs/experiments/language-models/minimind_arithmetic.md#arithmetic-benchmark), MiniMind replied with a single integer every time but got only 20 of 128 sums right. After training with rewards, it got 33 right. [Change the reward in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/minimind_arithmetic.ipynb). Give it a calculator and [see when it calls another tool and when it stops](docs/experiments/language-models/minimind_agent.md).
+  Can a model learn to reply with just a number before it learns to add? In [our arithmetic experiment](docs/experiments/language-models/minimind_arithmetic.md#arithmetic-benchmark), MiniMind replied with a single integer every time but got only 20 of 128 sums right. After training with rewards, it got 33 right. [Change the reward in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/minimind_arithmetic.ipynb). Give it a calculator and [see when it calls another tool and when it stops](docs/experiments/language-models/minimind_agent.md).
 
 <p align="center">
   <a href="docs/experiments/language-models/minimind_arithmetic.md#arithmetic-benchmark"><img src="docs/assets/minimind-arithmetic.png" width="520" alt="MiniMind improved mostly on additions without a carry. PPO and GRPO each solved 33 of 128 sums."></a>

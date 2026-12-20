@@ -29,7 +29,7 @@ The base `TinyExp` class defaults to `launcher=mp`. The bundled MNIST, ResNet, p
 
 With compatible PyTorch and TorchVision (CPU or GPU), use the [PyPI command](getting-started.md#from-pypi) or [editable install](getting-started.md#from-source) in that environment. See the installation guide for [matching TorchVision](getting-started.md#pytorch-versions) or [a missing Ray wheel](getting-started.md#without-ray).
 
-In a fresh `dev` checkout, `make install-pytorch` selects a backend and installs the `pytorch` extra without development tools or Ray.
+In a fresh checkout, `make install-pytorch` selects a backend and installs the `pytorch` extra without development tools or Ray.
 Use `EXTRAS` for the extra listed in the example's run header, as in `make install-pytorch EXTRAS=video`.
 Separate multiple extras with commas.
 
@@ -40,17 +40,17 @@ make install-pytorch
 For automatic selection in a fresh environment with the published package, run `uv pip install --torch-backend auto 'tinyexp[pytorch]'` in your active virtual
 environment. Substitute the extra listed in the example's run header as needed. Plain `pip` uses its configured indexes.
 
-**Installing from `dev` with pip:** choose only the integrations you use. PyPI 0.3.0's `pytorch` extra includes Accelerate, Ray, Redis, W&B and Trackio (Python 3.10+). For development, `make install` includes the last four for tests and leaves the PyTorch backend to you.
+**Choose integrations by launcher.** For an editable install, use the same extras from the checkout root, for example `python -m pip install -e ".[pytorch,ray]"`.
 
-| Goal | Run in the `dev` checkout |
+| Goal | PyPI (0.3.1 or later) |
 | --- | --- |
-| Single process or `torchrun` | `python -m pip install -e ".[pytorch]"` |
-| `accelerate launch` or ResNet's `hf` backend | `python -m pip install -e ".[pytorch,accelerate]"` |
-| Ray workers (MNIST or pi defaults) | `python -m pip install -e ".[pytorch,ray]"` |
-| Redis cache without Ray | `python -m pip install -e ".[pytorch,redis]"` |
-| Default ResNet with Ray and Redis | `python -m pip install -e ".[pytorch,ray,redis]"` |
+| Single process or `torchrun` | `python -m pip install "tinyexp[pytorch]"` |
+| `accelerate launch` or ResNet's `hf` backend | `python -m pip install "tinyexp[pytorch,accelerate]"` |
+| Ray workers (MNIST or pi defaults) | `python -m pip install "tinyexp[pytorch,ray]"` |
+| Redis cache without Ray | `python -m pip install "tinyexp[pytorch,redis]"` |
+| Default ResNet with Ray and Redis | `python -m pip install "tinyexp[pytorch,ray,redis]"` |
 
-For W&B or Trackio, add `wandb` or `trackio` to the list, e.g. `.[pytorch,ray,trackio]`. Trackio requires Python 3.10+. Install the same extras on every worker. See [optional services](#optional-services) for server and logging setup.
+For W&B or Trackio, add `wandb` or `trackio` to the list, e.g. `tinyexp[pytorch,ray,trackio]`. Trackio requires Python 3.10+. Install the same extras on every worker. See [optional services](#optional-services) for server and logging setup.
 
 For a specific CUDA, ROCm, or vendor build, set up the core environment, then follow the provider's installation
 instructions. These commands install the accelerator packages together when the build comes from a separate index.
@@ -66,7 +66,6 @@ With a compatible PyTorch build already installed, add example extras directly, 
 or `uv sync` uses the locked PyPI build. On Apple Silicon with Python 3.10–3.14, that build requires macOS 14 or newer.
 
 After a source installation, run `source .venv/bin/activate` or use `.venv/bin/python` for the commands below.
-The ResNet module path is the same in TinyExp 0.3.0 and the [source checkout](getting-started.md#from-source).
 For commands that reference files in the repository, run from the checkout root.
 
 Check the active environment before launching a PyTorch experiment:
@@ -209,7 +208,7 @@ For multi-node TorchRun, every node needs the same environment, source code, and
 
 ## Accelerate Launch
 
-On `dev`, [add the `accelerate` extra](#common-requirements) for the CLI or `HFAccelerator`. The `video` extra also brings in Accelerate through PEFT. The six CPU experiments and native PyTorch backends work without it.
+[Add the `accelerate` extra](#common-requirements) for the CLI or `HFAccelerator`. The `video` extra also brings in Accelerate through PEFT. The six CPU experiments and native PyTorch backends work without it.
 
 `accelerate launch` starts the processes. Use `launcher=mp` for the same reason as TorchRun.
 

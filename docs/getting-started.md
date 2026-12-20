@@ -8,7 +8,7 @@ Start with a 3D duck. The training images are included. Already ran it? [Change 
 
 Use an active Python environment (tested on 3.12) and a writable directory. Keep your existing PyTorch and TorchVision, CPU or GPU. On a fresh Linux or Windows setup, [install CPU builds first](#cpu-only-pytorch) to skip GPU downloads.
 
-Using Python 3.15 or seeing a Ray installation error? [Use this alternative install](#without-ray). Only have `torch`? [Match TorchVision first](#pytorch-versions).
+Only have `torch`? [Match TorchVision first](#pytorch-versions).
 
 ```bash
 python -m pip install "tinyexp[pytorch]"
@@ -91,20 +91,7 @@ python -m tinyexp.examples.mnist_exp launcher=mp mode=eval resume_from=./output/
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ```
 
-Return to [the duck](#from-pypi) or your chosen tutorial and run its installation and training commands. On Python 3.15, use the [alternative install](#without-ray) below.
-
-<a id="without-ray"></a>
-
-### Python 3.15 or a missing Ray package
-
-`No matching distribution found for ray` can occur because TinyExp 0.3.0 requires Ray, but Ray 2.61.0 has no CPython 3.15 wheel on PyPI. For CPU experiments, use this pinned snapshot **instead of** the 0.3.0 install. It skips Ray and works with compatible PyTorch and TorchVision on Linux x86-64 (tested on Python 3.15.2). For DQN, replace `pytorch` with `rl`.
-
-```bash
-python -m pip install "tinyexp[pytorch] @ https://codeload.github.com/HKUST-SAIL/tinyexp/zip/8a865d00af23bcb09c4b671643b4f1dd80673f16"
-python -m tinyexp.examples.vision_3d.gaussian_splat_exp
-```
-
-Skip the PyPI install line in other CPU tutorials and run the experiment command directly. This snapshot still installs Accelerate. For MNIST, use [one process](#single-process). If you need Ray, use a separate environment with a compatible Python version such as 3.12.
+Return to [the duck](#from-pypi) or your chosen tutorial and run its installation and training commands.
 
 ### Upgrade TinyExp
 
@@ -122,14 +109,14 @@ For DQN, replace `pytorch` with `rl`. If an older installation reports `No modul
 
 If you have only `torch`, choose [matching TorchVision builds](https://pytorch.org/get-started/previous-versions/) for your PyTorch version and backend before installing TinyExp. For CUDA, ROCm or vendor builds, see [environment setup](running-modes.md#common-requirements).
 
-**`cannot import name 'DTensor'` on CPU?** Install the [`dev` source](#from-source) to skip the tensor-parallel backend. We ran all six CPU experiments on Python 3.12 with PyTorch 2.3.1 CPU, TorchVision 0.18.1 CPU and NumPy 1.26.4.
+**`cannot import name 'DTensor'` on CPU?** [Upgrade TinyExp](#upgrade-tinyexp) to 0.3.1 or later. CPU runs now skip the tensor-parallel backend. We ran all six CPU experiments on Python 3.12 with PyTorch 2.3.1 CPU, TorchVision 0.18.1 CPU and NumPy 1.26.4.
 
 ### From source
 
-To edit an algorithm, check out the tag matching your installed version (for example, `v0.3.0`). For development or a [Python version without Ray](#without-ray), use `dev` instead. If you already have the checkout, run only the last line from its root. For DQN, use `.[rl]`.
+To edit an algorithm, check out the tag matching your installed version (for example, `v0.3.1`). For development, use `dev` instead. If you already have the checkout, run only the last line from its root. For DQN, use `.[rl]`.
 
 ```bash
-git clone --depth 1 --branch v0.3.0 https://github.com/HKUST-SAIL/tinyexp.git
+git clone --depth 1 --branch v0.3.1 https://github.com/HKUST-SAIL/tinyexp.git
 cd tinyexp
 python -m pip install -e ".[pytorch]"
 ```
@@ -140,25 +127,27 @@ The editable install uses the Python files in your checkout. Run the default fir
 
 ### Choose an installation: core, PyTorch or all runtime extras
 
-On `dev`, `.[pytorch]` covers five CPU experiments and `.[rl]` covers all six without Accelerate, Ray, Redis, W&B or Trackio. If [Ray is unavailable](#without-ray), use one of these two options. Both PyPI 0.3.0 and `dev`'s `all` require Ray.
+Starting with 0.3.1, `pytorch` covers five CPU experiments and `rl` covers all six without Accelerate, Ray, Redis, W&B or Trackio. [Upgrade first](#upgrade-tinyexp) if you have 0.3.0: it requires Ray and does not provide `all`.
 
-| Goal | PyPI | `dev` checkout |
+| Goal | PyPI | Source checkout |
 | --- | --- | --- |
 | Framework without PyTorch | `pip install tinyexp` | `pip install -e .` |
 | Recommended first run | `pip install "tinyexp[pytorch]"` | `pip install -e ".[pytorch]"` |
-| All runtime extras | For 0.3.0: `pip install "tinyexp[pytorch,rl,vit,video,swanlab]"` | `pip install -e ".[all]"` |
-
-Use `pip install "tinyexp[all]"` **only after a release provides `all`**. With 0.3.0, pip can warn that the extra is missing and still finish without installing the extras. The [Ray-free snapshot](#without-ray) also lacks `all`.
+| All runtime extras | `pip install "tinyexp[all]"` | `pip install -e ".[all]"` |
 
 `all` includes the video stack but excludes development and documentation tools. Trackio requires Python 3.10+ and is skipped on 3.9. To add just one integration, [choose the extras you need](running-modes.md#common-requirements).
 
 Check each experiment's run header for additional requirements. Mesh fitting needs a matching PyTorch3D build. Use a separate environment for MiniMind recipes that pin a different Transformers version. GPU drivers and services such as Redis Server are installed separately.
 
+<a id="without-ray"></a>
+
+**Python 3.15 or `No matching distribution found for ray`?** Both `ray` and `all` need Ray. Ray 2.61.0 has no CPython 3.15 wheel on PyPI. For CPU experiments, use `tinyexp[pytorch]` or `tinyexp[rl]` and run [MNIST in one process](#single-process). For Ray, use a separate environment with a compatible Python version such as 3.12.
+
 ## Further experiments
 
 ### Two Ray workers
 
-On `dev`, run `python -m pip install -e ".[pytorch,ray]"` in the checkout first. Single-process MNIST and `torchrun` work without Ray.
+First run `python -m pip install "tinyexp[pytorch,ray]"`. Single-process MNIST and `torchrun` work [without Ray](#without-ray).
 
 With eight logical CPUs, try the default MNIST launcher in a separate working directory to preserve the single-process results.
 

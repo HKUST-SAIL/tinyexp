@@ -31,8 +31,7 @@
 
 ## 训练、评估和测速
 
-在[源码仓库](../../getting-started.zh-CN.md#from-source)根目录运行 `python -m pip install -e ".[vit]"`，安装 ViT 实验依赖。
-使用 `dev` 时，下面的 Ray 命令需要 `.[vit,ray]`。要记录本地指标或启用字节缓存，再分别加上 `trackio` 或 `redis`。
+运行 `python -m pip install "tinyexp[vit,ray]"`，安装下面的 Ray 命令所需的依赖。要记录本地指标或启用字节缓存，再分别加上 `trackio` 或 `redis`。
 
 下面的默认命令使用两张 GPU 做张量并行，训练 300 轮。采用 AdamW，权重衰减 0.05，预热 5 轮后使用余弦学习率，启用重复数据增强、mixup 0.8 和 cutmix 1.0。
 
