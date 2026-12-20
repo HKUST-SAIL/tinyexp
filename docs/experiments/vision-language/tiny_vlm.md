@@ -14,10 +14,14 @@ The [browser model](https://huggingface.co/zengarden/tinyexp-tinyvlm) runs local
 
 ## Swap the image and watch the answer change
 
-In Colab, select **Runtime → Run all**, then change the color or shape in the last cell. To run locally, see the [CPU installation guide](../../getting-started.md#from-pypi). Skip the first line if TinyExp 0.3.0 is installed. The model trains from scratch on CPU and draws its own images. It downloads no data or weights.
+In Colab, select **Runtime → Run all**, then change the color or shape in the last cell.
+
+The local experiment trains from scratch on CPU and draws its own images. It downloads no data or weights.
+
+Already set up the CPU lab? Skip the first line. [CPU-only setup for Linux or Windows](../../getting-started.md#cpu-only-pytorch) · [Installation guide](../../getting-started.md#from-pypi)
 
 ```bash
-python -m pip install "tinyexp[pytorch]==0.3.0"
+python -m pip install "tinyexp[pytorch]"
 python -m tinyexp.examples.vision_language.tiny_vlm_exp
 ```
 

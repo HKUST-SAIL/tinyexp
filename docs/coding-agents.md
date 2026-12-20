@@ -18,11 +18,11 @@ python -c "import tinyexp.examples.mnist_exp as m; print(m.__doc__)"
 | --- | --- |
 | `tests/examples/test_examples_help_smoke.py` | Checks that the [catalog](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md) links to every experiment, each example handles its listed modes, and commands in run headers, root READMEs, the catalog, `SKILL.md` and `docs/**/*.md` use valid config keys and types. |
 | `test_documentation_assets_are_used` in the same file | Checks local assets and the Pages media manifest against Markdown and HTML links. Excludes `.tape` sources and preserves published PyPI images. |
-| `tests/test_tinyexp_artifacts.py` | Public modules have docstrings. In a fresh process, `import tinyexp` leaves torch, ray, redis, wandb, trackio and swanlab unloaded. |
+| `tests/test_tinyexp_artifacts.py` | In a fresh process, `import tinyexp` leaves torch and optional integrations unloaded. Native backends work without Accelerate. |
 
 Invariants the docs rely on:
 
-- load PyTorch, Ray, Redis and each tracker only when used. Ray without caching and Redis without Ray must work independently;
+- load PyTorch, Accelerate, Ray, Redis and each tracker only when used. Ray without caching and Redis without Ray must work independently;
 - keep `from tinyexp.exp_mixins.basic_mixins import *Mixin` importable (released path);
 - do not move `tinyexp/__init__.py` and do not add a yaml at the package root (Hydra's `pkg://tinyexp` needs the
   ConfigStore entry `cfg`);

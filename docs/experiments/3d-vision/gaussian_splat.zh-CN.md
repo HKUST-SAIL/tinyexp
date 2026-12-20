@@ -10,14 +10,14 @@
 
 ## 先跑一次
 
-新环境可[先安装 CPU 版 PyTorch](../../getting-started.zh-CN.md#from-pypi)，避免下载 GPU 依赖。在可写目录里运行以下两条命令。第一条从 PyPI 安装 TinyExp，第二条可以离线运行。无需 CUDA、预训练权重、额外数据集或编译渲染器。
+在可写目录里运行以下两条命令。照片和相机位姿已随包提供，安装后就能离线训练，无需 CUDA 或预训练权重。
+
+已装好 CPU 入门实验的环境？跳过第一行即可。首次安装可参考 [Linux 或 Windows 仅装 CPU 版](../../getting-started.zh-CN.md#cpu-only-pytorch)或[安装指南](../../getting-started.zh-CN.md#from-pypi)。
 
 ```bash
-python -m pip install "tinyexp[pytorch]==0.3.0"
+python -m pip install "tinyexp[pytorch]"
 python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 ```
-
-如果已从 PyPI 安装 TinyExp 0.2.3，直接运行 `python -m tinyexp.examples.gaussian_splat_exp`。本页后续命令也要去掉 `vision_3d.`。
 
 打开 `output/gaussian_splat_exp/comparison.png`。每列是同一个测试视角，从上到下依次是**目标图、拍摄位置最近的训练图、模型渲染图**。
 
@@ -48,6 +48,8 @@ optimizer.step()
 ![相机固定时，右侧四个未见视角的渲染结果随训练逐渐成形。](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-training.webp)
 
 两段动画分别改变了一个条件：开头固定模型、转动相机；这里固定相机、更新模型。
+
+<a id="compare-120-and-720-steps"></a>
 
 ## 多训练 600 步，有什么变化？
 

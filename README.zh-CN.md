@@ -14,18 +14,31 @@
 </p>
 
 <p align="center">
-  <a href="#本地运行"><b>用 CPU 训练</b></a> ·
   <a href="#一分钟-cpu-实验室">六个离线实验</a> ·
   <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=zh">在浏览器里玩 TinyVLM</a> ·
   <a href="https://hkust-sail.github.io/tinyexp/index.zh-CN/">中文文档</a> ·
   <a href="README.md">English</a>
 </p>
 
+<a name="本地运行"></a><a name="用两个-cpu-示例快速上手"></a><a name="在-cpu-上重建一只-3d-小鸭"></a><a name="reconstruct-a-3d-duck-on-your-cpu"></a><a name="重建一只-3d-小鸭"></a><a name="3d-reconstruction"></a><a name="换个没见过的角度模型还能画出这只小鸭吗"></a>
+
+**用 CPU 重建一只小鸭。** 可以沿用已有的 PyTorch 和 TorchVision（CPU 或 GPU 版）。<br>
+Linux 或 Windows 全新环境可[先装 CPU 版](docs/getting-started.zh-CN.md#cpu-only-pytorch)，避免下载 GPU 依赖。[安装指南](docs/getting-started.zh-CN.md#from-pypi)
+
+```bash
+python -m pip install "tinyexp[pytorch]"
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp
+```
+
+打开 `output/gaussian_splat_exp/comparison.png`，看第二列的鸭嘴。对照上排的目标图，中排最接近的训练照片和下排的重建图，哪一个更像？
+
 <p align="center">
   <a href="docs/experiments/3d-vision/gaussian_splat.zh-CN.md"><img src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-training.webp" width="604" alt="左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯逐渐还原四个新视角的过程。"></a><br>
-  左边是四张训练照片。右边，96 个高斯点逐渐画出四个新角度下的小鸭。<br>
+  安装包自带 24 张训练照片和相机位姿，左边展示了其中四张。右边，96 个高斯点逐渐画出四个新角度下的小鸭。<br>
   <a href="tinyexp/examples/vision_3d/gaussian_splat_exp.py">读 Python 实验文件</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb">在 Colab 旋转相机</a>
 </p>
+
+**少训练 600 步会怎样？** 在训练命令后加上 `train_cfg.steps=120 exp_name=duck120`。打开 `output/duck120/comparison.png`，[对比训练 120 步和 720 步后画出的鸭嘴](docs/experiments/3d-vision/gaussian_splat.zh-CN.md#多训练-600-步有什么变化)。
 
 ## 一分钟 CPU 实验室
 
@@ -36,31 +49,11 @@
 | [CLIP](tinyexp/examples/vision_language/clip_exp.py) | [找出训练时没见过的蓝色三角形。](docs/experiments/vision-language/clip.zh-CN.md) | 8 秒 |
 | [三维高斯泼溅](tinyexp/examples/vision_3d/gaussian_splat_exp.py) | [对比训练 120 步和 720 步后画出的鸭嘴。](docs/experiments/3d-vision/gaussian_splat.zh-CN.md) | 10 秒 |
 | [U-Net](tinyexp/examples/image_understanding/unet_seg_exp.py) | [关掉跳跃连接，还能描出只有 3 像素宽的细条吗？](docs/experiments/image-understanding/unet_seg.zh-CN.md) | 17 秒 |
-| [DQN](tinyexp/examples/reinforcement_learning/dqn_exp.py) | [关掉经验回放，小车还能让杆子直立多久？](docs/experiments/reinforcement-learning/dqn.zh-CN.md) | 18 秒 |
+| [DQN](tinyexp/examples/reinforcement_learning/dqn_exp.py) | [关掉经验回放，小车还能让杆子直立多久？](docs/experiments/reinforcement-learning/dqn.zh-CN.md) 这个实验需要 `tinyexp[rl]`。 | 18 秒 |
 | [TinyVLM](tinyexp/examples/vision_language/tiny_vlm_exp.py) | [打乱图片，回答会变吗？](docs/experiments/vision-language/tiny_vlm.zh-CN.md) | 25 秒 |
 | [Tiny GPT](tinyexp/examples/language_models/tiny_gpt_exp.py) | [分别给出 8 和 64 个字符的前文，预测 `Alic` 后的字母。](docs/experiments/language-models/tiny_gpt.zh-CN.md) | 35 秒 |
 
-从 PyPI 安装后，六个实验都能离线训练和评估。要运行 DQN，把下方命令中的 `tinyexp[pytorch]` 换成 `tinyexp[rl]`。[实测耗时](tinyexp/examples/README.md#cpu-experiments)为在 Intel Xeon Silver 4314 上按默认配置运行一次的时间，不含第二次对照实验。实际耗时因机器而异。
-
-<a name="用两个-cpu-示例快速上手"></a>
-
-## 本地运行
-
-<a name="reconstruct-a-3d-duck-on-your-cpu"></a><a name="重建一只-3d-小鸭"></a><a name="3d-reconstruction"></a><a name="换个没见过的角度模型还能画出这只小鸭吗"></a>
-
-### 在 CPU 上重建一只 3D 小鸭
-
-准备一个独立的 Python 环境（实测 Python 3.12）。在 Linux 或 Windows 上，第一条命令安装 CPU 版 PyTorch，避免下载 GPU 依赖。**使用 macOS 或已安装兼容的 PyTorch 和 TorchVision 时，跳过第一条命令。** 安装包已包含 24 张训练照片和对应的相机位姿。
-
-```bash
-python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-python -m pip install "tinyexp[pytorch]==0.3.0"
-python -m tinyexp.examples.vision_3d.gaussian_splat_exp
-```
-
-打开 `output/gaussian_splat_exp/comparison.png`，看第二列的鸭嘴。对照上排的目标图，中排最接近的训练照片和下排的重建图，哪一个更像？[对比 120 步和 720 步](docs/experiments/3d-vision/gaussian_splat.zh-CN.md#多训练-600-步有什么变化)。
-
-**试试自己的想法。** 高斯点小一点，鸭嘴会更清晰吗？[把初始尺寸减半](docs/experiments/3d-vision/gaussian_splat.zh-CN.md#试试自己的想法)，重新训练，再对比同样的四个视角。
+安装后，六个实验都能离线训练和评估。[实测耗时](tinyexp/examples/README.md#cpu-experiments)为在 Intel Xeon Silver 4314 上按默认配置运行一次的时间，不含第二次对照实验。实际耗时因机器而异。
 
 ### TinyVLM 真的看图了吗？
 
@@ -76,9 +69,9 @@ python -m tinyexp.examples.vision_language.tiny_vlm_exp
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="cpu-quickstart"></a><a name="cpu-快速开始"></a><a name="try-mnist-on-cpu"></a><a name="在-cpu-上试跑-mnist"></a><a name="用-mnist-识别手写数字"></a><a name="第一个实验识别手写数字"></a><a name="改一个参数"></a>
 
-### 在 MNIST 上改一个参数
+## 在 MNIST 上改一个参数
 
-**把学习率设为零，模型还能学会认数字吗？** 沿用上面的环境，用单个 CPU 进程训练两次。第一次会下载 MNIST。第二次用 `exp_name=mnist_frozen` 将结果分开保存。
+**把学习率设为零，模型还能学会认数字吗？** 沿用上面的环境，用 CPU 训练两次，合计需要几分钟。第一次会下载 MNIST，第二次用 `exp_name=mnist_frozen` 将结果分开保存。
 
 ```bash
 python -m tinyexp.examples.mnist_exp launcher=mp
@@ -104,7 +97,7 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
   <a href="docs/experiments/image-generation/sampling.zh-CN.md"><img src="docs/assets/readme-ddpm.png" width="23%" alt="DDPM 在 CIFAR-10 上生成的汽车和小狗"></a>
 </p>
 
-左边的 Tiny GPT 和 CLIP 可以用 CPU 训练。右边的建筑立面分割和 CIFAR-10 图像生成用 GPU 训练。从 0.2.3 升级时，可以对照[模块迁移表](CHANGELOG.md#breaking-changes)更新已有命令。
+左边的 Tiny GPT 和 CLIP 可以用 CPU 训练。右边的建筑立面分割和 CIFAR-10 图像生成用 GPU 训练。
 
 - <a name="image-classification"></a><a name="self-supervised-learning"></a>**从图像分类到像素分割**。先[用 ResNet 分类几何图形](docs/getting-started.zh-CN.md#try-resnet-50-without-imagenet)，再[关闭 U-Net 的跳跃连接](docs/experiments/image-understanding/unet_seg.zh-CN.md)，看看模型还能否分清 3 像素宽的细条。
 - <a name="image-editing"></a>**视觉与语言**。训练时没见过蓝色三角形，[CLIP 能找到它吗](docs/experiments/vision-language/clip.zh-CN.md)？[TinyVLM 能描述它吗](docs/experiments/vision-language/tiny_vlm.zh-CN.md)？接下来试试[用一句话修改照片](docs/experiments/vision-language/instruct_pix2pix.zh-CN.md)。
@@ -138,15 +131,9 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 
 ## 从 CPU 到多卡训练
 
-运行 `python -m tinyexp.examples.mnist_exp mode=help` 查看配置。默认启动方式使用两个 Ray 进程。如果有两张 CUDA GPU，可以任选下面一种方式运行[同一份训练代码](tinyexp/examples/mnist_exp.py)。
-
-**从 `dev` 安装？** 按[源码安装说明](docs/getting-started.zh-CN.md#from-source)运行 CPU 入门实验时，默认不再安装 Ray、Redis、W&B 和 Trackio。要用下面的 Ray 命令，请运行 `python -m pip install -e ".[pytorch,ray]"`。PyPI 0.3.0 已包含 Ray。
+有两张 CUDA 显卡并已安装 CUDA 版 PyTorch？用 `torchrun` 启动两个进程，每张卡运行一份[相同的 MNIST 训练代码](tinyexp/examples/mnist_exp.py)。
 
 ```bash
-# Ray 为每个进程分配一张 GPU。
-python -m tinyexp.examples.mnist_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_gpus_per_worker=1 exp_name=mnist_ray_ddp
-
-# torchrun 启动两个进程，launcher=mp 让各进程直接执行训练循环。
 torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerator_cfg.accelerator=ddp exp_name=mnist_torchrun_ddp
 ```
 
@@ -156,6 +143,7 @@ torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerato
 
 ## 文档
 
+- [在本地修改实验](docs/getting-started.zh-CN.md#from-source) · [试试用更小的高斯点重建小鸭](docs/experiments/3d-vision/gaussian_splat.zh-CN.md#试试自己的想法) · [从 0.2.3 升级](CHANGELOG.md#breaking-changes)
 - <a name="why-tinyexp"></a><a name="how-it-works"></a>[编写实验](docs/getting-started.zh-CN.md#how-it-works) · <a name="design-philosophy"></a>[设计理念](docs/philosophy.zh-CN.md) · [API 参考](docs/modules.zh-CN.md)
 - <a name="choose-how-workers-are-created"></a>[环境配置](docs/running-modes.zh-CN.md#common-requirements) · [Redis 与实验追踪](docs/running-modes.zh-CN.md#optional-services) · <a name="codex-skill"></a>[编程智能体](docs/coding-agents.zh-CN.md#use-the-tinyexp-agent-skill)
 - <a name="development"></a><a name="contributing"></a>[参与贡献](CONTRIBUTING.md) · [构建与发布](CONTRIBUTING.md#build-and-release) · <a name="license"></a>[MIT 许可证](LICENSE)

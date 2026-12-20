@@ -23,6 +23,17 @@ Show a concrete CPU result, then how to test an idea. In starter tutorials, poin
 baseline and a metric. Keep conclusions specific to the experiment. Present GPU and distributed training as
 further paths. Keep both languages in sync and distinguish the released package from `dev`.
 
+## Optional dependencies
+
+**默认足够轻量，扩展足够灵活，完整安装足够简单。**
+
+**一个可选功能，不应该阻止用户使用与它无关的功能。**
+
+Keep optional integrations in separate extras. Import them only when requested and name the missing extra then.
+Include each runtime extra in `all` by reference. Keep `dev` and `docs` separate. Lead with `pytorch` for the
+two-command quick start; offer `all` only as an explicit opt-in in the installation guide.
+Verify the six CPU experiments in a clean environment without those integrations, and test each opt-in path separately.
+
 ## Agent Quick Reference
 Use this index before reading source: the docstrings below are written to be sufficient. Names in backticks are
 importable; print a module's with `python -c "import tinyexp; print(tinyexp.__doc__)"` and a class's with

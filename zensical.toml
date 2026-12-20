@@ -91,7 +91,7 @@ nav = [
 [project.theme]
 custom_dir = "overrides"
 variant = "modern"
-features = ["navigation.sections"]
+features = ["navigation.sections", "content.code.copy"]
 icon.repo = "fontawesome/brands/github"
 
 [[project.theme.palette]]

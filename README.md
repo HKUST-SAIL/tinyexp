@@ -14,18 +14,31 @@
 </p>
 
 <p align="center">
-  <a href="#run-locally"><b>Train on CPU</b></a> ·
   <a href="#one-minute-cpu-lab">Six offline experiments</a> ·
   <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=en">Try TinyVLM in your browser</a> ·
   <a href="https://hkust-sail.github.io/tinyexp/">Docs</a> ·
   <a href="README.zh-CN.md"><b>中文</b></a>
 </p>
 
+<a name="run-locally"></a><a name="get-started-with-two-cpu-examples"></a><a name="reconstruct-a-3d-duck-on-cpu"></a><a name="reconstruct-a-3d-duck-on-your-cpu"></a><a name="3d-reconstruction"></a><a name="can-a-model-draw-a-duck-from-an-angle-it-has-never-seen"></a>
+
+**Reconstruct a duck on CPU.** You can use your existing PyTorch and TorchVision (CPU or GPU).<br>
+On a fresh Linux or Windows setup, [install CPU builds first](docs/getting-started.md#cpu-only-pytorch) to skip GPU downloads. [Installation guide](docs/getting-started.md#from-pypi)
+
+```bash
+python -m pip install "tinyexp[pytorch]"
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp
+```
+
+Open `output/gaussian_splat_exp/comparison.png`. Look at the beak in the second column. Which is closer to the target, the nearest training photo or the model's rendering?
+
 <p align="center">
   <a href="docs/experiments/3d-vision/gaussian_splat.md"><img src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-training.webp" width="604" alt="Four of 24 training images on the left. On the right, 96 Gaussian splats learn to render four unseen views."></a><br>
-  Left: four training photos. Right: 96 Gaussian splats learn to draw the duck from four new angles.<br>
+  Left: four of the 24 training photos bundled with their camera poses. Right: 96 Gaussian splats learn to draw the duck from four new angles.<br>
   <a href="tinyexp/examples/vision_3d/gaussian_splat_exp.py">Read the Python file</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb">Orbit the duck in Colab</a>
 </p>
+
+**What if you stop early?** Append `train_cfg.steps=120 exp_name=duck120` to the training command. Open `output/duck120/comparison.png` and [compare the beak after 120 and 720 steps](docs/experiments/3d-vision/gaussian_splat.md#compare-120-and-720-steps).
 
 ## One-minute CPU lab
 
@@ -36,31 +49,11 @@ Open any experiment in the first column. One Python file holds the run commands,
 | [CLIP](tinyexp/examples/vision_language/clip_exp.py) | [Find a blue triangle the model never saw in training.](docs/experiments/vision-language/clip.md) | 8 s |
 | [3D Gaussian splatting](tinyexp/examples/vision_3d/gaussian_splat_exp.py) | [Compare the duck’s beak after 120 and 720 updates.](docs/experiments/3d-vision/gaussian_splat.md) | 10 s |
 | [U-Net](tinyexp/examples/image_understanding/unet_seg_exp.py) | [Remove skip connections. Can it still trace a three-pixel bar?](docs/experiments/image-understanding/unet_seg.md) | 17 s |
-| [DQN](tinyexp/examples/reinforcement_learning/dqn_exp.py) | [Turn off experience replay. How long can the cart balance the pole?](docs/experiments/reinforcement-learning/dqn.md) | 18 s |
+| [DQN](tinyexp/examples/reinforcement_learning/dqn_exp.py) | [Turn off experience replay. How long can the cart balance the pole?](docs/experiments/reinforcement-learning/dqn.md) Install `tinyexp[rl]` for this one. | 18 s |
 | [TinyVLM](tinyexp/examples/vision_language/tiny_vlm_exp.py) | [Shuffle the images. Do the answers change?](docs/experiments/vision-language/tiny_vlm.md) | 25 s |
 | [Tiny GPT](tinyexp/examples/language_models/tiny_gpt_exp.py) | [Predict the letter after `Alic` with 8 or 64 characters of context.](docs/experiments/language-models/tiny_gpt.md) | 35 s |
 
-All six train and evaluate offline after installation from PyPI. For DQN, replace `tinyexp[pytorch]` with `tinyexp[rl]` in the command below. [Times](tinyexp/examples/README.md#cpu-experiments) cover one default run on an Intel Xeon Silver 4314, not both sides of a comparison. Your times will vary.
-
-<a name="get-started-with-two-cpu-examples"></a>
-
-## Run locally
-
-<a name="reconstruct-a-3d-duck-on-your-cpu"></a><a name="3d-reconstruction"></a><a name="can-a-model-draw-a-duck-from-an-angle-it-has-never-seen"></a>
-
-### Reconstruct a 3D duck on CPU
-
-Use a fresh Python environment (tested on 3.12). On Linux or Windows, the first command installs CPU-only PyTorch to avoid downloading GPU libraries. **Skip it on macOS or if you already have compatible PyTorch and TorchVision builds.** The package includes all 24 training photos and camera poses.
-
-```bash
-python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-python -m pip install "tinyexp[pytorch]==0.3.0"
-python -m tinyexp.examples.vision_3d.gaussian_splat_exp
-```
-
-Open `output/gaussian_splat_exp/comparison.png`. Look at the beak in the second column. Which is closer to the target, the nearest training photo or the model's rendering? [Compare 120 and 720 steps](docs/experiments/3d-vision/gaussian_splat.md#compare-120-and-720-steps).
-
-**Try your own idea.** Would smaller splats sharpen the beak? [Halve their initial size](docs/experiments/3d-vision/gaussian_splat.md#try-your-own-idea), train again and compare the same four views.
+All six train and evaluate offline after installation. [Times](tinyexp/examples/README.md#cpu-experiments) cover one default run on an Intel Xeon Silver 4314, not both sides of a comparison. Your times will vary.
 
 ### Does TinyVLM look at the image?
 
@@ -76,9 +69,9 @@ Compare `held out | matched` with `held out | shuffled` in the terminal. In [one
 
 <a name="quick-start-1-minute"></a><a name="option-a-install-with-pip-and-run-the-bundled-example"></a><a name="cpu-quickstart"></a><a name="try-mnist-on-cpu"></a><a name="classify-handwritten-digits-with-mnist"></a><a name="first-experiment-recognize-handwritten-digits"></a><a name="change-one-setting"></a>
 
-### Change one setting on MNIST
+## Change one setting on MNIST
 
-**What happens if the learning rate is zero?** With the same installation, train a digit classifier twice in one CPU process. The first run downloads MNIST. The second saves its results separately under `exp_name=mnist_frozen`.
+**What happens if the learning rate is zero?** With the same installation, train a digit classifier twice on CPU. Allow several minutes and a first-run download. The second run saves its results separately under `exp_name=mnist_frozen`.
 
 ```bash
 python -m tinyexp.examples.mnist_exp launcher=mp
@@ -104,7 +97,7 @@ Compare the last `eval_metric` in `output/mnist_exp/log.txt` and `output/mnist_f
   <a href="docs/experiments/image-generation/sampling.md"><img src="docs/assets/readme-ddpm.png" width="23%" alt="A car and a dog generated by DDPM on CIFAR-10"></a>
 </p>
 
-Try Tiny GPT and CLIP on CPU. The facade segmentation and CIFAR-10 generation shown on the right used a GPU. Upgrading from 0.2.3? See the [module migration table](CHANGELOG.md#breaking-changes).
+Try Tiny GPT and CLIP on CPU. The facade segmentation and CIFAR-10 generation shown on the right used a GPU.
 
 - <a name="image-classification"></a><a name="self-supervised-learning"></a>**From images to pixels.** After MNIST, [classify shapes with ResNet](docs/getting-started.md#try-resnet-50-without-imagenet), then [remove U-Net's skip connections](docs/experiments/image-understanding/unet_seg.md). Can it still trace a three-pixel-wide bar?
 - <a name="image-editing"></a>**Vision and language.** Hold back blue triangles during training. Can [CLIP find one](docs/experiments/vision-language/clip.md)? Can [TinyVLM describe it](docs/experiments/vision-language/tiny_vlm.md)? Then [edit a photo with a sentence](docs/experiments/vision-language/instruct_pix2pix.md).
@@ -140,15 +133,9 @@ Try Tiny GPT and CLIP on CPU. The facade segmentation and CIFAR-10 generation sh
 
 ## From CPU to multiple GPUs
 
-Inspect settings with `python -m tinyexp.examples.mnist_exp mode=help`. The default launcher uses two Ray workers. For two CUDA GPUs, choose either Ray or torchrun. Both commands use the [same training file](tinyexp/examples/mnist_exp.py).
-
-**Installing from `dev`?** The [source install](docs/getting-started.md#from-source) now skips Ray, Redis, W&B and Trackio for the CPU lab. Use `python -m pip install -e ".[pytorch,ray]"` for the Ray command below. PyPI 0.3.0 already includes Ray.
+With two CUDA GPUs and a CUDA build of PyTorch, run the [same MNIST file](tinyexp/examples/mnist_exp.py) with one process per GPU:
 
 ```bash
-# Ray assigns one GPU to each worker.
-python -m tinyexp.examples.mnist_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_gpus_per_worker=1 exp_name=mnist_ray_ddp
-
-# torchrun starts both processes. launcher=mp runs the loop directly in each one.
 torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerator_cfg.accelerator=ddp exp_name=mnist_torchrun_ddp
 ```
 
@@ -156,6 +143,7 @@ torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerato
 
 ## Documentation
 
+- [Edit an experiment locally](docs/getting-started.md#from-source) · [Try smaller splats on the duck](docs/experiments/3d-vision/gaussian_splat.md#try-your-own-idea) · [Upgrade from 0.2.3](CHANGELOG.md#breaking-changes)
 - <a name="why-tinyexp"></a><a name="how-it-works"></a>[Write an experiment](docs/getting-started.md#how-it-works) · <a name="design-philosophy"></a>[Design](docs/philosophy.md) · [API reference](docs/modules.md)
 - <a name="choose-how-workers-are-created"></a>[Environment setup](docs/running-modes.md#common-requirements) · [Redis and tracking](docs/running-modes.md#optional-services) · <a name="codex-skill"></a>[Coding agents](docs/coding-agents.md#use-the-tinyexp-agent-skill)
 - <a name="development"></a><a name="contributing"></a>[Contributing](CONTRIBUTING.md) · [Build and release](CONTRIBUTING.md#build-and-release) · <a name="license"></a>[MIT License](LICENSE)

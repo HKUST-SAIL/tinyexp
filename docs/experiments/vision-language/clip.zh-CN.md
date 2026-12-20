@@ -6,10 +6,12 @@
 
 ## 先找蓝色三角形
 
-新环境请先看 [CPU 安装说明](../../getting-started.zh-CN.md#from-pypi)。已安装 TinyExp 0.3.0 时跳过第一行。程序在本地画图，无需下载数据或预训练权重。
+程序在本地画图，无需下载数据或预训练权重。
+
+已装好 CPU 入门实验的环境就跳过第一行。[Linux 或 Windows 仅装 CPU 版](../../getting-started.zh-CN.md#cpu-only-pytorch) · [安装指南](../../getting-started.zh-CN.md#from-pypi)
 
 ```bash
-python -m pip install "tinyexp[pytorch]==0.3.0"
+python -m pip install "tinyexp[pytorch]"
 python -m tinyexp.examples.vision_language.clip_exp
 ```
 

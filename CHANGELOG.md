@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Ray, Redis, W&B and Trackio are now optional. The six CPU experiments still use `.[rl]` (`.[pytorch]` without DQN). For the previous set of integrations, install `python -m pip install -e ".[pytorch,ray,redis,wandb,trackio]"` from the checkout. Trackio requires Python 3.10+. See [installation by launcher](docs/running-modes.md#common-requirements).
+- Install all runtime extras with `python -m pip install -e ".[all]"` from the checkout. [Special requirements](docs/getting-started.md#all-extras) such as PyTorch3D still apply.
+- Ray, Redis, W&B and Trackio are now optional. The six CPU experiments still use `.[rl]` (`.[pytorch]` without DQN). Trackio requires Python 3.10+. See [installation by launcher](docs/running-modes.md#common-requirements).
+- Accelerate is no longer installed by `pytorch`, `rl` or `vit`. Add `accelerate` for `accelerate launch` or `HFAccelerator`. Native backends no longer import it. To restore the previous integrations, run `python -m pip install -e ".[pytorch,accelerate,ray,redis,wandb,trackio]"` from the checkout.
 
 ## [0.3.0] - 2026-12-20
 
@@ -10,15 +12,14 @@
 
 ### Quick start
 
-On Linux or Windows, install CPU-only PyTorch first. Skip the first command on macOS or if you already have compatible PyTorch and TorchVision builds.
+Use compatible PyTorch and TorchVision builds (CPU or GPU). In a fresh Linux or Windows environment, [install CPU-only PyTorch first to skip GPU downloads](docs/getting-started.md#cpu-only-pytorch).
 
 ```bash
-python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-python -m pip install "tinyexp[rl]==0.3.0"
+python -m pip install "tinyexp[pytorch]==0.3.0"
 python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 ```
 
-Open `output/gaussian_splat_exp/comparison.png` to see four new views of the duck. The `rl` extra includes PyTorch and Gymnasium for all six experiments. Use `tinyexp[pytorch]==0.3.0` if you don't need DQN.
+Open `output/gaussian_splat_exp/comparison.png` to see four new views of the duck. For all six experiments, use `tinyexp[rl]==0.3.0` instead to include Gymnasium for DQN.
 
 ### Added
 

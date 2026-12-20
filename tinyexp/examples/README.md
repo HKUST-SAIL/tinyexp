@@ -6,15 +6,17 @@
 
 Start with [six offline CPU experiments](#cpu-experiments). [TinyVLM](vision_language/tiny_vlm_exp.py) learned to answer questions about shapes in a 25-second run on two CPU threads after installation. [What if you average its four image features?](../../docs/experiments/vision-language/tiny_vlm.md#try-your-own-idea) Each Python entry file includes the commands, settings and training loop. Some experiments share model or data code.
 
-[Install from PyPI](../../docs/getting-started.md#from-pypi) to run the CPU lab. Use `tinyexp[rl]==0.3.0` for all six experiments, including DQN. [Install from source](../../docs/getting-started.md#from-source) to edit the algorithms. Check a configuration without training by adding `mode=help`.
+[Install TinyExp](../../docs/getting-started.md#from-pypi), then train TinyVLM on CPU:
 
 ```bash
-python -m tinyexp.examples.image_understanding.unet_seg_exp mode=help
+python -m tinyexp.examples.vision_language.tiny_vlm_exp
 ```
+
+Open `output/tiny_vlm_exp/predictions.png`. [Does the answer change when the image changes?](../../docs/experiments/vision-language/tiny_vlm.md)
 
 ## Experiments by topic
 
-Start with [MNIST](mnist_exp.py) for a training loop or [Monte Carlo π](pi_exp.py) for worker launch. For walkthroughs, [browse the tutorials](../../docs/index.md#browse-by-topic).
+[Browse the tutorials](../../docs/index.md#browse-by-topic). To inspect an experiment without training, append `mode=help` to its command. To edit the algorithm, [install from source](../../docs/getting-started.md#from-source).
 
 - **Image understanding:** [ResNet](image_understanding/resnet_exp.py), [U-Net](image_understanding/unet_seg_exp.py), [DINOv1](self_supervised/dinov1_exp.py), [DeiT-S](image_understanding/vit_tp_exp.py)
 - **Image generation:** [DDPM](image_generation/ddpm_exp.py), [Flow Matching](image_generation/flow_matching_exp.py), [MeanFlow](image_generation/meanflow/meanflow_exp.py), [pix2pix](image_generation/pix2pix_exp.py)
@@ -31,7 +33,7 @@ Choose a section by the run you want to reproduce. **CPU checks** on a few shape
 
 ### CPU experiments
 
-The first six experiments train and evaluate offline after installation. Each default run took under a minute on one or two Intel Xeon Silver 4314 threads. Times cover one run, including startup, training and evaluation. Some comparisons need a second run. Later rows include downloads and longer runs.
+The first six experiments train and evaluate offline after installation. Use `tinyexp[rl]` for all six, including DQN. Each default run took under a minute on one or two Intel Xeon Silver 4314 threads. Times cover one run, including startup, training and evaluation. Some comparisons need a second run. Later rows include downloads and longer runs.
 
 | Experiment and source | What to compare | Measured run |
 | --- | --- | --- |

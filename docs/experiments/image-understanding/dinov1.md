@@ -24,7 +24,7 @@ The final TinyExp linear probe reached 91.41% top-5.
 
 ## Try both stages on CPU
 
-From a source checkout, install the existing ViT extra with `make install-pytorch EXTRAS=vit` and activate the environment. Inspect the full configuration or pretrain a two-block ViT for one step on the five bundled training shapes:
+From a [`dev` checkout](../../getting-started.md#from-source), run `python -m pip install -e ".[vit]"` in your active environment. The CPU example needs no Ray or Redis. Inspect the full configuration or pretrain a two-block ViT for one step on the five bundled training shapes:
 
 ```bash
 python -m tinyexp.examples.self_supervised.dinov1_exp mode=help

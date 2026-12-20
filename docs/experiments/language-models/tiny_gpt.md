@@ -6,15 +6,12 @@
 
 ## Run offline
 
-Install from PyPI (tested on Python 3.12). In a fresh environment, [install CPU-only PyTorch first](../../getting-started.md#from-pypi) to avoid downloading GPU libraries.
+The book is bundled. Run in a writable directory to train, generate text and evaluate offline after installation. Our default run took about 35 seconds on two CPU threads.
+
+Already set up the CPU lab? Skip the first line. [CPU-only setup for Linux or Windows](../../getting-started.md#cpu-only-pytorch) · [Installation guide](../../getting-started.md#from-pypi)
 
 ```bash
-python -m pip install "tinyexp[pytorch]==0.3.0"
-```
-
-After installation, train offline in a writable directory. The book is bundled. The default CPU run takes about 35 seconds on our machine.
-
-```bash
+python -m pip install "tinyexp[pytorch]"
 python -m tinyexp.examples.language_models.tiny_gpt_exp
 ```
 

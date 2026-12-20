@@ -27,7 +27,9 @@ The base `TinyExp` class defaults to `launcher=mp`. The bundled MNIST, ResNet, p
 | Files | Workers need read access to code and datasets and write access to `output_root`. |
 | Multiple nodes | Use consistent code, configuration and package versions on every node. |
 
-In a source checkout, `make install-pytorch` installs the `pytorch` extra with automatic backend selection.
+With compatible PyTorch and TorchVision (CPU or GPU), use the [PyPI command](getting-started.md#from-pypi) or [editable install](getting-started.md#from-source) in that environment. See the installation guide for [matching TorchVision](getting-started.md#pytorch-versions) or [a missing Ray wheel](getting-started.md#without-ray).
+
+In a fresh `dev` checkout, `make install-pytorch` selects a backend and installs the `pytorch` extra without development tools or Ray.
 Use `EXTRAS` for the extra listed in the example's run header, as in `make install-pytorch EXTRAS=video`.
 Separate multiple extras with commas.
 
@@ -35,14 +37,15 @@ Separate multiple extras with commas.
 make install-pytorch
 ```
 
-For the published package, run `uv pip install --torch-backend auto 'tinyexp[pytorch]'` in your active virtual
+For automatic selection in a fresh environment with the published package, run `uv pip install --torch-backend auto 'tinyexp[pytorch]'` in your active virtual
 environment. Substitute the extra listed in the example's run header as needed. Plain `pip` uses its configured indexes.
 
-**Installing from `dev` with pip:** choose only the integrations you use. PyPI 0.3.0 includes all four below on Python 3.10+. The `dev` dependency group used by `make install` also includes them for tests.
+**Installing from `dev` with pip:** choose only the integrations you use. PyPI 0.3.0's `pytorch` extra includes Accelerate, Ray, Redis, W&B and Trackio (Python 3.10+). For development, `make install` includes the last four for tests and leaves the PyTorch backend to you.
 
 | Goal | Run in the `dev` checkout |
 | --- | --- |
 | Single process or `torchrun` | `python -m pip install -e ".[pytorch]"` |
+| `accelerate launch` or ResNet's `hf` backend | `python -m pip install -e ".[pytorch,accelerate]"` |
 | Ray workers (MNIST or pi defaults) | `python -m pip install -e ".[pytorch,ray]"` |
 | Redis cache without Ray | `python -m pip install -e ".[pytorch,redis]"` |
 | Default ResNet with Ray and Redis | `python -m pip install -e ".[pytorch,ray,redis]"` |
@@ -54,27 +57,25 @@ instructions. These commands install the accelerator packages together when the 
 
 ```bash
 make install-without-pytorch
-uv pip install --python .venv/bin/python torch torchvision accelerate \
+uv pip install --python .venv/bin/python torch torchvision \
   --index <pytorch-index-url> --default-index https://pypi.org/simple
 ```
 
 With a compatible PyTorch build already installed, add example extras directly, for example with
-`uv pip install --python .venv -e '.[video]'`. `make install`, ordinary `uv run`, and `uv sync --inexact`
-preserve optional packages when syncing the core environment. Selecting an accelerator extra with `uv run`
+`uv pip install --python .venv -e '.[video]'`. To keep the environment lean, use the activated environment directly or `uv run --no-dev`. Plain `uv run` also installs development dependencies, including Ray. Selecting an accelerator extra with `uv run`
 or `uv sync` uses the locked PyPI build. On Apple Silicon with Python 3.10–3.14, that build requires macOS 14 or newer.
 
 After a source installation, run `source .venv/bin/activate` or use `.venv/bin/python` for the commands below.
 The ResNet module path is the same in TinyExp 0.3.0 and the [source checkout](getting-started.md#from-source).
 For commands that reference files in the repository, run from the checkout root.
 
-Check the active environment before launching:
+Check the active environment before launching a PyTorch experiment:
 
 ```bash
-python -c "import sys, torch, ray, accelerate; print(sys.version); print(torch.__version__); print(ray.__version__); print(accelerate.__version__)"
-command -v torchrun
-command -v accelerate
-command -v ray
+python -c "import sys, torch, torchvision; print(sys.version); print(torch.__version__, torchvision.__version__)"
 ```
+
+For a distributed run, check the launcher you plan to use: `command -v torchrun`, `command -v accelerate` or `command -v ray`.
 
 For GPU jobs, also check:
 
@@ -87,7 +88,7 @@ python -c "import torch; print(torch.cuda.is_available()); print(torch.cuda.devi
 ### Direct single process
 
 ```bash
-uv run python -m tinyexp.examples.pi_exp \
+python -m tinyexp.examples.pi_exp \
   launcher=mp \
   pi_cfg.total_samples=100000
 ```
@@ -154,6 +155,12 @@ python -m tinyexp.examples.mnist_exp \
   ray_cfg.ray_num_gpus_per_worker=0
 ```
 
+With two CUDA GPUs and eight logical CPUs, assign one GPU to each of the two default MNIST workers:
+
+```bash
+python -m tinyexp.examples.mnist_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_gpus_per_worker=1 exp_name=mnist_ray_ddp
+```
+
 ## TorchRun
 
 ```bash
@@ -165,7 +172,7 @@ This launches two MNIST processes on CPU. PyTorch’s `torchrun` supplies `RANK`
 For explicit rendezvous settings, run the two-process Monte Carlo example below.
 
 ```bash
-uv run torchrun \
+torchrun \
   --nnodes=1 \
   --node-rank=0 \
   --nproc-per-node=2 \
@@ -186,7 +193,7 @@ CPU distributed jobs use `CPUAccelerator` and PyTorch's Gloo backend. When `WORL
 For a single-node GPU example:
 
 ```bash
-uv run torchrun \
+torchrun \
   --nnodes=1 \
   --node-rank=0 \
   --nproc-per-node=2 \
@@ -202,7 +209,9 @@ For multi-node TorchRun, every node needs the same environment, source code, and
 
 ## Accelerate Launch
 
-`accelerate launch` is another external process owner. Use `launcher=mp` for the same reason as TorchRun.
+On `dev`, [add the `accelerate` extra](#common-requirements) for the CLI or `HFAccelerator`. The `video` extra also brings in Accelerate through PEFT. The six CPU experiments and native PyTorch backends work without it.
+
+`accelerate launch` starts the processes. Use `launcher=mp` for the same reason as TorchRun.
 
 ```bash
 accelerate launch --cpu --num-processes=1 -m tinyexp.examples.pi_exp launcher=mp
@@ -211,7 +220,7 @@ accelerate launch --cpu --num-processes=1 -m tinyexp.examples.pi_exp launcher=mp
 The following portable smoke test verifies the Accelerate entry path with one CPU process:
 
 ```bash
-uv run accelerate launch \
+accelerate launch \
   --cpu \
   --num-processes=1 \
   --num-machines=1 \
@@ -226,7 +235,7 @@ uv run accelerate launch \
 A multi-GPU launch can use the existing DDP accelerator when CUDA and NCCL are available:
 
 ```bash
-uv run accelerate launch \
+accelerate launch \
   --multi-gpu \
   --num-processes=2 \
   tinyexp/examples/image_understanding/resnet_exp.py \

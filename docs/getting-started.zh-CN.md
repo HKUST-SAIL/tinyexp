@@ -1,29 +1,146 @@
 # 快速入门
 
-想先离线跑一次？试试[用 CPU 重建三维小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md#run-offline-on-cpu)。本教程用[同一个 Python 文件](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/mnist_exp.py)训练两次手写数字分类器，比较正常训练和学习率为零时的预测。首次运行会下载 MNIST，两次训练合计需要几分钟。
+先用安装包自带的照片重建一只小鸭。已经跑过了？可以[改变训练步数](experiments/3d-vision/gaussian_splat.zh-CN.md#compare-120-and-720-steps)，或[用手写数字实验看看学习率的作用](#single-process)。
 
 <a id="install-and-run-mnist"></a>
 
-## 安装 TinyExp，准备识别手写数字
-
-MNIST 是一套手写数字图片，每张图都标出了正确答案，范围是 0 到 9。准备一个独立的 Python 环境（实测使用 3.12），在有写入权限的目录中打开终端。下面两种安装方式**选一种**即可。已经安装过 TinyExp 的读者可以[直接开始训练](#single-process)。
-
 <a id="from-pypi"></a>
 
-### 从 PyPI 安装
+## 从 PyPI 安装
 
-TinyExp 0.3.0 包含 MNIST 和[六个离线 CPU 实验](index.zh-CN.md#cpu)。在 Linux 或 Windows 上，第一条命令安装 CPU 版 PyTorch。使用 macOS 或已安装兼容的 PyTorch 和 TorchVision 时，跳过第一条命令。要运行 DQN，把第二条命令中的 `pytorch` 换成 `rl`。
+激活 Python 环境（实测使用 3.12），在可写目录中打开终端。可以沿用已有的 PyTorch 和 TorchVision（CPU 或 GPU 版）。Linux 或 Windows 全新环境可[先装 CPU 版](#cpu-only-pytorch)，避免下载 GPU 依赖。
+
+使用 Python 3.15 或安装 Ray 失败？请[换用这条安装命令](#without-ray)。只装了 `torch`？请[先补装匹配的 TorchVision](#pytorch-versions)。
+
+```bash
+python -m pip install "tinyexp[pytorch]"
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp
+```
+
+打开 `output/gaussian_splat_exp/comparison.png`，看第二列的鸭嘴。对照上排的目标图，中排的训练照片和下排的重建图，[哪一个位置更准](experiments/3d-vision/gaussian_splat.zh-CN.md#run-offline-on-cpu)？
+
+这套环境能跑 MNIST 和五个[离线实验](index.zh-CN.md#one-minute-cpu-lab)。要跑包括 DQN 在内的全部六个实验，把安装命令中的 `pytorch` 换成 `rl`。
+
+[安装问题](#installation-options) · [升级 TinyExp](#upgrade-tinyexp) · [修改源码](#from-source) · [选择依赖](#all-extras)
+
+<a id="single-process"></a>
+
+## 学习率为零，模型还能学会认数字吗？
+
+用[这份 Python 文件](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/mnist_exp.py)训练手写数字分类器。第一次运行会下载 MNIST，然后把训练集完整学三遍。`launcher=mp` 让训练在一个 CPU 进程中运行。两次训练合计需要几分钟。
+
+```bash
+python -m tinyexp.examples.mnist_exp launcher=mp
+```
+
+打开 `output/mnist_exp/predictions.png`。**Pred** 是模型猜的数字，猜对显示绿色，猜错显示红色。**True** 是数据集给出的正确答案。
+
+![模型训练三轮后对十张测试图片的预测和正确答案](assets/mnist-predictions.png)
+
+用相同的随机种子重新开始，把学习率设为零。换一个 `exp_name`，就能保留第一次的结果。
+
+```bash
+python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 exp_name=mnist_frozen
+```
+
+<a id="read-the-results"></a>
+
+## 看懂预测图和训练日志
+
+打开 `output/mnist_frozen/predictions.png`。这次模型的权重没有更新，同样十张图，大多数都被猜成了 0。
+
+![学习率为零时，模型对同样十张图片的预测](assets/mnist-frozen.png)
+
+对比 `output/mnist_exp/log.txt` 和 `output/mnist_frozen/log.txt` 中最后三条 `eval_metric`，它们是模型在全部 10,000 张测试图上的准确率。日志里的第一条准确率出现在**第一轮结束后**，下表的「训练前」是单独测的。
+
+| 学习率 | 训练前 | 第 1 轮（0） | 第 2 轮（1） | 第 3 轮（2） | 耗时 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 默认值 | 8.42% | 98.11% | 98.72% | 98.83% | 3 分 58 秒 |
+| 零 | 8.42% | 8.42% | 8.42% | 8.42% | 3 分 37 秒 |
+
+两次都用种子 42，每批 32 张图，使用 Intel Xeon Silver 4314 的两个核心、Python 3.12.10 和 PyTorch 2.11.0，计时扣除了 14.5 秒的数据准备时间。学习率为零时，模型一开始也能猜对一些数字，但看了三遍训练集，准确率仍停在 8.42%。
+
+<a id="run-and-inspect-an-experiment"></a>
+
+## 查看配置、修改批量和加载模型
+
+想在训练前确认配置是否生效？加上 `mode=help`，程序会打印最终配置并退出。对比下面两条命令输出的每批图片数量。
+
+```bash
+python -m tinyexp.examples.mnist_exp launcher=mp mode=help
+python -m tinyexp.examples.mnist_exp launcher=mp mode=help dataloader_cfg.train_batch_size_per_device=16
+```
+
+![终端中对比修改每批图片数量前后的 MNIST 配置](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tinyexp-demo-short.webp)
+
+想每批用 16 张图片训练，去掉 `mode=help` 并换一个实验名。复用实验名时，日志会追加，图片和保存训练状态的文件（检查点）会被替换。
+
+```bash
+python -m tinyexp.examples.mnist_exp launcher=mp dataloader_cfg.train_batch_size_per_device=16 exp_name=mnist_batch16
+```
+
+日志里的 `epoch` 表示轮次，`loss` 是当前这批图片的训练损失，`lr` 是学习率。`last.ckpt` 保存最近一次的训练状态。要重新评估**第一次训练**中表现最好的模型，加载它的 `best.ckpt`：
+
+```bash
+python -m tinyexp.examples.mnist_exp launcher=mp mode=eval resume_from=./output/mnist_exp/best.ckpt
+```
+
+[读训练循环](#how-it-works) · [换一个 CPU 实验](index.zh-CN.md#one-minute-cpu-lab) · [用两个进程训练](#two-ray-workers)
+
+<a id="installation-options"></a>
+
+## 其他安装方式与常见问题
+
+<a id="cpu-only-pytorch"></a>
+
+### 可选：安装 CPU 版 PyTorch
+
+**仅适用于全新的 Linux 或 Windows 环境**，在安装 TinyExp **之前**执行一次。使用 macOS 或已有 PyTorch（包括 GPU 版）时，请跳过这一步。
 
 ```bash
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-python -m pip install "tinyexp[pytorch]==0.3.0"
 ```
+
+装好后回到[小鸭实验](#from-pypi)或原来的教程，继续执行安装和训练命令。使用 Python 3.15 时，改用下面的[替代安装命令](#without-ray)。
+
+<a id="without-ray"></a>
+
+### Python 3.15 或找不到 Ray 安装包
+
+TinyExp 0.3.0 依赖 Ray，但 PyPI 上的 Ray 2.61.0 没有 CPython 3.15 对应的安装包，因此可能提示 `No matching distribution found for ray`。只跑 CPU 实验时，用下面的固定提交**替代** 0.3.0，无需安装 Ray。已在配好 PyTorch 和 TorchVision 的 Linux x86-64、Python 3.15.2 环境中验证。要跑 DQN，把 `pytorch` 换成 `rl`。
+
+```bash
+python -m pip install "tinyexp[pytorch] @ https://codeload.github.com/HKUST-SAIL/tinyexp/zip/8a865d00af23bcb09c4b671643b4f1dd80673f16"
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp
+```
+
+继续其他 CPU 教程时，跳过从 PyPI 安装的那一行，直接运行实验命令。这个固定提交仍会安装 Accelerate。MNIST 请用[单进程模式](#single-process)。需要 Ray 时，建议另建兼容的环境，例如 Python 3.12。
+
+<a id="upgrade-tinyexp"></a>
+
+### 升级 TinyExp
+
+在全新环境中，pip 会选择最新的兼容正式版。已有 TinyExp 时，pip 通常会保留已安装的版本。要升级从 PyPI 安装的 TinyExp，请运行：
+
+```bash
+python -m pip install -U "tinyexp[pytorch]"
+```
+
+要跑 DQN，把 `pytorch` 换成 `rl`。如果旧版运行小鸭时提示 `No module named 'tinyexp.examples.vision_3d'`，升级后重试即可。从 0.2.3 升级时，其他实验的路径变化见[模块迁移表](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.0/CHANGELOG.md#breaking-changes)。
+
+<a id="pytorch-versions"></a>
+
+### 匹配 PyTorch 和 TorchVision
+
+如果只装了 `torch`，先按 PyTorch 版本和计算后端[选择配套的 TorchVision](https://pytorch.org/get-started/previous-versions/)，再安装 TinyExp。需要特定版本的 CUDA、ROCm 或厂商提供的 PyTorch 时，请看[环境要求](running-modes.zh-CN.md#common-requirements)。
+
+**在 CPU 上遇到 `cannot import name 'DTensor'`？** 安装 [`dev` 源码](#from-source)，CPU 实验会跳过张量并行后端。我们在 Python 3.12、PyTorch 2.3.1 CPU、TorchVision 0.18.1 CPU 和 NumPy 1.26.4 的环境里跑通了全部六个实验。
 
 <a id="from-source"></a>
 
 ### 从源码安装
 
-想修改算法时，用 Git 下载与教程对应的正式版源码。参与开发时可将 `v0.3.0` 换成 `dev`。已有源码时，在仓库根目录运行最后一条即可。要运行 DQN，请使用 `.[rl]`。
+想修改算法时，选择与已安装版本对应的 Git 标签（例如 `v0.3.0`）。参与开发或[当前 Python 没有匹配的 Ray 安装包](#without-ray)时，改用 `dev`。已有源码时，在仓库根目录运行最后一条即可。要运行 DQN，请使用 `.[rl]`。
 
 ```bash
 git clone --depth 1 --branch v0.3.0 https://github.com/HKUST-SAIL/tinyexp.git
@@ -31,30 +148,31 @@ cd tinyexp
 python -m pip install -e ".[pytorch]"
 ```
 
-`--depth 1` 只下载指定版本的快照。需要完整克隆时可省略它，也可以稍后运行 `git fetch --unshallow` 补全历史。
+可编辑安装会直接使用仓库里的 Python 文件。先按默认配置跑一次，再[改一行代码重建小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md#try-your-own-idea)，在训练命令后加上新的 `exp_name`，就能分开保存两次结果。继续教程里的其他实验前，先恢复这一行。
 
-**使用 `dev` 时**，Linux 或 Windows 用户可以先按[上文](#from-pypi)安装 CPU 版 PyTorch，再运行 `python -m pip install -e ".[rl]"`。六个 CPU 实验都能跑，且无需安装 Ray、Redis、W&B 和 Trackio。不跑 DQN 时用 `.[pytorch]` 即可。0.3.0 仍默认安装这些组件（Trackio 需要 Python 3.10 及以上）。
+<a id="all-extras"></a>
 
-**想验证自己的想法？** 可编辑安装会直接使用仓库里的 Python 文件。先按默认配置跑一次，再改一行代码，在训练命令后加上新的 `exp_name`，就能分开保存两次结果。继续教程里的其他实验前，先恢复这一行。
+### 按需选择：核心框架、PyTorch 入门或完整安装
 
-你可以[按兴趣选一个](index.zh-CN.md#browse-by-topic)，也可以继续下面的手写数字实验。需要特定版本的 CUDA、ROCm 或厂商提供的 PyTorch 时，请看[环境要求](running-modes.zh-CN.md#common-requirements)。
+在 `dev` 中用 `.[pytorch]` 可跑五个 CPU 实验，用 `.[rl]` 可跑全部六个，都无需安装 Accelerate、Ray、Redis、W&B 和 Trackio。[没有匹配的 Ray 安装包](#without-ray)时，选这两种之一。PyPI 0.3.0 和 `dev` 的 `all` 都依赖 Ray。
 
-<a id="single-process"></a>
+| 用途 | PyPI | `dev` 仓库根目录 |
+| --- | --- | --- |
+| 核心框架，不含 PyTorch | `pip install tinyexp` | `pip install -e .` |
+| 推荐入门 | `pip install "tinyexp[pytorch]"` | `pip install -e ".[pytorch]"` |
+| 全部运行时依赖组 | 0.3.0 适用：`pip install "tinyexp[pytorch,rl,vit,video,swanlab]"` | `pip install -e ".[all]"` |
 
-## 先用一个 CPU 进程训练
+**等支持 `all` 的版本发布后**，才能直接用 `pip install "tinyexp[all]"`。使用 0.3.0 时，pip 可能只提示缺少 `all` 就结束安装，并未装全可选依赖。[免 Ray 安装方式](#without-ray)使用的固定提交也不提供 `all`。
 
-第一条命令会在首次运行时下载 MNIST，然后把训练集完整学三遍。`launcher=mp` 让实验直接在当前 Python 进程里运行。
+`all` 包含视频模型依赖，不含开发和文档工具。Trackio 需要 Python 3.10 及以上，Python 3.9 会跳过它。只需要某项功能时，可[按需选择组件](running-modes.zh-CN.md#common-requirements)。
 
-第二条命令用相同的随机种子和启动方式重新开始，把学习率设为 `0.0`。`exp_name=mnist_frozen` 让这次结果保存在另一个目录，方便[比较两次训练](#read-the-results)。
+特殊要求请看实验文件开头的运行说明。例如，网格拟合需要另装匹配的 PyTorch3D；如果 MiniMind 指定的 Transformers 版本与当前环境不同，建议单独建环境。GPU 驱动、Redis 服务端也需要另行安装。
 
-```bash
-python -m tinyexp.examples.mnist_exp launcher=mp
-python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 exp_name=mnist_frozen
-```
+## 进阶实验
 
 <a id="two-ray-workers"></a>
 
-## 可选，用两个进程一起训练
+### 用两个 Ray 进程训练 MNIST
 
 使用 `dev` 时，请先在仓库根目录运行 `python -m pip install -e ".[pytorch,ray]"`。单进程 MNIST 和 `torchrun` 都不需要 Ray。
 
@@ -65,72 +183,13 @@ python -m tinyexp.examples.mnist_exp
 python -m tinyexp.examples.mnist_exp optimizer_cfg.lr_per_img=0.0 exp_name=mnist_frozen
 ```
 
-<a id="read-the-results"></a>
+预览图取自第 0 个进程，从测试集第 0 张开始，每隔一张取一张。准确率统计两个进程的全部结果。第一条命令实测三轮准确率分别为 98.44%、98.86% 和 98.86%。重新加载最终检查点后仍为 98.86%。
 
-## 看懂预测图和训练日志
-
-![模型训练三轮后对十张测试图片的预测和正确答案](assets/mnist-predictions.png)
-
-打开 `output/mnist_exp/predictions.png`。**Pred** 是模型猜的数字，猜对显示绿色，猜错显示红色。**True** 是数据集给出的正确答案。
-
-预览图最多展示编号为 0 的进程拿到的第一批测试图片中的 10 张。两个进程会分摊测试集，所以默认运行的预览从第 0 张开始，每隔一张取一张。最终准确率统计了两个进程的全部结果。
-
-在终端或 `output/mnist_exp/log.txt` 中找这四个字段。
-
-| 字段 | 怎么读 |
-| --- | --- |
-| `epoch` | 完整看一遍训练集算一轮。三轮依次记为 0、1、2。 |
-| `loss` | 当前这一批图片的训练损失。越低越好，不同批次之间会有波动。 |
-| `lr` | 学习率，控制每次调整模型参数的幅度。 |
-| `eval_metric` | 模型在全部 10,000 张测试图片上答对的比例。越高越好。 |
-
-比较 `output/mnist_exp/log.txt` 和 `output/mnist_frozen/log.txt` 中最后三条 `eval_metric` 记录。复用实验名时，日志会追加，图片和保存训练状态的文件（检查点）会被替换。`last.ckpt` 保存最近一次的状态，`best.ckpt` 保存评估成绩最好时的状态。换一个 `exp_name` 就能保留原来的文件。
-
-日志里第一个准确率出现在**第一轮结束后**。下表的「训练前」是单独测的。模型即使还没学过，也能碰巧猜对一些数字。
-
-| 运行方式 | 训练前 | 第 1 轮（0） | 第 2 轮（1） | 第 3 轮（2） | 耗时 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 默认，两个 Ray 进程 | 8.42% | 98.44% | 98.86% | 98.86% | 1 分 57 秒 |
-| 单进程 | 8.42% | 98.11% | 98.72% | 98.83% | 3 分 58 秒 |
-| 单进程，学习率为零 | 8.42% | 8.42% | 8.42% | 8.42% | 3 分 37 秒 |
-
-![学习率为零时，同样十张图片中的大多数都被猜成了 0](assets/mnist-frozen.png)
-
-对照最后两行就能看到学习率的影响。模型看了三遍图片，学习率为零的那次准确率仍是 8.42%。两次单进程实验各用两个 CPU 核心，计时都扣除了 14.5 秒的数据准备时间。
-
-实测使用 Intel Xeon Silver 4314、Python 3.12.10、PyTorch 2.11.0，随机种子为 42，每个进程每批 32 张图。默认运行使用 Ray 2.58.0，每个进程分配 4 个逻辑 CPU。计时从启动 Ray 到关闭，包含首次下载、训练、评估和导出，不含安装。重新加载最终检查点后，10,000 张测试图上的准确率仍为 98.86%。默认运行的总批量和初始学习率也变了，不能单凭耗时判断增加进程能加速多少。
-
-<a id="run-and-inspect-an-experiment"></a>
-
-## 查看配置、修改批量和加载模型
-
-![终端中对比修改每批图片数量前后的 MNIST 配置](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/tinyexp-demo-short.webp)
-
-TinyExp 用 Hydra 的 `key=value` 写法修改配置。比如想让模型每次读 16 张图片，训练时选下面第二条命令。两条都用一个 CPU 进程。
-
-```bash
-python -m tinyexp.examples.mnist_exp launcher=mp
-python -m tinyexp.examples.mnist_exp launcher=mp dataloader_cfg.train_batch_size_per_device=16
-```
-
-想先确认设置是否生效？加上 `mode=help`，程序会打印最终配置并退出，无需启动工作进程。
-
-```bash
-python -m tinyexp.examples.mnist_exp launcher=mp mode=help
-python -m tinyexp.examples.mnist_exp launcher=mp mode=help dataloader_cfg.train_batch_size_per_device=16
-```
-
-训练结束后，用 `mode=eval` 重新评估保存的最佳模型。`resume_from` 指定要读取的文件。
-
-```bash
-python -m tinyexp.examples.mnist_exp launcher=mp mode=eval resume_from=./output/mnist_exp/best.ckpt
-```
-
-各实验支持的模式不同。MNIST 和 ResNet 支持训练 `train` 和评估 `eval`，用随机采样估算圆周率的实验使用 `run`，DeiT-S 还提供性能测试 `bench`。想自己分配 CPU 数量，可以查看[本机 Ray 工作进程](running-modes.zh-CN.md#local-ray-workers)。
+在[同一台机器](#read-the-results)上使用 Ray 2.58.0，每个进程分配 4 个逻辑 CPU，每批 32 张图。实测 1 分 57 秒，包含启动、首次下载、训练、评估、导出和关闭。总批量和初始学习率也变了，不能单凭耗时判断增加进程能加速多少。[配置本机工作进程](running-modes.zh-CN.md#local-ray-workers)。
 
 <a id="fine-tune-minimind-on-one-gpu"></a>
 
-## 用一张显卡教语言模型回答问题
+### 用一张显卡教语言模型回答问题
 
 [MiniMind](https://github.com/jingyaogong/minimind) 是 Jingyao Gong 和其他贡献者开发的小型语言模型。这个实验从学过续写的基础模型出发，用四段示范对话教它回答问题。这种学习方式叫**监督微调（SFT）**。也可以[自己从零训练基础模型](experiments/language-models/minimind_pretrain.zh-CN.md)。
 
@@ -147,7 +206,7 @@ CUDA_VISIBLE_DEVICES=0 python -m tinyexp.examples.language_models.minimind.minim
 
 <a id="try-resnet-50-without-imagenet"></a>
 
-## 用内置图形训练图像分类模型 ResNet-50
+### 用内置图形训练图像分类模型 ResNet-50
 
 在[源码仓库](#from-source)根目录运行下面的命令。CPU 会用 5 张几何图形训练一轮，另外 5 张用于验证。整个过程无需下载 ImageNet 数据集或启动 Redis 服务。
 

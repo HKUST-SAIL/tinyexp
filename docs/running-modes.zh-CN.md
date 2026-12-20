@@ -29,19 +29,22 @@
 | 读写权限 | 工作进程能读取代码和数据，并能写入 `output_root`。 |
 | 多机运行 | 所有机器使用一致的代码、配置和依赖版本。 |
 
-在[源码仓库](getting-started.zh-CN.md#from-source)中，下面的命令会安装 `pytorch` 依赖组并自动选择计算后端。需要其他依赖组时，按实验文件开头的说明指定 `EXTRAS`，例如 `make install-pytorch EXTRAS=video`。多个组用逗号分隔。
+已有配套的 PyTorch 和 TorchVision（CPU 或 GPU 版）时，在当前环境中[从 PyPI](getting-started.zh-CN.md#from-pypi) 或[从源码](getting-started.zh-CN.md#from-source)安装 TinyExp 即可。需要[补装 TorchVision](getting-started.zh-CN.md#pytorch-versions) 或[找不到匹配的 Ray 安装包](getting-started.zh-CN.md#without-ray)时，请看安装指南。
+
+在 `dev` 源码仓库中新建实验环境时，下面的命令会自动选择计算后端并安装 `pytorch` 依赖组，无需开发工具或 Ray。需要其他依赖组时，按实验文件开头的说明指定 `EXTRAS`，例如 `make install-pytorch EXTRAS=video`。多个组用逗号分隔。
 
 ```bash
 make install-pytorch
 ```
 
-如果使用发布版，在已激活的虚拟环境里运行 `uv pip install --torch-backend auto 'tinyexp[pytorch]'`，按需替换方括号内的依赖组。普通 `pip` 使用它配置的软件包索引。
+想在全新环境里安装发布版并自动选择计算后端，可激活虚拟环境后运行 `uv pip install --torch-backend auto 'tinyexp[pytorch]'`，按需替换方括号内的依赖组。普通 `pip` 使用它配置的软件包索引。
 
-**用 pip 安装 `dev` 源码时**，按需选择组件。PyPI 0.3.0 在 Python 3.10 及以上默认安装下列四个组件。`make install` 使用的 `dev` 依赖组也会安装它们，供测试使用。
+**用 pip 安装 `dev` 源码时**，按需选择组件。PyPI 0.3.0 的 `pytorch` 依赖组包含 Accelerate、Ray、Redis、W&B 和 Trackio（Python 3.10 及以上）。开发时，`make install` 会安装后四项供测试使用，PyTorch 后端由你选择。
 
 | 用途 | 在 `dev` 仓库根目录运行 |
 | --- | --- |
 | 单进程或 `torchrun` | `python -m pip install -e ".[pytorch]"` |
+| `accelerate launch` 或 ResNet 的 `hf` 后端 | `python -m pip install -e ".[pytorch,accelerate]"` |
 | Ray 工作进程（MNIST、π 的默认启动方式） | `python -m pip install -e ".[pytorch,ray]"` |
 | 单独使用 Redis 缓存 | `python -m pip install -e ".[pytorch,redis]"` |
 | 默认 ResNet（Ray 和 Redis） | `python -m pip install -e ".[pytorch,ray,redis]"` |
@@ -52,22 +55,21 @@ make install-pytorch
 
 ```bash
 make install-without-pytorch
-uv pip install --python .venv/bin/python torch torchvision accelerate \
+uv pip install --python .venv/bin/python torch torchvision \
   --index <pytorch-index-url> --default-index https://pypi.org/simple
 ```
 
-已有兼容的 PyTorch 时，可以直接补装实验依赖，例如 `uv pip install --python .venv -e '.[video]'`。`make install`、常规 `uv run` 和 `uv sync --inexact` 同步核心环境时会保留可选包。通过 `uv run` 或 `uv sync` 指定加速器依赖组时，会使用锁定的 PyPI 版本。在搭载 Apple 芯片、使用 Python 3.10–3.14 的机器上，这个版本需要 macOS 14 或更高版本。
+已有兼容的 PyTorch 时，可以直接补装实验依赖，例如 `uv pip install --python .venv -e '.[video]'`。保持环境轻量，请激活环境后直接运行，或使用 `uv run --no-dev`。普通 `uv run` 还会安装包括 Ray 在内的开发依赖。通过 `uv run` 或 `uv sync` 指定加速器依赖组时，会使用锁定的 PyPI 版本。在搭载 Apple 芯片、使用 Python 3.10–3.14 的机器上，这个版本需要 macOS 14 或更高版本。
 
 源码安装后，运行 `source .venv/bin/activate` 激活环境，也可以直接使用 `.venv/bin/python`。TinyExp 0.3.0 和[源码仓库](getting-started.zh-CN.md#from-source)中的 ResNet 模块路径相同。引用仓库内文件的命令请在仓库根目录运行。
 
-先检查解释器、依赖版本和命令路径。
+运行 PyTorch 实验前，先检查当前解释器和依赖版本。
 
 ```bash
-python -c "import sys, torch, ray, accelerate; print(sys.version); print(torch.__version__); print(ray.__version__); print(accelerate.__version__)"
-command -v torchrun
-command -v accelerate
-command -v ray
+python -c "import sys, torch, torchvision; print(sys.version); print(torch.__version__, torchvision.__version__)"
 ```
+
+分布式训练时，按需检查启动命令的路径：`command -v torchrun`、`command -v accelerate` 或 `command -v ray`。
 
 要用 GPU 时，再确认 CUDA 是否可用、当前进程能看到几张卡。
 
@@ -86,7 +88,7 @@ python -c "import torch; print(torch.cuda.is_available()); print(torch.cuda.devi
 下面用 10 万个随机样本估算圆周率。`launcher=mp` 直接在当前 Python 进程执行 `Exp.run()`，实验的加速器决定使用 CPU 还是 GPU。
 
 ```bash
-uv run python -m tinyexp.examples.pi_exp \
+python -m tinyexp.examples.pi_exp \
   launcher=mp \
   pi_cfg.total_samples=100000
 ```
@@ -145,6 +147,12 @@ python -m tinyexp.examples.mnist_exp \
   ray_cfg.ray_num_gpus_per_worker=0
 ```
 
+如果有两张 CUDA 显卡和 8 个逻辑 CPU，可为 MNIST 默认的两个工作进程各分配一张卡：
+
+```bash
+python -m tinyexp.examples.mnist_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_gpus_per_worker=1 exp_name=mnist_ray_ddp
+```
+
 ## 用 TorchRun 启动多进程训练
 
 下面用 `torchrun` 启动两个 CPU 进程训练手写数字分类模型。
@@ -156,7 +164,7 @@ torchrun --standalone --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=
 `torchrun` 设置 `RANK`、`WORLD_SIZE`（进程总数）、`LOCAL_RANK`、`MASTER_ADDR` 和 `MASTER_PORT`。每个进程以 `launcher=mp` 直接执行实验。如果要自己指定各进程会合的地址和端口，可以用下面的两进程圆周率实验。
 
 ```bash
-uv run torchrun \
+torchrun \
   --nnodes=1 \
   --node-rank=0 \
   --nproc-per-node=2 \
@@ -172,7 +180,7 @@ CPU 分布式任务使用 `CPUAccelerator` 和 PyTorch 的 Gloo 通信后端。`
 GPU 上使用 `DDPAccelerator` 时，需要支持 CUDA 和 NCCL 的 PyTorch，每个进程都要能看到对应的 NVIDIA 显卡。按一卡一进程启动时，进程数不能超过要使用的可见显卡数。下面在一台机器上用两张卡训练 ResNet。
 
 ```bash
-uv run torchrun \
+torchrun \
   --nnodes=1 \
   --node-rank=0 \
   --nproc-per-node=2 \
@@ -190,7 +198,9 @@ uv run torchrun \
 
 ## 用 Accelerate 启动
 
-`accelerate launch` 也会创建进程，因此实验使用 `launcher=mp`。先在 CPU 上试一次。
+在 `dev` 上使用 Accelerate 命令行或 `HFAccelerator` 时，[加装 `accelerate` 依赖组](#common-requirements)。`video` 依赖组也会通过 PEFT 引入 Accelerate。六个 CPU 入门实验和原生 PyTorch 后端都可以独立运行。
+
+`accelerate launch` 负责创建进程，因此实验使用 `launcher=mp`。先在 CPU 上试一次。
 
 ```bash
 accelerate launch --cpu --num-processes=1 -m tinyexp.examples.pi_exp launcher=mp
@@ -199,7 +209,7 @@ accelerate launch --cpu --num-processes=1 -m tinyexp.examples.pi_exp launcher=mp
 如果要在不同机器上复现同样的单进程运行，可以显式指定各项参数。
 
 ```bash
-uv run accelerate launch \
+accelerate launch \
   --cpu \
   --num-processes=1 \
   --num-machines=1 \
@@ -214,7 +224,7 @@ uv run accelerate launch \
 CUDA 和 NCCL 可用时，可以用下面的命令启动两个 GPU 进程，并在实验内部使用 DDP 加速器。
 
 ```bash
-uv run accelerate launch \
+accelerate launch \
   --multi-gpu \
   --num-processes=2 \
   tinyexp/examples/image_understanding/resnet_exp.py \

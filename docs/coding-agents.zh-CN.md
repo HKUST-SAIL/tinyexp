@@ -20,11 +20,11 @@ python -c "import tinyexp.examples.mnist_exp as m; print(m.__doc__)"
 | --- | --- |
 | `tests/examples/test_examples_help_smoke.py` | 检查[实验目录](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)是否链接到全部实验、各示例是否处理列出的模式，并校验运行说明、根目录下的各份 README、实验目录、`SKILL.md` 和 `docs/**/*.md` 中命令的配置项名称和值类型。 |
 | 同文件的 `test_documentation_assets_are_used` | 对照 Markdown 和 HTML 链接检查本地资源与 Pages 媒体清单，排除 `.tape` 源文件，保留已发布的 PyPI 页面使用的图片。 |
-| `tests/test_tinyexp_artifacts.py` | 公开模块有文档字符串。在新进程中执行 `import tinyexp` 后，torch、ray、redis、wandb、trackio 和 swanlab 仍未加载。 |
+| `tests/test_tinyexp_artifacts.py` | 在新进程中执行 `import tinyexp` 后，PyTorch 和可选组件仍未加载。原生后端无需 Accelerate。 |
 
 维护代码时，请保留文档依赖的几项约定。
 
-- 用到时才导入 PyTorch、Ray、Redis 或对应的实验追踪工具。不开缓存的 Ray 与不使用 Ray 的 Redis 必须能独立运行。
+- 用到时才导入 PyTorch、Accelerate、Ray、Redis 或对应的实验追踪工具。不开缓存的 Ray 与不使用 Ray 的 Redis 必须能独立运行。
 - 已发布的配置组件仍能从 `tinyexp.exp_mixins.basic_mixins` 导入。
 - 保持 `tinyexp/__init__.py` 的位置，包根目录不放 YAML 文件。Hydra 在 `pkg://tinyexp` 下需要读取 ConfigStore 中的 `cfg` 条目。
 - 从 `examples/` 移到库内的代码会计入覆盖率，变更代码的覆盖率目标为 80%。

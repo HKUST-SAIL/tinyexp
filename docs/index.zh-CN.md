@@ -10,19 +10,27 @@ title: 用 CPU 训练的单文件 PyTorch 实验
 
 用单文件 PyTorch 实验理解深度学习算法，快速验证自己的想法。
 
-**[用 CPU 从 24 张图重建一只小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md#run-offline-on-cpu)**。安装后按默认配置运行一次，单个 CPU 线程实测约 **10 秒**。打开[这个 Python 文件](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py)，[把高斯点的初始尺寸减半](experiments/3d-vision/gaussian_splat.zh-CN.md#try-your-own-idea)。从新角度看，鸭嘴会更清晰吗？
+**[用 CPU 从 24 张图重建一只小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md#run-offline-on-cpu)**。安装后按默认配置运行一次，单个 CPU 线程实测约 **10 秒**。
 
-[按主题选实验](#browse-by-topic) · [按硬件查找全部实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
+可以沿用已有的 PyTorch 和 TorchVision（CPU 或 GPU 版）。<br>
+Linux 或 Windows 全新环境可[先装 CPU 版](getting-started.zh-CN.md#cpu-only-pytorch)，避免下载 GPU 依赖。[安装指南](getting-started.zh-CN.md#from-pypi)
 
-<a id="用-cpu-离线跑一个实验"></a>
+```bash
+python -m pip install "tinyexp[pytorch]"
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp
+```
+
+打开 `output/gaussian_splat_exp/comparison.png`，看第二列的鸭嘴。对照上排的目标图，中排的训练照片和下排的重建图，哪一个位置更准？
+
+**少训练 600 步会怎样？** 在训练命令后加上 `train_cfg.steps=120 exp_name=duck120`。打开 `output/duck120/comparison.png`，[对比训练 120 步和 720 步后画出的鸭嘴](experiments/3d-vision/gaussian_splat.zh-CN.md#compare-120-and-720-steps)。
+
+[读 Python 实验文件](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py) · [按主题选实验](#browse-by-topic) · [按硬件查找全部实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
+
+<a id="用-cpu-离线跑一个实验"></a><a id="one-minute-cpu-lab"></a>
 
 ## 一分钟 CPU 实验室
 
-[从 PyPI 安装 TinyExp 0.3.0](getting-started.zh-CN.md#from-pypi)后，下面六个实验都能离线训练和评估。DQN 需要 `rl` 依赖组。[实测耗时](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments)为安装后在 Intel Xeon Silver 4314 上用 1 或 2 个线程按默认配置运行一次的时间。实际耗时因机器而异。
-
-**[在浏览器里试试训练好的 TinyVLM](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh)**，无需安装。再遮住一列像素，整句描述和单独问出的颜色、形状还一致吗？
-
-在 Colab [亲手训练 TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb)，或[旋转三维小鸭](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb)。
+六个实验安装后都能离线训练和评估。[实测耗时](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments)为在 Intel Xeon Silver 4314 上用 1 或 2 个线程按默认配置运行一次的时间。实际耗时因机器而异。
 
 <div class="grid cards" markdown>
 
@@ -62,7 +70,11 @@ title: 用 CPU 训练的单文件 PyTorch 实验
 
     如果只从最近的 32 步学习，小车还能保持平衡吗？
 
+    运行 DQN 请安装 `tinyexp[rl]`。
+
 </div>
+
+**不想在本地安装？** [在浏览器里试试训练好的 TinyVLM](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh)，或在 Colab [亲手训练 TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb)、[旋转三维小鸭](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb)。
 
 <a id="browse-by-topic"></a>
 
@@ -79,8 +91,8 @@ title: 用 CPU 训练的单文件 PyTorch 实验
 
 ## 运行和编写实验
 
-- 只有一张显卡？可以先看 [RTX 4080 上的图像生成训练成本](experiments/image-generation/sampling.zh-CN.md#training-cost-and-limits)和 [MiniMind 的显存用量](experiments/language-models/minimind.zh-CN.md#what-did-the-runs-cost)。
-- [查看配置并加载保存的模型](getting-started.zh-CN.md#run-and-inspect-an-experiment)，或[为多卡、多机训练选择启动方式](running-modes.zh-CN.md#mode-matrix)。
+- [改一行代码重建小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md#try-your-own-idea)，或[查看配置并加载保存的模型](getting-started.zh-CN.md#run-and-inspect-an-experiment)。
 - [了解 MNIST 实验的结构](getting-started.zh-CN.md#how-it-works)，阅读[设计理念](philosophy.zh-CN.md)，或[查找模块和接口](modules.zh-CN.md)。
+- 查看 [RTX 4080 上的图像生成训练成本](experiments/image-generation/sampling.zh-CN.md#training-cost-and-limits)和 [MiniMind 的显存用量](experiments/language-models/minimind.zh-CN.md#what-did-the-runs-cost)，或[为多卡、多机训练选择启动方式](running-modes.zh-CN.md#mode-matrix)。
 
 [让编程助手使用 TinyExp](coding-agents.zh-CN.md#use-the-tinyexp-agent-skill) · [检查文档](coding-agents.zh-CN.md#documentation-checks-and-invariants)

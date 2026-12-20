@@ -6,11 +6,18 @@
 
 ## Run both models on CPU
 
-Use the [CPU installation guide](../../getting-started.md#from-pypi) for a fresh environment. Skip the first line if TinyExp 0.3.0 is installed. The experiment draws its own data offline and took about 17 seconds per run on two CPU threads.
+The experiment draws its own data offline and took about 17 seconds per run on two CPU threads.
+
+Already set up the CPU lab? Skip the first line. [CPU-only setup for Linux or Windows](../../getting-started.md#cpu-only-pytorch) · [Installation guide](../../getting-started.md#from-pypi)
 
 ```bash
-python -m pip install "tinyexp[pytorch]==0.3.0"
+python -m pip install "tinyexp[pytorch]"
 python -m tinyexp.examples.image_understanding.unet_seg_exp
+```
+
+Now disable skip connections and save the second run separately:
+
+```bash
 python -m tinyexp.examples.image_understanding.unet_seg_exp model_cfg.skip=false exp_name=no_skip
 ```
 

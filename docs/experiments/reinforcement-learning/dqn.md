@@ -6,10 +6,12 @@
 
 ## Watch the cart lose its balance
 
-For a fresh environment, see the [CPU installation guide](../../getting-started.md#from-pypi). The `rl` extra includes PyTorch and Gymnasium. Once installed, the experiment runs offline on CPU without a display or a dataset.
+DQN needs Gymnasium to simulate the cart. Use `rl` instead of `pytorch` to install both PyTorch and Gymnasium. Training runs offline on CPU without a display or a dataset.
+
+[CPU-only setup for Linux or Windows](../../getting-started.md#cpu-only-pytorch) · [Installation guide](../../getting-started.md#from-pypi) (choose `rl`)
 
 ```bash
-python -m pip install "tinyexp[rl]==0.3.0"
+python -m pip install "tinyexp[rl]"
 python -m tinyexp.examples.reinforcement_learning.dqn_exp
 ```
 

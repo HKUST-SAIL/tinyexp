@@ -15,7 +15,7 @@
 准备支持 BF16 的 CUDA 显卡和[兼容的 PyTorch](../../running-modes.zh-CN.md#common-requirements)。较新的 Diffusers 和本地 MiniMind 使用的 Transformers 4.57.6 对 Hugging Face Hub 的版本要求冲突，请分开安装。首次运行会下载模型权重。先训练 30 步，再生成视频。
 
 ```bash
-python -m pip install "tinyexp[video]==0.3.0"
+python -m pip install "tinyexp[video]"
 python -m tinyexp.examples.video_generation.wan21_lora_exp train_cfg.steps=30
 python -m tinyexp.examples.video_generation.wan21_lora_exp mode=sample
 ```

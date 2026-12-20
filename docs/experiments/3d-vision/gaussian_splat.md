@@ -8,14 +8,14 @@
 
 ## Run offline on CPU
 
-Run in a writable directory. In a fresh environment, [install CPU-only PyTorch first](../../getting-started.md#from-pypi) to avoid downloading GPU libraries. After installation, the second command works offline. No CUDA, pretrained weights, pose estimation or extra dataset download is needed.
+Run in a writable directory. The package includes the photos and camera poses, so training works offline without CUDA or pretrained weights.
+
+Already installed TinyExp for the CPU lab? Skip the first line. Otherwise, see [CPU-only setup for Linux or Windows](../../getting-started.md#cpu-only-pytorch) or the [installation guide](../../getting-started.md#from-pypi).
 
 ```bash
-python -m pip install "tinyexp[pytorch]==0.3.0"
+python -m pip install "tinyexp[pytorch]"
 python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 ```
-
-If you installed TinyExp 0.2.3 from PyPI, use `python -m tinyexp.examples.gaussian_splat_exp` instead. Omit `vision_3d.` in the other commands on this page too.
 
 Open `output/gaussian_splat_exp/comparison.png`. Look at the second column: is the beak in the right place?
 

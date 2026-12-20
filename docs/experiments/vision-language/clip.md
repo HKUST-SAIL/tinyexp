@@ -6,10 +6,12 @@
 
 ## Find the blue triangle
 
-Use the [CPU installation guide](../../getting-started.md#from-pypi) for a fresh environment. Skip the first line if TinyExp 0.3.0 is installed. The experiment draws its own images and needs no dataset or pretrained weights.
+The experiment draws its own images and needs no dataset or pretrained weights.
+
+Already set up the CPU lab? Skip the first line. [CPU-only setup for Linux or Windows](../../getting-started.md#cpu-only-pytorch) · [Installation guide](../../getting-started.md#from-pypi)
 
 ```bash
-python -m pip install "tinyexp[pytorch]==0.3.0"
+python -m pip install "tinyexp[pytorch]"
 python -m tinyexp.examples.vision_language.clip_exp
 ```
 

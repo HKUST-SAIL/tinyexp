@@ -6,11 +6,18 @@
 
 ## 在 CPU 上跑两组对照
 
-新环境请先看 [CPU 安装说明](../../getting-started.zh-CN.md#from-pypi)。已安装 TinyExp 0.3.0 时跳过第一行。默认离线生成数据，双线程 CPU 每组约 17 秒。
+实验在本地生成数据，双线程 CPU 每组实测约 17 秒。
+
+已装好 CPU 入门实验的环境就跳过第一行。[Linux 或 Windows 仅装 CPU 版](../../getting-started.zh-CN.md#cpu-only-pytorch) · [安装指南](../../getting-started.zh-CN.md#from-pypi)
 
 ```bash
-python -m pip install "tinyexp[pytorch]==0.3.0"
+python -m pip install "tinyexp[pytorch]"
 python -m tinyexp.examples.image_understanding.unet_seg_exp
+```
+
+再关掉跳跃连接，把第二次训练的结果单独保存：
+
+```bash
 python -m tinyexp.examples.image_understanding.unet_seg_exp model_cfg.skip=false exp_name=no_skip
 ```
 

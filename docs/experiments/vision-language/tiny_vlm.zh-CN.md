@@ -14,10 +14,14 @@
 
 ## 先看换图后答案怎么变
 
-在 Colab 选择「运行时 → 全部运行」，然后在最后一个单元格更换颜色或形状。本地运行请参考 [CPU 安装说明](../../getting-started.zh-CN.md#from-pypi)。已安装 TinyExp 0.3.0 时跳过第一行。模型在 CPU 上从零训练，本地画图，无需下载数据或权重。
+在 Colab 选择「运行时 → 全部运行」，然后在最后一个单元格更换颜色或形状。
+
+模型在 CPU 上从零训练，本地画图，无需下载数据或权重。
+
+已装好 CPU 入门实验的环境就跳过第一行。[Linux 或 Windows 仅装 CPU 版](../../getting-started.zh-CN.md#cpu-only-pytorch) · [安装指南](../../getting-started.zh-CN.md#from-pypi)
 
 ```bash
-python -m pip install "tinyexp[pytorch]==0.3.0"
+python -m pip install "tinyexp[pytorch]"
 python -m tinyexp.examples.vision_language.tiny_vlm_exp
 ```
 

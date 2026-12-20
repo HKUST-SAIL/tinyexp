@@ -6,10 +6,12 @@
 
 ## 先看小车怎样失去平衡
 
-新环境请先看 [CPU 安装说明](../../getting-started.zh-CN.md#from-pypi)。`rl` 包含 PyTorch 和 Gymnasium。安装后用 CPU 离线运行，无需显示器或数据集。
+DQN 还需要 Gymnasium 来模拟小车。用 `rl` 代替 `pytorch` 就能一起装好。之后可用 CPU 离线训练，无需显示器或数据集。
+
+[Linux 或 Windows 仅装 CPU 版](../../getting-started.zh-CN.md#cpu-only-pytorch) · [安装指南](../../getting-started.zh-CN.md#from-pypi)（选择 `rl`）
 
 ```bash
-python -m pip install "tinyexp[rl]==0.3.0"
+python -m pip install "tinyexp[rl]"
 python -m tinyexp.examples.reinforcement_learning.dqn_exp
 ```
 

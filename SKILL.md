@@ -17,17 +17,20 @@ Keep each component's configurable fields and its `build_*` method in the same `
 ## 1. Read docstrings, not source
 
 The installed package documents itself. If `python -c "import tinyexp; print(tinyexp.__doc__)"` prints `None`, the
-install is too old; upgrade it (`[vit]` for `vit_tp_exp`; for a CUDA/ROCm PyTorch, drop the extra and install
-`torch`/`torchvision` from that backend's index):
+install is too old. Use the `pytorch` extra (`vit` for `vit_tp_exp`) with a compatible PyTorch and TorchVision
+pair, including CUDA or ROCm builds. If only `torch` is installed, match TorchVision to its version and backend
+first. See the [installation guide](https://hkust-sail.github.io/tinyexp/getting-started/#from-pypi).
 
 ```bash
-python -m pip install -U "tinyexp[pytorch]>=0.3.0"
+python -m pip install "tinyexp[pytorch]>=0.3.0"
 ```
 
 In a `dev` checkout, `python -m pip install -e ".[pytorch]"` covers single-process MNIST and pi. Use
 `.[pytorch,ray]` for their default Ray launch, `.[pytorch,ray,redis]` for default ResNet, or `.[vit,ray]` for
-default DeiT-S and DINOv1. Add `wandb` or `trackio` for tracking. PyPI 0.3.0 includes these integrations
-by default (Trackio on Python 3.10+).
+default DeiT-S and DINOv1. Add `accelerate` for `accelerate launch` or `HFAccelerator`, and `wandb` or `trackio`
+for tracking. PyPI 0.3.0's `pytorch` extra includes these integrations (Trackio on Python 3.10+).
+Only when all runtime extras are requested, use `python -m pip install -e ".[all]"` in a `dev` checkout.
+It includes Ray and video dependencies. Check the experiment header for separate requirements such as PyTorch3D.
 
 Print the documentation of a module, class, nested class or method by dotted name (an overriding method shows its
 base class's docstring):

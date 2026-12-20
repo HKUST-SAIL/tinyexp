@@ -10,19 +10,27 @@ title: Single-file PyTorch experiments on CPU
 
 Single-file PyTorch experiments to understand deep learning algorithms and test your own ideas.
 
-**[Reconstruct a duck on CPU](experiments/3d-vision/gaussian_splat.md#run-offline-on-cpu)** from 24 images. Our default run took **10 seconds** on one CPU thread after installation. Open [the Python file](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py) and [halve the initial splat size](experiments/3d-vision/gaussian_splat.md#try-your-own-idea). Does the beak look sharper from a new angle?
+**[Reconstruct a duck on CPU](experiments/3d-vision/gaussian_splat.md#run-offline-on-cpu)** from 24 images. Our default run took **10 seconds** on one CPU thread after installation.
 
-[Browse by topic](#browse-by-topic) · [All experiments by hardware](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
+Use your existing PyTorch and TorchVision (CPU or GPU).<br>
+On a fresh Linux or Windows setup, [install CPU builds first](getting-started.md#cpu-only-pytorch) to skip GPU downloads. [Installation guide](getting-started.md#from-pypi)
+
+```bash
+python -m pip install "tinyexp[pytorch]"
+python -m tinyexp.examples.vision_3d.gaussian_splat_exp
+```
+
+Open `output/gaussian_splat_exp/comparison.png`. Look at the second column. Which puts the beak closer to the target in the top row: the training photo in the middle or the reconstruction below?
+
+**What if you stop early?** Append `train_cfg.steps=120 exp_name=duck120` to the training command. Open `output/duck120/comparison.png` and [compare the beak after 120 and 720 steps](experiments/3d-vision/gaussian_splat.md#compare-120-and-720-steps).
+
+[Read the Python file](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py) · [Browse by topic](#browse-by-topic) · [All experiments by hardware](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
 
 <a id="try-an-offline-cpu-experiment"></a>
 
 ## One-minute CPU lab
 
-[Install TinyExp 0.3.0 from PyPI](getting-started.md#from-pypi) to train and evaluate all six models offline. DQN needs the `rl` extra. [Timings](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments) cover one default run per experiment after installation on one or two Intel Xeon Silver 4314 threads. Your times will vary.
-
-**[Try a trained TinyVLM in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=en)** without installing anything. Hide one more column of pixels. Does the caption still match the color and shape answers?
-
-In Colab, [train TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb) or [orbit a 3D duck](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb).
+All six train and evaluate offline after installation. [Timings](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments) cover one default run per experiment on one or two Intel Xeon Silver 4314 threads. Your times will vary.
 
 <div class="grid cards" markdown>
 
@@ -62,7 +70,11 @@ In Colab, [train TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/ti
 
     Can the cart balance if it learns only from its last 32 steps?
 
+    Install `tinyexp[rl]` for DQN.
+
 </div>
+
+**No local setup?** [Try a trained TinyVLM in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=en). In Colab, [train TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/tiny_vlm.ipynb) or [orbit the duck](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.0/notebooks/gaussian_splat.ipynb).
 
 ## Browse by topic
 
@@ -79,9 +91,9 @@ In Colab, [train TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/ti
 
 ## Run and write experiments
 
-- **One GPU?** [Compare training costs on an RTX 4080](experiments/image-generation/sampling.md#training-cost-and-limits) or [check memory use for MiniMind](experiments/language-models/minimind.md#what-did-the-runs-cost).
-- [Inspect settings and reload a checkpoint](getting-started.md#run-and-inspect-an-experiment) or [choose a launcher for multiple GPUs or machines](running-modes.md#mode-matrix).
+- [Change one line in the duck experiment](experiments/3d-vision/gaussian_splat.md#try-your-own-idea) or [inspect settings and reload a checkpoint](getting-started.md#run-and-inspect-an-experiment).
 - [Read the MNIST training loop](getting-started.md#how-it-works), [explore the design](philosophy.md) or [look up an interface](modules.md).
+- [Compare training costs on an RTX 4080](experiments/image-generation/sampling.md#training-cost-and-limits), [check memory use for MiniMind](experiments/language-models/minimind.md#what-did-the-runs-cost) or [choose a launcher for multiple GPUs or machines](running-modes.md#mode-matrix).
 
 <a id="design-philosophy"></a><a id="install-the-codex-skill"></a><a id="use-the-tinyexp-agent-skill"></a><a id="documentation-for-coding-agents"></a>
 

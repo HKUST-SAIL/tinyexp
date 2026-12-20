@@ -6,15 +6,12 @@
 
 ## 第一次运行
 
-从 PyPI 安装（实测 Python 3.12）。新环境可[先安装 CPU 版 PyTorch](../../getting-started.zh-CN.md#from-pypi)，避免下载 GPU 依赖。
+小说已随包提供。安装后可在可写目录里离线完成训练、续写和评估，双线程 CPU 实测约 35 秒。
+
+已装好 CPU 入门实验的环境就跳过第一行。[Linux 或 Windows 仅装 CPU 版](../../getting-started.zh-CN.md#cpu-only-pytorch) · [安装指南](../../getting-started.zh-CN.md#from-pypi)
 
 ```bash
-python -m pip install "tinyexp[pytorch]==0.3.0"
-```
-
-小说已随包提供。下面这条命令可离线完成训练、续写和评估，双线程 CPU 实测约 35 秒。
-
-```bash
+python -m pip install "tinyexp[pytorch]"
 python -m tinyexp.examples.language_models.tiny_gpt_exp
 ```
 
