@@ -24,6 +24,11 @@ install is too old; upgrade it (`[vit]` for `vit_tp_exp`; for a CUDA/ROCm PyTorc
 python -m pip install -U "tinyexp[pytorch]>=0.3.0"
 ```
 
+In a `dev` checkout, `python -m pip install -e ".[pytorch]"` covers single-process MNIST and pi. Use
+`.[pytorch,ray]` for their default Ray launch, `.[pytorch,ray,redis]` for default ResNet, or `.[vit,ray]` for
+default DeiT-S and DINOv1. Add `wandb` or `trackio` for tracking. PyPI 0.3.0 includes these integrations
+by default (Trackio on Python 3.10+).
+
 Print the documentation of a module, class, nested class or method by dotted name (an overriding method shows its
 base class's docstring):
 

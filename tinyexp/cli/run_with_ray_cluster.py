@@ -320,7 +320,7 @@ def main(argv: list[str]) -> int:
     ray_bin = find_executable(
         args.ray_bin,
         ["ray", "./.venv/bin/ray"],
-        "Error: ray executable not found. Use --ray-bin.",
+        "Error: ray executable not found. Install tinyexp[ray] or use --ray-bin.",
     )
     python_bin = find_executable(
         args.python_bin,

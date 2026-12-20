@@ -107,16 +107,16 @@ def _install_fake_ray(
 
         return decorate
 
-    monkeypatch.setattr("tinyexp.utils.redis_utils.ray.is_initialized", lambda: True)
-    monkeypatch.setattr("tinyexp.utils.redis_utils.ray.nodes", lambda: nodes)
-    monkeypatch.setattr("tinyexp.utils.redis_utils.ray.remote", fake_remote)
-    monkeypatch.setattr("tinyexp.utils.redis_utils.ray.get", lambda ref: ref)
+    monkeypatch.setattr("ray.is_initialized", lambda: True)
+    monkeypatch.setattr("ray.nodes", lambda: nodes)
+    monkeypatch.setattr("ray.remote", fake_remote)
+    monkeypatch.setattr("ray.get", lambda ref: ref)
     monkeypatch.setattr(
-        "tinyexp.utils.redis_utils.ray.kill",
+        "ray.kill",
         lambda actor, no_restart: killed.append((actor, no_restart)),
     )
     monkeypatch.setattr(
-        "tinyexp.utils.redis_utils.NodeAffinitySchedulingStrategy",
+        "ray.util.scheduling_strategies.NodeAffinitySchedulingStrategy",
         _FakeNodeAffinitySchedulingStrategy,
     )
     return captured, actors, killed

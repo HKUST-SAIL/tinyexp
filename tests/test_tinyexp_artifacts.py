@@ -136,14 +136,33 @@ finally:
 
 
 def test_import_tinyexp_does_not_load_optional_heavy_packages() -> None:
-    """Keep torch and tracker imports lazy. Run in a subprocess because pytest has already imported torch."""
+    """Test in a fresh process because pytest already loaded torch and Ray."""
     code = (
         "import sys, tinyexp, tinyexp.tiny_engine; "
-        "print(sorted({'torch', 'wandb', 'trackio', 'swanlab'} & set(sys.modules)))"
+        "print(sorted({'torch', 'ray', 'redis', 'wandb', 'trackio', 'swanlab'} & set(sys.modules)))"
     )
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)  # noqa: S603
 
     assert result.stdout.strip() == "[]"
+
+
+@pytest.mark.parametrize(("module", "missing"), [("ray_utils", "redis"), ("redis_utils", "ray")])
+def test_ray_and_redis_can_be_installed_separately(module: str, missing: str) -> None:
+    code = f"import sys; sys.modules[{missing!r}] = None; import tinyexp.utils.{module}"
+    subprocess.run([sys.executable, "-c", code], check=True)  # noqa: S603
+
+
+def test_missing_integrations_suggest_the_matching_extra(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("TRACKIO_DIR", raising=False)
+    for name, run in {
+        "ray": lambda: RayCfgMixin.RayCfg.run(TinyExp, TinyExp()),
+        "wandb": WandbCfgMixin.WandbCfg(enable_wandb=True).build_wandb,
+        "trackio": TrackioCfgMixin.TrackioCfg(enable_trackio=True).build_trackio,
+        "swanlab": SwanlabCfgMixin.SwanlabCfg(enable_swanlab=True).build_swanlab,
+    }.items():
+        monkeypatch.setitem(sys.modules, name, None)
+        with pytest.raises(ModuleNotFoundError, match=rf"tinyexp\[{name}\]"):
+            run()
 
 
 def test_logger_cfg_creates_run_dir(tmp_path: Path) -> None:

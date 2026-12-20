@@ -19,7 +19,6 @@ from tinyexp.utils.ray_utils import (
     start_ray_rendezvous_store,
 )
 
-_MIXINS = "tinyexp.exp_mixins.basic_mixins"
 _RAY_UTILS = "tinyexp.utils.ray_utils"
 
 
@@ -36,12 +35,12 @@ def _patch_driver_ray(
     available: dict[str, float] | None = None,
 ) -> None:
     """Fake an already-initialized driver Ray runtime; ``available=None`` asserts it is never queried."""
-    monkeypatch.setattr(f"{_MIXINS}.ray.init", lambda: None)
-    monkeypatch.setattr(f"{_MIXINS}.ray.is_initialized", lambda: True)
-    monkeypatch.setattr(f"{_MIXINS}.ray.shutdown", lambda **kwargs: None)
-    monkeypatch.setattr(f"{_MIXINS}.ray.cluster_resources", lambda: total)
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.init", lambda: None)
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.is_initialized", lambda: True)
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.shutdown", lambda **kwargs: None)
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.cluster_resources", lambda: total)
     monkeypatch.setattr(
-        f"{_MIXINS}.ray.available_resources",
+        f"{_RAY_UTILS}.ray.available_resources",
         (
             (lambda: available)
             if available is not None
@@ -79,11 +78,11 @@ def test_ray_cfg_run_uses_explicit_resources_and_shuts_down_its_own_runtime(
         shutdown_kwargs.append(kwargs)
         ray_state["initialized"] = False
 
-    monkeypatch.setattr(f"{_MIXINS}.ray.init", fake_init)
-    monkeypatch.setattr(f"{_MIXINS}.ray.is_initialized", lambda: ray_state["initialized"])
-    monkeypatch.setattr(f"{_MIXINS}.ray.shutdown", fake_shutdown)
-    monkeypatch.setattr(f"{_MIXINS}.ray.remote", lambda exp_class: object())
-    captured = _stop_at(monkeypatch, f"{_MIXINS}.get_placement_group")
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.init", fake_init)
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.is_initialized", lambda: ray_state["initialized"])
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.shutdown", fake_shutdown)
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.remote", lambda exp_class: object())
+    captured = _stop_at(monkeypatch, f"{_RAY_UTILS}.get_placement_group")
 
     with pytest.raises(RuntimeError, match="stopped"):
         RayCfgMixin.RayCfg.run(object, cfg)
@@ -100,10 +99,10 @@ def test_ray_cfg_run_uses_explicit_resources_and_shuts_down_its_own_runtime(
 def test_ray_cfg_run_reuses_external_ray_runtime(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_driver_ray(monkeypatch, total={"CPU": 1.0, "GPU": 0.0})
     shutdown_calls: list[dict[str, object]] = []
-    monkeypatch.setattr(f"{_MIXINS}.ray.init", lambda: pytest.fail("ray.init should not be called"))
-    monkeypatch.setattr(f"{_MIXINS}.ray.shutdown", lambda **kwargs: shutdown_calls.append(kwargs))
-    monkeypatch.setattr(f"{_MIXINS}.ray.remote", lambda exp_class: object())
-    _stop_at(monkeypatch, f"{_MIXINS}.get_placement_group")
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.init", lambda: pytest.fail("ray.init should not be called"))
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.shutdown", lambda **kwargs: shutdown_calls.append(kwargs))
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.remote", lambda exp_class: object())
+    _stop_at(monkeypatch, f"{_RAY_UTILS}.get_placement_group")
 
     with pytest.raises(RuntimeError, match="stopped"):
         RayCfgMixin.RayCfg.run(object, _ray_cfg(ray_placement_strategy="PACK"))
@@ -123,7 +122,7 @@ def test_ray_cfg_run_reuses_external_ray_runtime(monkeypatch: pytest.MonkeyPatch
 def test_ray_cfg_run_rejects_invalid_cfg_before_ray_init(
     monkeypatch: pytest.MonkeyPatch, fields: dict[str, object], error: type, match: str | None
 ) -> None:
-    monkeypatch.setattr(f"{_MIXINS}.ray.init", lambda: pytest.fail("ray.init should not be called"))
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.init", lambda: pytest.fail("ray.init should not be called"))
 
     with pytest.raises(error, match=match):
         RayCfgMixin.RayCfg.run(object, _ray_cfg(**fields))
@@ -150,7 +149,7 @@ def test_ray_cfg_run_resolves_auto_worker_count_from_available_resources(
 ) -> None:
     cfg = _ray_cfg(ray_num_worker=-1, ray_num_cpus_per_worker=cpus, ray_num_gpus_per_worker=gpus)
     _patch_driver_ray(monkeypatch, total=total, available=available)
-    _stop_at(monkeypatch, f"{_MIXINS}.ray.remote")
+    _stop_at(monkeypatch, f"{_RAY_UTILS}.ray.remote")
 
     with pytest.raises(RuntimeError, match="stopped"):
         RayCfgMixin.RayCfg.run(object, cfg)
@@ -175,7 +174,7 @@ def test_ray_cfg_run_rejects_gpu_shortage_before_placement(
 ) -> None:
     _patch_driver_ray(monkeypatch, total=total, available=available)
     monkeypatch.setattr(
-        f"{_MIXINS}.get_placement_group", lambda **kwargs: pytest.fail("placement group should not be created")
+        f"{_RAY_UTILS}.get_placement_group", lambda **kwargs: pytest.fail("placement group should not be created")
     )
 
     with pytest.raises(error, match=match):
@@ -232,36 +231,36 @@ def test_ray_cfg_run_resolves_topology_before_constructing_worker_actors(
             return FakeConfiguredActor(options)
 
     _patch_driver_ray(monkeypatch, total={"CPU": 4.0, "GPU": 0.0})
-    monkeypatch.setattr(f"{_MIXINS}.ray.remote", lambda exp_class: FakeRemoteClass())
-    monkeypatch.setattr(f"{_MIXINS}.ray.get", lambda refs, **kwargs: refs)
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.remote", lambda exp_class: FakeRemoteClass())
+    monkeypatch.setattr(f"{_RAY_UTILS}.ray.get", lambda refs, **kwargs: refs)
     monkeypatch.setattr(
-        f"{_MIXINS}.get_placement_group",
+        f"{_RAY_UTILS}.get_placement_group",
         lambda **kwargs: SimpleNamespace(bundle_specs=[{"CPU": 1, "GPU": 0}]),
     )
     monkeypatch.setattr(
-        f"{_MIXINS}.get_placement_group_node_ids",
+        f"{_RAY_UTILS}.get_placement_group_node_ids",
         lambda pg, num_worker: (
             events.append(("topology",)),
             ["node-a", "node-b", "node-a", "node-b"],
         )[1],
     )
     monkeypatch.setattr(
-        f"{_MIXINS}.start_ray_rendezvous_store",
+        f"{_RAY_UTILS}.start_ray_rendezvous_store",
         lambda pg, world_size, timeout_s: (
             events.append(("rendezvous", world_size, timeout_s)),
             (rendezvous_actor, "10.0.0.1", 12345),
         )[1],
     )
     monkeypatch.setattr(
-        f"{_MIXINS}.get_network_config",
+        f"{_RAY_UTILS}.get_network_config",
         lambda master_node_id: pytest.fail("multi-worker Ray run should use the rendezvous store"),
     )
     monkeypatch.setattr(
-        f"{_MIXINS}.ray.kill",
+        f"{_RAY_UTILS}.ray.kill",
         lambda actor, no_restart: events.append(("kill", actor, no_restart)),
     )
     monkeypatch.setattr(
-        f"{_MIXINS}.ray.util.remove_placement_group",
+        f"{_RAY_UTILS}.ray.util.remove_placement_group",
         lambda pg: None,
     )
 
@@ -632,7 +631,7 @@ def test_maybe_start_ray_redis_cache_writes_resolved_cfg(
             captured["cluster_enabled"] = cluster_enabled
             return started
 
-    monkeypatch.setattr(f"{_RAY_UTILS}.RayRedisClusterManager", FakeRayRedisClusterManager)
+    monkeypatch.setattr("tinyexp.utils.redis_utils.RayRedisClusterManager", FakeRayRedisClusterManager)
     cfg = OmegaConf.create(
         {
             "redis_cfg": {

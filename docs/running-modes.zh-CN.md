@@ -37,6 +37,17 @@ make install-pytorch
 
 如果使用发布版，在已激活的虚拟环境里运行 `uv pip install --torch-backend auto 'tinyexp[pytorch]'`，按需替换方括号内的依赖组。普通 `pip` 使用它配置的软件包索引。
 
+**用 pip 安装 `dev` 源码时**，按需选择组件。PyPI 0.3.0 在 Python 3.10 及以上默认安装下列四个组件。`make install` 使用的 `dev` 依赖组也会安装它们，供测试使用。
+
+| 用途 | 在 `dev` 仓库根目录运行 |
+| --- | --- |
+| 单进程或 `torchrun` | `python -m pip install -e ".[pytorch]"` |
+| Ray 工作进程（MNIST、π 的默认启动方式） | `python -m pip install -e ".[pytorch,ray]"` |
+| 单独使用 Redis 缓存 | `python -m pip install -e ".[pytorch,redis]"` |
+| 默认 ResNet（Ray 和 Redis） | `python -m pip install -e ".[pytorch,ray,redis]"` |
+
+要记录实验指标，在方括号内加上 `wandb` 或 `trackio`，例如 `.[pytorch,ray,trackio]`。Trackio 需要 Python 3.10 及以上。每个节点都要安装相同的组件。服务端与日志设置见[可选服务](#optional-services)。
+
 需要特定的 CUDA、ROCm 或厂商版本时，先安装核心环境，再按提供方的说明安装。如果 PyTorch 来自单独的索引，把下面的 `<pytorch-index-url>` 换成对应地址。
 
 ```bash

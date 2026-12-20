@@ -11,7 +11,7 @@ Run   :
     python -m tinyexp.examples.pi_exp launcher=mp pi_cfg.total_samples=100000
     accelerate launch --cpu --num-processes=1 -m tinyexp.examples.pi_exp launcher=mp
 Env   : none
-Needs : tinyexp[pytorch]
+Needs : tinyexp[pytorch] for launcher=mp; tinyexp[pytorch,ray] for the default run.
 Out   : ``pi ~= ...`` on stdout (by rank 0, or by the Ray driver); log in <output_root>/pi_exp/log.txt
 """
 

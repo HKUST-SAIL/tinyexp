@@ -18,7 +18,8 @@ Run   :
     OMP_NUM_THREADS=1 python -m tinyexp.examples.image_understanding.vit_tp_exp launcher=mp accelerator_cfg.accelerator=cpu dataloader_cfg.demo_data=true dataloader_cfg.input_size=32 dataloader_cfg.repeated_aug=false dataloader_cfg.train_batch_size_per_device=5 dataloader_cfg.val_batch_size_per_device=5 dataloader_cfg.train_num_workers=0 dataloader_cfg.val_num_workers=0 module_cfg.img_size=32 module_cfg.num_classes=5 module_cfg.model_name=deit_tiny_patch16_224 loss_cfg.mixup=0 loss_cfg.cutmix=0 epochs=1
 Env   : IMAGENET_HOME (or dataloader_cfg.data_root) with ImageFolder train/ and val/ (optional for bench/fake_data).
         dataloader_cfg.demo_data=true uses the bundled 10-image ImageFolder dataset.
-Needs : tinyexp[vit]; 2 CUDA GPUs for the default TP=2 run (8 for the DDP recipe); Redis cache optional
+Needs : tinyexp[vit,ray] and 2 CUDA GPUs for the default TP=2 run (8 for the DDP recipe). CPU demo: tinyexp[vit].
+        Add redis for caching or trackio for local metrics.
 Out   : <output_root>/vit_tp_exp/{deit_train.log,log.txt (JSON metrics per epoch),last.ckpt,best.ckpt};
         Trackio database in <output_root>/trackio/
 

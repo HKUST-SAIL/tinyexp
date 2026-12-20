@@ -26,7 +26,7 @@ subclass the nested config and redeclare the field, e.g.::
 
     ray_cfg: RayCfg = field(default_factory=RayCfg)
 
-``torch``, ``wandb``, ``trackio`` and ``swanlab`` are imported lazily inside methods.
+PyTorch, Ray, Redis and trackers are imported only when used. Install the matching extra for each integration.
 """
 
 import os
@@ -39,7 +39,6 @@ from pathlib import Path
 from typing import Any, Optional
 
 import numpy as np
-import ray
 from loguru._logger import Logger
 from omegaconf import DictConfig
 from omegaconf.listconfig import ListConfig
@@ -49,15 +48,8 @@ from ..exceptions import (
     InvalidWorkerCountError,
     UnsupportedCheckpointFormatError,
 )
+from ..utils import import_optional
 from ..utils.log_utils import tiny_logger_setup
-from ..utils.ray_utils import (
-    _maybe_start_ray_redis_cache,
-    get_network_config,
-    get_num_worker_options,
-    get_placement_group,
-    get_placement_group_node_ids,
-    start_ray_rendezvous_store,
-)
 
 
 @dataclass
@@ -121,7 +113,7 @@ class RayCfgMixin:
     ``reduce``). Worker stdout reaches the driver prefixed and interleaved; for one final line, return it from
     ``get_ray_run_result`` on rank 0 and the driver prints it after every worker has finished. The same file runs
     unchanged with ``launcher=mp`` (one process, ``world_size == 1``), where that method is never called. A complete
-    CPU example, run as ``python -m pkg.sum_exp`` (see below)::
+    CPU example, install ``tinyexp[pytorch,ray]`` and run as ``python -m pkg.sum_exp``::
 
         from dataclasses import dataclass, field
 
@@ -214,6 +206,16 @@ class RayCfgMixin:
                 exp_class: Experiment class instantiated by each Ray worker.
                 experiment_cfg: Complete Hydra configuration for exp_class.
             """
+            ray = import_optional("ray")
+            from ..utils.ray_utils import (
+                _maybe_start_ray_redis_cache,
+                get_network_config,
+                get_num_worker_options,
+                get_placement_group,
+                get_placement_group_node_ids,
+                start_ray_rendezvous_store,
+            )
+
             # ---- 1/5 validate ray_cfg and own the Ray runtime ------------------------------------ #
             ray_cfg = experiment_cfg.ray_cfg
             num_cpus_per_worker = int(ray_cfg.ray_num_cpus_per_worker)
@@ -362,7 +364,7 @@ class WandbCfgMixin:
 
         def build_wandb(self, accelerator=None, **kwargs):
             if self.enable_wandb:
-                import wandb
+                wandb = import_optional("wandb")
 
                 if accelerator is None or accelerator.rank == 0:
                     wandb.init(**kwargs)
@@ -401,7 +403,7 @@ class TrackioCfgMixin:
             if self.enable_trackio:
                 trackio_dir = (Path(output_root) / "trackio").resolve()
                 os.environ["TRACKIO_DIR"] = str(trackio_dir)
-                import trackio
+                trackio = import_optional("trackio")
 
                 if Path(trackio.TRACKIO_DIR).resolve() != trackio_dir:
                     message = (
@@ -438,7 +440,7 @@ class SwanlabCfgMixin:
             if not self.enable_swanlab or (accelerator is not None and accelerator.rank != 0):
                 return None
 
-            import swanlab
+            swanlab = import_optional("swanlab")
 
             def flatten(d: dict, prefix: str = ""):
                 for k, v in d.items():

@@ -12,8 +12,8 @@ Run   :
     OMP_NUM_THREADS=1 python -m tinyexp.examples.self_supervised.dinov1_exp output_root=/tmp/tinyexp-dino-smoke launcher=mp accelerator_cfg.accelerator=cpu dataloader_cfg.demo_data=true dataloader_cfg.num_workers=0 mode=linear_eval probe_cfg.epochs=1 resume_from=/tmp/tinyexp-dino-smoke/dinov1_exp/last.ckpt
 Env   : IMAGENET_HOME or dataloader_cfg.data_root. Pretraining reads images recursively from train/;
         both evaluations use labeled ImageFolder train/ and val/ splits. demo_data=true uses bundled shapes.
-Needs : tinyexp[vit]. CPU for the smoke commands; CUDA for the default ImageNet recipe (Ray + DDP).
-        Optional raw-image caching requires redis-server; redis_cfg.redis_cache_enabled defaults to false.
+Needs : tinyexp[vit] for the CPU smoke commands; tinyexp[vit,ray] and CUDA for the default ImageNet recipe.
+        Optional raw-image caching requires the redis extra and redis-server; redis_cfg.redis_cache_enabled defaults to false.
 Out   : <output_root>/<exp_name>/{log.txt,last.ckpt}; linear_eval writes linear_probe/best.ckpt and logs top-1/top-5.
 
 Based on Emerging Properties in Self-Supervised Vision Transformers (Caron et al., 2021) and

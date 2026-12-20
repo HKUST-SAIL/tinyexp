@@ -142,6 +142,8 @@ Try Tiny GPT and CLIP on CPU. The facade segmentation and CIFAR-10 generation sh
 
 Inspect settings with `python -m tinyexp.examples.mnist_exp mode=help`. The default launcher uses two Ray workers. For two CUDA GPUs, choose either Ray or torchrun. Both commands use the [same training file](tinyexp/examples/mnist_exp.py).
 
+**Installing from `dev`?** The [source install](docs/getting-started.md#from-source) now skips Ray, Redis, W&B and Trackio for the CPU lab. Use `python -m pip install -e ".[pytorch,ray]"` for the Ray command below. PyPI 0.3.0 already includes Ray.
+
 ```bash
 # Ray assigns one GPU to each worker.
 python -m tinyexp.examples.mnist_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_gpus_per_worker=1 exp_name=mnist_ray_ddp

@@ -140,6 +140,8 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 
 运行 `python -m tinyexp.examples.mnist_exp mode=help` 查看配置。默认启动方式使用两个 Ray 进程。如果有两张 CUDA GPU，可以任选下面一种方式运行[同一份训练代码](tinyexp/examples/mnist_exp.py)。
 
+**从 `dev` 安装？** 按[源码安装说明](docs/getting-started.zh-CN.md#from-source)运行 CPU 入门实验时，默认不再安装 Ray、Redis、W&B 和 Trackio。要用下面的 Ray 命令，请运行 `python -m pip install -e ".[pytorch,ray]"`。PyPI 0.3.0 已包含 Ray。
+
 ```bash
 # Ray 为每个进程分配一张 GPU。
 python -m tinyexp.examples.mnist_exp accelerator_cfg.accelerator=ddp ray_cfg.ray_num_gpus_per_worker=1 exp_name=mnist_ray_ddp

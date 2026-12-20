@@ -26,9 +26,12 @@ dependencies = [
     "numpy; python_version < '3.14'",
     "numpy>=2.3.2; python_version >= '3.14'",
     "psutil",
-    "tabulate",
     "hydra-core",
     "omegaconf",
+]
+
+[project.optional-dependencies]
+ray = [
     # Ray 2.53+ does not publish a CPython 3.9 wheel. Keep the older
     # interpreter resolution installable while using the current line for
     # Python versions that have compatible wheels, including 3.14.
@@ -36,15 +39,10 @@ dependencies = [
     "ray; python_version >= '3.10'",
     # Ray pulls rpds-py through jsonschema; use a release with CPython 3.14 wheels.
     "rpds-py>=0.26; python_version >= '3.14'",
-    "tqdm",
-    "redis",
-    "wandb",
-    # Trackio requires Python 3.10+.
-    "trackio; python_version >= '3.10'",
-    "loguru",
 ]
-
-[project.optional-dependencies]
+redis = ["redis"]
+wandb = ["wandb"]
+trackio = ["trackio; python_version >= '3.10'"]
 # pysocks: SOCKS proxy support for swanlab's requests, e.g. socks5h:// through an ssh tunnel on machines
 # without direct internet.
 swanlab = ["swanlab>=0.10.6", "pysocks"]
@@ -92,6 +90,8 @@ tinyexp-run-with-ray-cluster = "tinyexp.cli.run_with_ray_cluster:cli"
 
 [dependency-groups]
 dev = [
+    "TinyExp[ray,redis,wandb,trackio]",
+    "tqdm",
     "gymnasium>=1.0",
     "pytest>=7.2.0",
     "pre-commit>=2.20.0",

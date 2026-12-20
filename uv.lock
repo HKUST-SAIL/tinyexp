@@ -5345,15 +5345,6 @@ wheels = [
 ]
 
 [[package]]
-name = "tabulate"
-version = "0.9.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/ec/fe/802052aecb21e3797b8f7902564ab6ea0d60ff8ca23952079064155d1ae1/tabulate-0.9.0.tar.gz", hash = "sha256:0095b12bf5966de529c0feb1fa08671671b3368eec77d7ef7ab114be2c068b3c", size = 81090, upload-time = "2022-10-06T17:21:48.54Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/40/44/4a5f08c96eb108af5cb50b41f76142f0afa346dfa99d5296fe7202a11854/tabulate-0.9.0-py3-none-any.whl", hash = "sha256:024ca478df22e9340661486f85298cff5f6dcdba14f3813e8830015b9ed1948f", size = 35252, upload-time = "2022-10-06T17:21:44.262Z" },
-]
-
-[[package]]
 name = "timm"
 version = "1.0.29"
 source = { registry = "https://pypi.org/simple" }
@@ -5386,14 +5377,6 @@ dependencies = [
     { name = "numpy", version = "2.5.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
     { name = "omegaconf" },
     { name = "psutil" },
-    { name = "ray", version = "2.51.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
-    { name = "ray", version = "2.58.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
-    { name = "redis" },
-    { name = "rpds-py", version = "2026.6.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
-    { name = "tabulate" },
-    { name = "tqdm" },
-    { name = "trackio", marker = "python_full_version >= '3.10'" },
-    { name = "wandb" },
 ]
 
 [package.optional-dependencies]
@@ -5404,6 +5387,14 @@ pytorch = [
     { name = "torch", version = "2.13.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
     { name = "torchvision", version = "0.23.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
     { name = "torchvision", version = "0.28.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
+]
+ray = [
+    { name = "ray", version = "2.51.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "ray", version = "2.58.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
+    { name = "rpds-py", version = "2026.6.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+]
+redis = [
+    { name = "redis" },
 ]
 rl = [
     { name = "accelerate" },
@@ -5418,6 +5409,9 @@ rl = [
 swanlab = [
     { name = "pysocks" },
     { name = "swanlab" },
+]
+trackio = [
+    { name = "trackio", marker = "python_full_version >= '3.10'" },
 ]
 video = [
     { name = "accelerate" },
@@ -5451,6 +5445,9 @@ vit = [
     { name = "torchvision", version = "0.23.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
     { name = "torchvision", version = "0.28.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
 ]
+wandb = [
+    { name = "wandb" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -5461,7 +5458,9 @@ dev = [
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
+    { name = "tinyexp", extra = ["ray", "redis", "trackio", "wandb"] },
     { name = "tox-uv" },
+    { name = "tqdm" },
 ]
 docs = [
     { name = "mkdocstrings-python", marker = "python_full_version >= '3.11'" },
@@ -5476,7 +5475,6 @@ requires-dist = [
     { name = "gymnasium", marker = "extra == 'rl'", specifier = ">=1.0" },
     { name = "hydra-core" },
     { name = "imageio", extras = ["ffmpeg"], marker = "extra == 'video'" },
-    { name = "loguru" },
     { name = "loguru", specifier = ">=0.7.3" },
     { name = "numpy", marker = "python_full_version < '3.14'" },
     { name = "numpy", marker = "python_full_version >= '3.14'", specifier = ">=2.3.2" },
@@ -5485,13 +5483,12 @@ requires-dist = [
     { name = "pillow", marker = "python_full_version >= '3.14' and extra == 'pytorch'", specifier = ">=11.3" },
     { name = "psutil" },
     { name = "pysocks", marker = "extra == 'swanlab'" },
-    { name = "ray", marker = "python_full_version < '3.10'", specifier = "<2.52" },
-    { name = "ray", marker = "python_full_version >= '3.10'" },
-    { name = "redis" },
-    { name = "rpds-py", marker = "python_full_version >= '3.14'", specifier = ">=0.26" },
+    { name = "ray", marker = "python_full_version >= '3.10' and extra == 'ray'" },
+    { name = "ray", marker = "python_full_version < '3.10' and extra == 'ray'", specifier = "<2.52" },
+    { name = "redis", marker = "extra == 'redis'" },
+    { name = "rpds-py", marker = "python_full_version >= '3.14' and extra == 'ray'", specifier = ">=0.26" },
     { name = "sentencepiece", marker = "extra == 'video'" },
     { name = "swanlab", marker = "extra == 'swanlab'", specifier = ">=0.10.6" },
-    { name = "tabulate" },
     { name = "timm", marker = "extra == 'vit'", specifier = ">=1.0" },
     { name = "tinyexp", extras = ["pytorch"], marker = "extra == 'rl'" },
     { name = "tinyexp", extras = ["pytorch"], marker = "extra == 'video'" },
@@ -5501,12 +5498,11 @@ requires-dist = [
     { name = "torch", marker = "extra == 'video'", specifier = ">=2.1" },
     { name = "torchvision", marker = "python_full_version >= '3.14' and extra == 'pytorch'", specifier = ">=0.28" },
     { name = "torchvision", marker = "python_full_version < '3.14' and extra == 'pytorch'" },
-    { name = "tqdm" },
-    { name = "trackio", marker = "python_full_version >= '3.10'" },
+    { name = "trackio", marker = "python_full_version >= '3.10' and extra == 'trackio'" },
     { name = "transformers", marker = "extra == 'video'", specifier = ">=4.44.2" },
-    { name = "wandb" },
+    { name = "wandb", marker = "extra == 'wandb'" },
 ]
-provides-extras = ["swanlab", "pytorch", "rl", "vit", "video"]
+provides-extras = ["ray", "redis", "wandb", "trackio", "swanlab", "pytorch", "rl", "vit", "video"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -5516,7 +5512,9 @@ dev = [
     { name = "pytest", specifier = ">=7.2.0" },
     { name = "pytest-cov", specifier = ">=4.0.0" },
     { name = "ruff", specifier = ">=0.11.5" },
+    { name = "tinyexp", extras = ["ray", "redis", "wandb", "trackio"] },
     { name = "tox-uv", specifier = ">=1.11.3" },
+    { name = "tqdm" },
 ]
 docs = [
     { name = "mkdocstrings-python", marker = "python_full_version >= '3.11'", specifier = ">=2.0" },

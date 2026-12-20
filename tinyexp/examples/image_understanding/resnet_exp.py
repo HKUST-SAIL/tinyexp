@@ -12,7 +12,8 @@ Run   :
     OMP_NUM_THREADS=1 python -m tinyexp.examples.image_understanding.resnet_exp launcher=mp accelerator_cfg.accelerator=cpu redis_cfg.redis_cache_enabled=false dataloader_cfg.demo_data=true dataloader_cfg.train_batch_size_per_device=5 dataloader_cfg.val_batch_size_per_device=5 dataloader_cfg.train_data_worker_per_gpu=0 dataloader_cfg.val_data_worker_per_gpu=0 max_train_epochs=1
 Env   : IMAGENET_HOME (or dataloader_cfg.data_root) with ImageFolder train/ and val/ directories.
         dataloader_cfg.demo_data=true uses the bundled 10-image ImageFolder dataset.
-Needs : tinyexp[pytorch] and CUDA GPUs for the default run. The CPU demo uses one process.
+Needs : tinyexp[pytorch,ray,redis] and CUDA GPUs for the default run. The CPU demo needs only tinyexp[pytorch].
+        Add the wandb or trackio extra to enable the corresponding tracker.
         The Redis cache (default on) needs redis-server: launcher=ray starts it,
         otherwise wrap the command with tinyexp-run-with-redis or set redis_cfg.redis_cache_enabled=false
 Out   : <output_root>/resnet_exp/{log.txt,last.ckpt,best.ckpt}; Trackio database in <output_root>/trackio/

@@ -38,6 +38,17 @@ make install-pytorch
 For the published package, run `uv pip install --torch-backend auto 'tinyexp[pytorch]'` in your active virtual
 environment. Substitute the extra listed in the example's run header as needed. Plain `pip` uses its configured indexes.
 
+**Installing from `dev` with pip:** choose only the integrations you use. PyPI 0.3.0 includes all four below on Python 3.10+. The `dev` dependency group used by `make install` also includes them for tests.
+
+| Goal | Run in the `dev` checkout |
+| --- | --- |
+| Single process or `torchrun` | `python -m pip install -e ".[pytorch]"` |
+| Ray workers (MNIST or pi defaults) | `python -m pip install -e ".[pytorch,ray]"` |
+| Redis cache without Ray | `python -m pip install -e ".[pytorch,redis]"` |
+| Default ResNet with Ray and Redis | `python -m pip install -e ".[pytorch,ray,redis]"` |
+
+For W&B or Trackio, add `wandb` or `trackio` to the list, e.g. `.[pytorch,ray,trackio]`. Trackio requires Python 3.10+. Install the same extras on every worker. See [optional services](#optional-services) for server and logging setup.
+
 For a specific CUDA, ROCm, or vendor build, set up the core environment, then follow the provider's installation
 instructions. These commands install the accelerator packages together when the build comes from a separate index.
 

@@ -109,7 +109,8 @@ Install the core environment and pre-commit hooks:
 make install
 ```
 
-`make install` installs the core dependencies and preserves machine-specific accelerator packages. For a fresh
+`make install` installs the core and development dependencies, including Ray, Redis, W&B and Trackio (Python 3.10+)
+for tests. It preserves machine-specific accelerator packages. For a [lean CPU install](docs/getting-started.md#from-source), use pip instead. For a fresh
 checkout, install the `vit` extra with automatic PyTorch backend selection before running `make test-fast` or
 `make test`. The extra includes PyTorch and `timm`, which the DINOv1 and ViT tests need.
 

@@ -27,6 +27,8 @@ python -m pip install -e ".[pytorch]"
 
 `--depth 1` downloads only the selected snapshot. Omit it for a full clone, or run `git fetch --unshallow` later to fetch the history.
 
+**On `dev`**, install CPU-only PyTorch first as [above](#from-pypi) on Linux or Windows. Then `python -m pip install -e ".[rl]"` covers all six CPU experiments without Ray, Redis, W&B or Trackio. Use `.[pytorch]` if you skip DQN. Version 0.3.0 still installs these integrations by default (Trackio on Python 3.10+).
+
 **Testing an idea?** The editable install uses the Python files in your checkout. Run the default first, edit one line and repeat the training command with a new `exp_name` to keep both results. Restore the original line before trying the rest of the tutorial.
 
 You can now [choose an experiment](index.md#browse-by-topic) or continue with MNIST below. For a specific CUDA, ROCm or vendor build, see [environment setup](running-modes.md#common-requirements).
@@ -41,6 +43,8 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 ```
 
 ## Two Ray workers
+
+On `dev`, run `python -m pip install -e ".[pytorch,ray]"` in the checkout first. Single-process MNIST and `torchrun` work without Ray.
 
 With eight logical CPUs, you can try the default launcher instead. Use a separate working directory if you want to keep both sets of outputs.
 

@@ -38,7 +38,7 @@ Minimal experiment (see ``tinyexp/examples/mnist_exp.py`` for a full DDP/CPU rec
 Pairing ``launcher`` with the process owner:
 
 - ``python exp.py launcher=mp``: one process.
-- ``python -m pkg.exp launcher=ray``: the driver creates ``ray_cfg.ray_num_worker`` workers (``RayCfgMixin``).
+- ``python -m pkg.exp launcher=ray``: install ``tinyexp[ray]`` for ``ray_cfg.ray_num_worker`` workers (``RayCfgMixin``).
 - ``torchrun ... exp.py launcher=mp`` / ``accelerate launch ... launcher=mp``: the external tool owns processes.
 - ``tinyexp-run-with-ray-cluster ... -- python -m pkg.exp launcher=ray``: multi-node static Ray cluster.
 

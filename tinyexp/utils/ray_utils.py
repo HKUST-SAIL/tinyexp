@@ -14,14 +14,15 @@ from collections import Counter
 from collections.abc import Sequence
 from contextlib import suppress
 from datetime import timedelta
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 import ray
 from omegaconf import DictConfig
 from ray.util.placement_group import placement_group
 from ray.util.scheduling_strategies import PlacementGroupSchedulingStrategy
 
-from .redis_utils import RayRedisClusterManager
+if TYPE_CHECKING:
+    from .redis_utils import RayRedisClusterManager
 
 
 def _maybe_start_ray_redis_cache(
@@ -40,6 +41,8 @@ def _maybe_start_ray_redis_cache(
         return None
     else:
         raise ValueError("redis_rendezvous_world_size must be -1, 1, or > 1")  # noqa: TRY003
+
+    from .redis_utils import RayRedisClusterManager
 
     manager = RayRedisClusterManager(redis_cfg)
     startup_host, startup_ports, world_size = manager.start(cluster_enabled=cluster_enabled)

@@ -34,10 +34,9 @@ from numbers import Integral
 from pathlib import Path
 from typing import Any
 
-import ray
-import redis
-from ray.util.scheduling_strategies import NodeAffinitySchedulingStrategy
+from . import import_optional
 
+redis = import_optional("redis")
 _REDIS_CLUSTER_EXCEPTION = getattr(redis.exceptions, "RedisClusterException", redis.exceptions.RedisError)
 REDIS_PASSWORD_ENV = "TINYEXP_REDIS_PASSWORD"  # noqa: S105  (env var name, not a password)
 
@@ -539,10 +538,8 @@ def _get_node_ip_address() -> str:
         sock.connect(("8.8.8.8", 80))
         return str(sock.getsockname()[0])
     with contextlib.suppress(Exception):
-        node_ip = ray.util.get_node_ip_address()
-        if _is_ip_address(node_ip):
-            return node_ip
-    with contextlib.suppress(Exception):
+        import ray
+
         node_ip = ray.util.get_node_ip_address()
         if _is_ip_address(node_ip):
             return node_ip
@@ -612,6 +609,9 @@ class RayRedisClusterManager:
         self._actors: list[Any] = []
 
     def start(self, *, cluster_enabled: bool | None = None) -> tuple[str, list[int], int]:  # noqa: C901
+        ray = import_optional("ray")
+        from ray.util.scheduling_strategies import NodeAffinitySchedulingStrategy
+
         if not ray.is_initialized():
             raise RedisClusterStartupError("Ray must be initialized before starting Ray-managed Redis.")  # noqa: TRY003
 
@@ -740,10 +740,14 @@ class RayRedisClusterManager:
             )
 
     def get_db_sizes(self) -> list[dict[str, Any]]:
+        import ray
+
         dbsize_refs = [actor.get_db_sizes.remote() for actor in self._actors]
         return list(ray.get(dbsize_refs)) if dbsize_refs else []
 
     def stop(self) -> None:
+        import ray
+
         with contextlib.suppress(Exception):
             print(f"Ray Redis dbsize by node: {self.get_db_sizes()}", flush=True)
         for actor in self._actors:

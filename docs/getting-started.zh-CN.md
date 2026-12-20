@@ -33,6 +33,8 @@ python -m pip install -e ".[pytorch]"
 
 `--depth 1` 只下载指定版本的快照。需要完整克隆时可省略它，也可以稍后运行 `git fetch --unshallow` 补全历史。
 
+**使用 `dev` 时**，Linux 或 Windows 用户可以先按[上文](#from-pypi)安装 CPU 版 PyTorch，再运行 `python -m pip install -e ".[rl]"`。六个 CPU 实验都能跑，且无需安装 Ray、Redis、W&B 和 Trackio。不跑 DQN 时用 `.[pytorch]` 即可。0.3.0 仍默认安装这些组件（Trackio 需要 Python 3.10 及以上）。
+
 **想验证自己的想法？** 可编辑安装会直接使用仓库里的 Python 文件。先按默认配置跑一次，再改一行代码，在训练命令后加上新的 `exp_name`，就能分开保存两次结果。继续教程里的其他实验前，先恢复这一行。
 
 你可以[按兴趣选一个](index.zh-CN.md#browse-by-topic)，也可以继续下面的手写数字实验。需要特定版本的 CUDA、ROCm 或厂商提供的 PyTorch 时，请看[环境要求](running-modes.zh-CN.md#common-requirements)。
@@ -53,6 +55,8 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 <a id="two-ray-workers"></a>
 
 ## 可选，用两个进程一起训练
+
+使用 `dev` 时，请先在仓库根目录运行 `python -m pip install -e ".[pytorch,ray]"`。单进程 MNIST 和 `torchrun` 都不需要 Ray。
 
 如果机器有 8 个逻辑 CPU，可以去掉 `launcher=mp`，让默认的 Ray 启动两个工作进程。想保留前面的单进程结果，请换一个工作目录再运行。
 

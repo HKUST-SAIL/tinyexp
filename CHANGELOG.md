@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Ray, Redis, W&B and Trackio are now optional. The six CPU experiments still use `.[rl]` (`.[pytorch]` without DQN). For the previous set of integrations, install `python -m pip install -e ".[pytorch,ray,redis,wandb,trackio]"` from the checkout. Trackio requires Python 3.10+. See [installation by launcher](docs/running-modes.md#common-requirements).
+
 ## [0.3.0] - 2026-12-20
 
 **One file. One CPU. One minute.** Train a model, inspect its predictions and change one line to test your own idea. All six [CPU experiments](https://hkust-sail.github.io/tinyexp/#one-minute-cpu-lab) now run from PyPI without a Git checkout.

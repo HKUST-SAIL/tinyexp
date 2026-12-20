@@ -15,7 +15,8 @@ Run   :
 Env   : none; global rank 0 downloads MNIST to dataloader_cfg.data_root (./data/) on first run while the other
         ranks wait, then read it; with several nodes, data_root must be shared or already populated
 Note  : always trains 3 epochs (not configurable); raise dataloader_cfg.train_batch_size_per_device for a faster run
-Needs : tinyexp[pytorch]; both DDP commands use two CUDA GPUs. Only Ray needs a GPU reservation per worker.
+Needs : tinyexp[pytorch] for launcher=mp; tinyexp[pytorch,ray] for the default run. Add trackio for local metrics.
+        Both DDP commands use two CUDA GPUs. Only Ray needs a GPU reservation per worker.
 Out   : <output_root>/<exp_name>/{log.txt,predictions.png,last.ckpt,best.ckpt}; Trackio in <output_root>/trackio/
 """
 
