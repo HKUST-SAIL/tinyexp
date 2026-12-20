@@ -18,14 +18,19 @@ from dataclasses import asdict, dataclass, field
 from importlib.resources import files
 from pathlib import Path
 
-import torch
-import torch.nn.functional as F
 from hydra.core.hydra_config import HydraConfig
-from torch import nn
 
 from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp, store_and_run_exp
 from tinyexp.exceptions import UnknownAcceleratorTypeError, UnknownExperimentModeError
-from tinyexp.tiny_engine.accelerator import AcceleratorProtocol, CPUAccelerator, DDPAccelerator
+from tinyexp.utils import optional_imports
+
+with optional_imports("pytorch", "torch"):
+    import torch
+    import torch.nn.functional as F
+    from torch import nn
+
+    from tinyexp.tiny_engine import accelerator as backends
+    from tinyexp.tiny_engine.accelerator import AcceleratorProtocol
 
 CONTEXT = 64
 
@@ -132,9 +137,9 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
 
         def build_accelerator(self) -> AcceleratorProtocol:
             if self.accelerator == "cpu":
-                return CPUAccelerator(mixed_precision=self.mixed_precision)
+                return backends.CPUAccelerator(mixed_precision=self.mixed_precision)
             if self.accelerator == "ddp":
-                return DDPAccelerator(mixed_precision=self.mixed_precision)
+                return backends.DDPAccelerator(mixed_precision=self.mixed_precision)
             raise UnknownAcceleratorTypeError(self.accelerator)
 
     accelerator_cfg: AcceleratorCfg = field(default_factory=AcceleratorCfg)
@@ -264,7 +269,7 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         cfg = self.train_cfg
         optimizer = accelerator.prepare_optimizer(cfg.build_optimizer(model))
         scaler = None
-        if isinstance(accelerator, DDPAccelerator) and self.accelerator_cfg.mixed_precision == "fp16":
+        if self.accelerator_cfg.mixed_precision == "fp16" and isinstance(accelerator, backends.DDPAccelerator):
             scaler = accelerator._scaler
         rng = torch.Generator(device=accelerator.device).manual_seed(self.seed)
         start = 0

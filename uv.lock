@@ -5380,8 +5380,44 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
-pytorch = [
+accelerate = [
     { name = "accelerate" },
+]
+all = [
+    { name = "accelerate" },
+    { name = "diffusers", version = "0.36.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "diffusers", version = "0.41.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
+    { name = "diffusers", version = "0.43.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "ftfy" },
+    { name = "gymnasium", version = "1.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "gymnasium", version = "1.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
+    { name = "imageio", version = "2.37.2", source = { registry = "https://pypi.org/simple" }, extra = ["ffmpeg"], marker = "python_full_version < '3.10'" },
+    { name = "imageio", version = "2.38.0", source = { registry = "https://pypi.org/simple" }, extra = ["ffmpeg"], marker = "python_full_version == '3.10.*'" },
+    { name = "imageio", version = "2.38.2", source = { registry = "https://pypi.org/simple" }, extra = ["ffmpeg"], marker = "python_full_version >= '3.11'" },
+    { name = "peft", version = "0.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "peft", version = "0.21.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
+    { name = "peft", version = "0.22.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "pillow", version = "12.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+    { name = "pysocks" },
+    { name = "ray", version = "2.51.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "ray", version = "2.58.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
+    { name = "redis" },
+    { name = "rpds-py", version = "2026.6.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+    { name = "sentencepiece", version = "0.2.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "sentencepiece", version = "0.2.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
+    { name = "swanlab" },
+    { name = "timm" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "torch", version = "2.13.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
+    { name = "torchvision", version = "0.23.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "torchvision", version = "0.28.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
+    { name = "trackio", marker = "python_full_version >= '3.10'" },
+    { name = "transformers", version = "4.57.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "transformers", version = "5.20.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
+    { name = "transformers", version = "5.26.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "wandb" },
+]
+pytorch = [
     { name = "pillow", version = "12.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
     { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
     { name = "torch", version = "2.13.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
@@ -5397,7 +5433,6 @@ redis = [
     { name = "redis" },
 ]
 rl = [
-    { name = "accelerate" },
     { name = "gymnasium", version = "1.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
     { name = "gymnasium", version = "1.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
     { name = "pillow", version = "12.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
@@ -5414,7 +5449,6 @@ trackio = [
     { name = "trackio", marker = "python_full_version >= '3.10'" },
 ]
 video = [
-    { name = "accelerate" },
     { name = "diffusers", version = "0.36.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
     { name = "diffusers", version = "0.41.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
     { name = "diffusers", version = "0.43.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -5437,7 +5471,6 @@ video = [
     { name = "transformers", version = "5.26.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
 vit = [
-    { name = "accelerate" },
     { name = "pillow", version = "12.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
     { name = "timm" },
     { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
@@ -5469,7 +5502,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "accelerate", marker = "extra == 'pytorch'" },
+    { name = "accelerate", marker = "extra == 'accelerate'" },
     { name = "diffusers", marker = "extra == 'video'", specifier = ">=0.34" },
     { name = "ftfy", marker = "extra == 'video'" },
     { name = "gymnasium", marker = "extra == 'rl'", specifier = ">=1.0" },
@@ -5493,6 +5526,7 @@ requires-dist = [
     { name = "tinyexp", extras = ["pytorch"], marker = "extra == 'rl'" },
     { name = "tinyexp", extras = ["pytorch"], marker = "extra == 'video'" },
     { name = "tinyexp", extras = ["pytorch"], marker = "extra == 'vit'" },
+    { name = "tinyexp", extras = ["pytorch", "rl", "vit", "video", "accelerate", "ray", "redis", "wandb", "trackio", "swanlab"], marker = "extra == 'all'" },
     { name = "torch", marker = "python_full_version >= '3.14' and extra == 'pytorch'", specifier = ">=2.13" },
     { name = "torch", marker = "python_full_version < '3.14' and extra == 'pytorch'" },
     { name = "torch", marker = "extra == 'video'", specifier = ">=2.1" },
@@ -5502,7 +5536,7 @@ requires-dist = [
     { name = "transformers", marker = "extra == 'video'", specifier = ">=4.44.2" },
     { name = "wandb", marker = "extra == 'wandb'" },
 ]
-provides-extras = ["ray", "redis", "wandb", "trackio", "swanlab", "pytorch", "rl", "vit", "video"]
+provides-extras = ["all", "ray", "redis", "wandb", "trackio", "swanlab", "accelerate", "pytorch", "rl", "vit", "video"]
 
 [package.metadata.requires-dev]
 dev = [

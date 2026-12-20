@@ -21,6 +21,8 @@ from omegaconf import DictConfig
 from ray.util.placement_group import placement_group
 from ray.util.scheduling_strategies import PlacementGroupSchedulingStrategy
 
+from . import optional_imports
+
 if TYPE_CHECKING:
     from .redis_utils import RayRedisClusterManager
 
@@ -95,7 +97,8 @@ def get_placement_group(
 
 class _RayRendezvousStoreActor:
     def __init__(self, world_size: int, timeout_s: float) -> None:
-        import torch.distributed as dist
+        with optional_imports("pytorch", "torch"):
+            import torch.distributed as dist
 
         self._master_addr = ray.util.get_node_ip_address()
         self._store = dist.TCPStore(

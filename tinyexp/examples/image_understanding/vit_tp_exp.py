@@ -79,28 +79,34 @@ from dataclasses import dataclass, field
 from functools import partial
 from importlib.resources import files
 from types import SimpleNamespace
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable
 
 import numpy as np
-import torch
-import torch.nn as nn
-from PIL import Image
-from timm.data import IMAGENET_DEFAULT_MEAN, IMAGENET_DEFAULT_STD, Mixup, create_transform
-from timm.data.distributed_sampler import RepeatAugSampler as RASampler
-from timm.layers import trunc_normal_
-from timm.loss import LabelSmoothingCrossEntropy, SoftTargetCrossEntropy
-from timm.models.vision_transformer import Attention as TimmAttention
-from timm.models.vision_transformer import Block as TimmBlock
-from timm.models.vision_transformer import VisionTransformer as TimmVisionTransformer
-from timm.scheduler import create_scheduler
-from timm.utils import ModelEma, NativeScaler, accuracy, get_state_dict
-from torch.distributed.tensor.parallel import ColwiseParallel, ParallelStyle, RowwiseParallel
-from torchvision import datasets, transforms
 
 from tinyexp import TinyExp, store_and_run_exp
 from tinyexp.exceptions import UnknownAcceleratorTypeError, UnknownExperimentModeError
 from tinyexp.exp_mixins import CheckpointCfgMixin, GeneralTrackCfgMixin, LoggerCfgMixin, RayCfgMixin, RedisCfgMixin
-from tinyexp.tiny_engine.accelerator import AcceleratorProtocol, TPAccelerator
+from tinyexp.utils import optional_imports
+
+with optional_imports("vit", "torch", "torchvision", "PIL", "timm"):
+    import torch
+    import torch.nn as nn
+    from PIL import Image
+    from timm.data import IMAGENET_DEFAULT_MEAN, IMAGENET_DEFAULT_STD, Mixup, create_transform
+    from timm.data.distributed_sampler import RepeatAugSampler as RASampler
+    from timm.layers import trunc_normal_
+    from timm.loss import LabelSmoothingCrossEntropy, SoftTargetCrossEntropy
+    from timm.models.vision_transformer import Attention as TimmAttention
+    from timm.models.vision_transformer import Block as TimmBlock
+    from timm.models.vision_transformer import VisionTransformer as TimmVisionTransformer
+    from timm.scheduler import create_scheduler
+    from timm.utils import ModelEma, NativeScaler, accuracy, get_state_dict
+    from torchvision import datasets, transforms
+
+    from tinyexp.tiny_engine.accelerator import AcceleratorProtocol
+
+if TYPE_CHECKING:
+    from torch.distributed.tensor.parallel import ParallelStyle
 
 # Official DeiT-S checkpoint (facebookresearch/deit models.py).
 DEIT_SMALL_PATCH16_224_CKPT_URL = "https://dl.fbaipublicfiles.com/deit/deit_small_patch16_224-cd65a155.pth"
@@ -260,6 +266,8 @@ def build_tp_parallelize_plan(module: VisionTransformer, tp_size: int) -> dict[s
     shards the ``q``/``k``/``v`` output dim, and a shard boundary must not fall inside a
     head (that is exactly why the fused ``qkv`` Linear had to be split, vit_tp.md D1).
     """
+    from torch.distributed.tensor.parallel import ColwiseParallel, RowwiseParallel
+
     num_heads = module.blocks[0].attn.num_heads
     if tp_size < 1:
         raise ValueError(f"tp_size must be >= 1, got {tp_size}")
@@ -358,18 +366,14 @@ def _tensors_to_plain(state: Any) -> Any:
     ``full_tensor()`` is a collective: under TP every rank must call this on the same
     object graph at the same time.
     """
-    from torch.distributed.tensor import DTensor
-
-    if isinstance(state, DTensor):
-        return state.full_tensor().cpu()
+    if isinstance(state, torch.Tensor):
+        return state.full_tensor().cpu() if hasattr(state, "full_tensor") else state.cpu()
     if isinstance(state, dict):
         return {key: _tensors_to_plain(value) for key, value in state.items()}
     if isinstance(state, list):
         return [_tensors_to_plain(item) for item in state]
     if isinstance(state, tuple):
         return tuple(_tensors_to_plain(item) for item in state)
-    if isinstance(state, torch.Tensor):
-        return state.cpu()
     return state
 
 
@@ -635,14 +639,14 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
         accelerator: str = "tp"
 
         def build_accelerator(self) -> AcceleratorProtocol:
-            from tinyexp.tiny_engine.accelerator import CPUAccelerator, DDPAccelerator
+            from tinyexp.tiny_engine import accelerator as backends
 
             if self.accelerator == "cpu":
-                return CPUAccelerator()
+                return backends.CPUAccelerator()
             if self.accelerator == "ddp":
-                return DDPAccelerator()
+                return backends.DDPAccelerator()
             if self.accelerator == "tp":
-                return TPAccelerator()
+                return backends.TPAccelerator()
             raise UnknownAcceleratorTypeError(self.accelerator)
 
     accelerator_cfg: VitTpExp.AcceleratorCfg = field(default_factory=AcceleratorCfg)
@@ -1019,7 +1023,7 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
         return replicate_data, dataloader_val, mixup_fn, criterion, model
 
     def _parallelize(self, accelerator, model, optimizer=None):
-        if isinstance(accelerator, TPAccelerator):
+        if self.accelerator_cfg.accelerator == "tp":
             plan = build_tp_parallelize_plan(accelerator.unwrap_model(model), tp_size=accelerator.world_size)
             return accelerator.prepare(model, optimizer, parallelize_plan=plan)
         return accelerator.prepare(model, optimizer)

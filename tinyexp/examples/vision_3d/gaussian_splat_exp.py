@@ -27,13 +27,16 @@ from importlib.resources import files
 from pathlib import Path
 
 import numpy as np
-import torch
-from PIL import Image
-from torch import Tensor, nn
-from torch.nn import functional as F
 
 from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp, store_and_run_exp
 from tinyexp.exceptions import UnknownExperimentModeError
+from tinyexp.utils import optional_imports
+
+with optional_imports("pytorch", "torch", "PIL"):
+    import torch
+    from PIL import Image
+    from torch import Tensor, nn
+    from torch.nn import functional as F
 
 
 def read_cameras(path: Path) -> tuple[float, Tensor, list[dict]]:
@@ -145,7 +148,8 @@ def render_views(model: GaussianScene, cameras: dict) -> Tensor:
 
 
 def save_grid(path: Path, images: Tensor, columns: int) -> None:
-    from torchvision.utils import save_image
+    with optional_imports("pytorch", "torchvision"):
+        from torchvision.utils import save_image
 
     save_image(images.permute(0, 3, 1, 2), path, nrow=columns, padding=0)
 

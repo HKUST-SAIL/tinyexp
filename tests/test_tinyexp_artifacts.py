@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 import torch
+from packaging.requirements import Requirement
 
 from tinyexp import (
     CheckpointCfgMixin,
@@ -25,6 +26,7 @@ from tinyexp import (
     WandbCfgMixin,
 )
 from tinyexp.exceptions import UnsupportedCheckpointFormatError
+from tinyexp.utils import optional_imports
 
 
 @dataclass
@@ -135,15 +137,64 @@ finally:
     assert record.stat().st_size > 0
 
 
+def test_all_references_every_runtime_extra() -> None:
+    if sys.version_info >= (3, 11):
+        import tomllib
+    else:
+        import tomli as tomllib
+
+    project = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())["project"]
+    extras = project["optional-dependencies"]
+    (combined,) = extras["all"]
+    requirement = Requirement(combined)
+    assert requirement.name == project["name"]
+    assert requirement.extras == set(extras) - {"all"}
+
+
 def test_import_tinyexp_does_not_load_optional_heavy_packages() -> None:
     """Test in a fresh process because pytest already loaded torch and Ray."""
     code = (
         "import sys, tinyexp, tinyexp.tiny_engine; "
-        "print(sorted({'torch', 'ray', 'redis', 'wandb', 'trackio', 'swanlab'} & set(sys.modules)))"
+        "print(sorted({'torch', 'accelerate', 'ray', 'redis', 'wandb', 'trackio', 'swanlab'} & set(sys.modules)))"
     )
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)  # noqa: S603
 
     assert result.stdout.strip() == "[]"
+
+
+def test_cpu_experiments_do_not_load_other_backends() -> None:
+    code = """
+import sys
+from tinyexp.examples import mnist_exp
+from tinyexp.examples.image_understanding import resnet_exp, unet_seg_exp, vit_tp_exp
+from tinyexp.examples.language_models import tiny_gpt_exp
+from tinyexp.examples.self_supervised import dinov1_exp
+from tinyexp.examples.vision_language import clip_exp, tiny_vlm_exp
+
+for exp in (mnist_exp.Exp, resnet_exp.ResNetExp, vit_tp_exp.VitTpExp, dinov1_exp.Exp, clip_exp.Exp,
+            tiny_vlm_exp.Exp, tiny_gpt_exp.Exp, unet_seg_exp.Exp):
+    cfg = exp().accelerator_cfg
+    cfg.accelerator = 'cpu'
+    cfg.build_accelerator().destroy()
+for backend in ('ddp', 'fsdp', 'tp', 'hf'):
+    assert f'tinyexp.tiny_engine.accelerator.{backend}_accelerator' not in sys.modules, backend
+"""
+    subprocess.run([sys.executable, "-c", code], check=True)  # noqa: S603
+
+
+def test_native_backends_do_not_import_accelerate() -> None:
+    code = """
+import sys
+import pytest
+from tinyexp.tiny_engine.accelerator import CPUAccelerator, DDPAccelerator, FSDPAccelerator, TPAccelerator
+assert 'accelerate' not in sys.modules
+sys.modules['accelerate'] = None
+with pytest.raises(ModuleNotFoundError) as exc:
+    from tinyexp.tiny_engine.accelerator import HFAccelerator
+assert exc.value.name == 'accelerate'
+assert 'tinyexp[accelerate]' in str(exc.value)
+"""
+    subprocess.run([sys.executable, "-c", code], check=True)  # noqa: S603
 
 
 @pytest.mark.parametrize(("module", "missing"), [("ray_utils", "redis"), ("redis_utils", "ray")])
@@ -161,8 +212,17 @@ def test_missing_integrations_suggest_the_matching_extra(monkeypatch: pytest.Mon
         "swanlab": SwanlabCfgMixin.SwanlabCfg(enable_swanlab=True).build_swanlab,
     }.items():
         monkeypatch.setitem(sys.modules, name, None)
-        with pytest.raises(ModuleNotFoundError, match=rf"tinyexp\[{name}\]"):
+        with pytest.raises(ModuleNotFoundError, match=rf"tinyexp\[{name}\]") as error:
             run()
+        if name == "ray":
+            assert "launcher=mp" in str(error.value)
+
+
+def test_optional_imports_preserve_nested_errors() -> None:
+    error = ModuleNotFoundError("broken install", name="timm.layers")
+    with pytest.raises(ModuleNotFoundError) as caught, optional_imports("vit", "timm"):
+        raise error
+    assert caught.value is error
 
 
 def test_logger_cfg_creates_run_dir(tmp_path: Path) -> None:

@@ -9,23 +9,26 @@
 | `HFAccelerator` | Hugging Face Accelerate | no, fp16, bf16 (`no`, not `none`) | when launching with `accelerate launch` |
 
 All read ``RANK``/``WORLD_SIZE``/``LOCAL_RANK`` from the environment, so construct them inside the
-worker (inside ``Exp.run()``), never in the driver. ``HFAccelerator`` exists only when ``accelerate`` is
-installed. Experiments usually select one from config, e.g. ``accelerator_cfg.accelerator=ddp``.
+worker (inside ``Exp.run()``), never in the driver. Only ``HFAccelerator`` loads the optional ``accelerate``
+extra. Experiments usually select a backend from config, e.g. ``accelerator_cfg.accelerator=ddp``.
 
 Exports: the five classes above, ``AcceleratorProtocol``, ``BaseAccelerator``.
 """
 
-# flake8: noqa: F401, F403
-import contextlib as _contextlib
+from importlib import import_module
+from importlib.util import find_spec
 
 from .base_accelerator import AcceleratorProtocol, BaseAccelerator
-from .cpu_accelerator import CPUAccelerator
-from .ddp_accelerator import DDPAccelerator
-from .fsdp_accelerator import FSDPAccelerator
-from .tp_accelerator import TPAccelerator
 
-with _contextlib.suppress(ImportError):
-    from .hf_accelerator import HFAccelerator
+# CPU experiments must not require the distributed APIs of newer PyTorch builds.
+_BACKENDS = ("CPUAccelerator", "DDPAccelerator", "FSDPAccelerator", "TPAccelerator")
+__all__ = ["AcceleratorProtocol", "BaseAccelerator", *_BACKENDS]
+if find_spec("accelerate") is not None:
+    __all__.append("HFAccelerator")
 
-_EXCLUDE = {}
-__all__ = [k for k in globals() if k not in _EXCLUDE and not k.startswith("_")]
+
+def __getattr__(name: str) -> type:
+    if name not in _BACKENDS and name != "HFAccelerator":
+        raise AttributeError(name)
+    backend = name.removesuffix("Accelerator").lower()
+    return getattr(import_module(f".{backend}_accelerator", __name__), name)

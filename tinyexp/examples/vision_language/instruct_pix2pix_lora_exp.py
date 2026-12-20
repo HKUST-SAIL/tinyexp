@@ -12,7 +12,7 @@ Env   : One process. The four built-in edits apply grayscale or sepia to two pho
         train_cfg.steps counts total updates, including restored steps. Compare reloads the exported adapter
         and uses the same input, prompt, guidance, scheduler and seed for both edits. Keep the same data, model
         and sample settings across commands. Set model_cfg.model_id to a local Diffusers pipeline to run offline.
-Needs : tinyexp[pytorch], diffusers, transformers, peft and one CUDA GPU for the published model. First use
+Needs : tinyexp[video] and one CUDA GPU for the published model. First use
         downloads timbrooks/instruct-pix2pix. mode=help does not import the optional model libraries.
 Out   : <output_root>/<exp_name>/{log.txt,last.ckpt,pytorch_lora_weights.safetensors,baseline.png,comparison.png}.
         Baseline rows: source | base | target. Comparison rows: source | base | LoRA | target, in CSV order.
@@ -27,12 +27,14 @@ from importlib.resources import files
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import torch
-from PIL import Image
-from torch.nn import functional as F
-
 from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp, store_and_run_exp
 from tinyexp.exceptions import UnknownExperimentModeError
+from tinyexp.utils import optional_imports
+
+with optional_imports("video", "torch", "PIL"):
+    import torch
+    from PIL import Image
+    from torch.nn import functional as F
 
 ADAPTER_FILE = "pytorch_lora_weights.safetensors"
 
@@ -79,7 +81,8 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         rank: int = 4
 
         def build_pipeline(self, device: torch.device):
-            from diffusers import StableDiffusionInstructPix2PixPipeline
+            with optional_imports("video", "diffusers", "transformers"):
+                from diffusers import StableDiffusionInstructPix2PixPipeline
 
             pipe = StableDiffusionInstructPix2PixPipeline.from_pretrained(self.model_id, use_safetensors=True)
             pipe.set_progress_bar_config(disable=True)
@@ -165,9 +168,10 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
             logger.info(f"{self.mode} peak CUDA allocated: {torch.cuda.max_memory_allocated(device) / 2**30:.3f} GiB")
 
     def train(self, pipe, examples, device, run_dir, logger) -> None:
-        from diffusers import DDPMScheduler
-        from diffusers.utils import convert_state_dict_to_diffusers
-        from peft import LoraConfig, get_peft_model_state_dict, set_peft_model_state_dict
+        with optional_imports("video", "diffusers", "peft", "transformers"):
+            from diffusers import DDPMScheduler
+            from diffusers.utils import convert_state_dict_to_diffusers
+            from peft import LoraConfig, get_peft_model_state_dict, set_peft_model_state_dict
 
         cfg = self.train_cfg
         scheduler = DDPMScheduler.from_config(pipe.scheduler.config)

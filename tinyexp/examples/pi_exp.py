@@ -11,19 +11,23 @@ Run   :
     python -m tinyexp.examples.pi_exp launcher=mp pi_cfg.total_samples=100000
     accelerate launch --cpu --num-processes=1 -m tinyexp.examples.pi_exp launcher=mp
 Env   : none
-Needs : tinyexp[pytorch] for launcher=mp; tinyexp[pytorch,ray] for the default run.
+Needs : tinyexp[pytorch] for Python or torchrun with launcher=mp; tinyexp[pytorch,ray] for the default run.
+        Use tinyexp[pytorch,accelerate] for accelerate launch.
 Out   : ``pi ~= ...`` on stdout (by rank 0, or by the Ray driver); log in <output_root>/pi_exp/log.txt
 """
 
 from dataclasses import dataclass, field
 from typing import Optional
 
-import torch
-
 from tinyexp import TinyExp, store_and_run_exp
 from tinyexp.exceptions import UnknownExperimentModeError
 from tinyexp.exp_mixins import LoggerCfgMixin, RayCfgMixin
-from tinyexp.tiny_engine.accelerator import AcceleratorProtocol
+from tinyexp.utils import optional_imports
+
+with optional_imports("pytorch", "torch"):
+    import torch
+
+    from tinyexp.tiny_engine.accelerator import AcceleratorProtocol
 
 
 @dataclass(repr=False)

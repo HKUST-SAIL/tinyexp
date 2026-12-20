@@ -32,11 +32,14 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 
 import numpy as np
-import torch
 
 from tinyexp import TinyExp, store_and_run_exp
 from tinyexp.exceptions import UnknownExperimentModeError
 from tinyexp.exp_mixins import CheckpointCfgMixin, LoggerCfgMixin
+from tinyexp.utils import optional_imports
+
+with optional_imports("video", "torch"):
+    import torch
 
 DEMO_PROMPT = "A flat mint-green disc slides from left to right over a dark navy background, fixed camera."
 ADAPTER_FILE = "pytorch_lora_weights.safetensors"
@@ -60,10 +63,11 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         rank: int = 16
 
         def build_model(self, device: torch.device) -> torch.nn.Module:
-            from diffusers import WanTransformer3DModel
-            from diffusers.training_utils import cast_training_params
-            from huggingface_hub.constants import HF_HUB_OFFLINE
-            from peft import LoraConfig
+            with optional_imports("video", "diffusers", "peft", "transformers"):
+                from diffusers import WanTransformer3DModel
+                from diffusers.training_utils import cast_training_params
+                from huggingface_hub.constants import HF_HUB_OFFLINE
+                from peft import LoraConfig
 
             model = WanTransformer3DModel.from_pretrained(
                 self.model_id,
@@ -164,8 +168,9 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
 
     @torch.no_grad()
     def cache_inputs(self, run_dir: Path, device: torch.device, logger) -> tuple[dict, list, list]:
-        from diffusers import AutoencoderKLWan, WanPipeline
-        from huggingface_hub.constants import HF_HUB_OFFLINE
+        with optional_imports("video", "diffusers", "transformers"):
+            from diffusers import AutoencoderKLWan, WanPipeline
+            from huggingface_hub.constants import HF_HUB_OFFLINE
 
         video = self.video_cfg
         clips = video.clips() if video.manifest else [(None, DEMO_PROMPT)] * 4
@@ -222,8 +227,9 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         return signature, latents, prompt_embeds
 
     def train(self, device: torch.device) -> None:
-        from diffusers import WanPipeline
-        from peft import get_peft_model_state_dict, set_peft_model_state_dict
+        with optional_imports("video", "diffusers", "peft", "transformers"):
+            from diffusers import WanPipeline
+            from peft import get_peft_model_state_dict, set_peft_model_state_dict
 
         cfg = self.train_cfg
         if min(cfg.steps, cfg.save_every, self.model_cfg.rank) < 1 or cfg.lr <= 0:
@@ -307,9 +313,10 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
         logger.info(f"Exported adapter to {run_dir / ADAPTER_FILE}")
 
     def sample(self, device: torch.device) -> None:
-        from diffusers import AutoencoderKLWan, WanPipeline
-        from diffusers.utils import export_to_video
-        from huggingface_hub.constants import HF_HUB_OFFLINE
+        with optional_imports("video", "diffusers", "transformers"):
+            from diffusers import AutoencoderKLWan, WanPipeline
+            from diffusers.utils import export_to_video
+            from huggingface_hub.constants import HF_HUB_OFFLINE
 
         cfg, video = self.sample_cfg, self.video_cfg
         if not cfg.prompt.strip() or cfg.steps < 1:

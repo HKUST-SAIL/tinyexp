@@ -30,20 +30,24 @@ from functools import cached_property, partial
 from importlib.resources import files
 from pathlib import Path
 
-import torch
-from PIL import Image, ImageFilter
-from timm.layers import PatchEmbed
-from timm.models.vision_transformer import Block
-from torch import nn
-from torch.nn import functional as F
-from torch.utils.data import DataLoader, DistributedSampler
-from torchvision import datasets, transforms
-
 from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, RayCfgMixin, RedisCfgMixin, TinyExp, store_and_run_exp
-from tinyexp.examples.image_understanding.resnet_exp import transform_template_imagenet
 from tinyexp.exceptions import UnknownAcceleratorTypeError, UnknownExperimentModeError
-from tinyexp.tiny_engine.accelerator import AcceleratorProtocol, CPUAccelerator, DDPAccelerator
-from tinyexp.utils.model_utils import update_ema
+from tinyexp.utils import optional_imports
+
+with optional_imports("vit", "torch", "torchvision", "PIL", "timm"):
+    import torch
+    from PIL import Image, ImageFilter
+    from timm.layers import PatchEmbed
+    from timm.models.vision_transformer import Block
+    from torch import nn
+    from torch.nn import functional as F
+    from torch.utils.data import DataLoader, DistributedSampler
+    from torchvision import datasets, transforms
+
+    from tinyexp.examples.image_understanding.resnet_exp import transform_template_imagenet
+    from tinyexp.tiny_engine import accelerator as backends
+    from tinyexp.tiny_engine.accelerator import AcceleratorProtocol
+    from tinyexp.utils.model_utils import update_ema
 
 
 class UnlabeledImageFolder(datasets.ImageFolder):
@@ -226,9 +230,9 @@ class Exp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, LoggerCfgMixi
 
         def build_accelerator(self) -> AcceleratorProtocol:
             if self.accelerator == "cpu":
-                return CPUAccelerator()
+                return backends.CPUAccelerator()
             if self.accelerator == "ddp":
-                return DDPAccelerator()
+                return backends.DDPAccelerator()
             raise UnknownAcceleratorTypeError(self.accelerator)
 
     accelerator_cfg: AcceleratorCfg = field(default_factory=AcceleratorCfg)

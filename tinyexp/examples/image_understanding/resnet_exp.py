@@ -13,6 +13,7 @@ Run   :
 Env   : IMAGENET_HOME (or dataloader_cfg.data_root) with ImageFolder train/ and val/ directories.
         dataloader_cfg.demo_data=true uses the bundled 10-image ImageFolder dataset.
 Needs : tinyexp[pytorch,ray,redis] and CUDA GPUs for the default run. The CPU demo needs only tinyexp[pytorch].
+        Add the accelerate extra for accelerator_cfg.accelerator=hf or accelerate launch.
         Add the wandb or trackio extra to enable the corresponding tracker.
         The Redis cache (default on) needs redis-server: launcher=ray starts it,
         otherwise wrap the command with tinyexp-run-with-redis or set redis_cfg.redis_cache_enabled=false
@@ -28,19 +29,22 @@ from dataclasses import dataclass, field
 from functools import partial
 from importlib.resources import files
 
-import torch
-import torch.nn as nn
-import torchvision.models as models
-from PIL import Image
-from torch.optim import SGD
-from torch.optim.lr_scheduler import StepLR
-from torchvision import datasets, transforms
-
 from tinyexp import TinyExp, store_and_run_exp
-from tinyexp.dataset.sampler import InfiniteSampler
 from tinyexp.exceptions import UnknownAcceleratorTypeError, UnknownExperimentModeError
 from tinyexp.exp_mixins import CheckpointCfgMixin, GeneralTrackCfgMixin, LoggerCfgMixin, RayCfgMixin, RedisCfgMixin
-from tinyexp.tiny_engine.accelerator import AcceleratorProtocol
+from tinyexp.utils import optional_imports
+
+with optional_imports("pytorch", "torch", "torchvision", "PIL"):
+    import torch
+    import torch.nn as nn
+    import torchvision.models as models
+    from PIL import Image
+    from torch.optim import SGD
+    from torch.optim.lr_scheduler import StepLR
+    from torchvision import datasets, transforms
+
+    from tinyexp.dataset.sampler import InfiniteSampler
+    from tinyexp.tiny_engine.accelerator import AcceleratorProtocol
 
 
 class _StateDictProxy:
@@ -215,19 +219,17 @@ class ResNetExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, General
         mixed_precision: str = "none"
 
         def build_accelerator(self) -> AcceleratorProtocol:
-            from tinyexp.tiny_engine.accelerator import CPUAccelerator, DDPAccelerator, FSDPAccelerator
+            from tinyexp.tiny_engine import accelerator as backends
 
             if self.accelerator == "cpu":
-                accelerator = CPUAccelerator(mixed_precision=self.mixed_precision)
+                accelerator = backends.CPUAccelerator(mixed_precision=self.mixed_precision)
             elif self.accelerator == "ddp":
-                accelerator = DDPAccelerator(mixed_precision=self.mixed_precision)
+                accelerator = backends.DDPAccelerator(mixed_precision=self.mixed_precision)
             elif self.accelerator == "fsdp":
-                accelerator = FSDPAccelerator(mixed_precision=self.mixed_precision)
+                accelerator = backends.FSDPAccelerator(mixed_precision=self.mixed_precision)
             elif self.accelerator == "hf":
-                from tinyexp.tiny_engine.accelerator import HFAccelerator
-
                 # accelerate spells the full-precision mode "no".
-                accelerator = HFAccelerator(
+                accelerator = backends.HFAccelerator(
                     mixed_precision="no" if self.mixed_precision == "none" else self.mixed_precision
                 )
             else:

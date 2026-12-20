@@ -17,16 +17,19 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Optional
 
-import torch
-import torch.nn.functional as F
-from PIL import Image, ImageDraw
-from torch import nn
-
 from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp, store_and_run_exp
-from tinyexp.examples.language_models.tiny_gpt_exp import Block
-from tinyexp.examples.vision_language import clip_exp as clip
 from tinyexp.exceptions import UnknownExperimentModeError
-from tinyexp.tiny_engine.accelerator import AcceleratorProtocol
+from tinyexp.utils import optional_imports
+
+with optional_imports("pytorch", "torch", "PIL"):
+    import torch
+    import torch.nn.functional as F
+    from PIL import Image, ImageDraw
+    from torch import nn
+
+    from tinyexp.examples.language_models.tiny_gpt_exp import Block
+    from tinyexp.examples.vision_language import clip_exp as clip
+    from tinyexp.tiny_engine.accelerator import AcceleratorProtocol
 
 QUESTIONS = ("What color is it?", "What shape is it?", "Describe the whole image.")
 # Keep CLIP's color and shape IDs. All three prompts have four words, so only answers need padding.

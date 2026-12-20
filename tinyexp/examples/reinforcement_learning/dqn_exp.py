@@ -23,13 +23,16 @@ from statistics import mean
 from typing import Optional
 
 import numpy as np
-import torch
-import torch.nn.functional as F
-from PIL import Image, ImageDraw
-from torch import nn
 
 from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp, store_and_run_exp
 from tinyexp.exceptions import UnknownExperimentModeError
+from tinyexp.utils import optional_imports
+
+with optional_imports("rl", "torch", "PIL"):
+    import torch
+    import torch.nn.functional as F
+    from PIL import Image, ImageDraw
+    from torch import nn
 
 EVAL_SEEDS = range(10000, 10010)
 Transition = tuple[np.ndarray, int, float, np.ndarray, bool]
@@ -146,7 +149,8 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
     train_cfg: TrainCfg = field(default_factory=TrainCfg)
 
     def run(self) -> None:
-        import gymnasium as gym
+        with optional_imports("rl", "gymnasium"):
+            import gymnasium as gym
 
         if self.launcher != "mp" or int(os.getenv("WORLD_SIZE", "1")) != 1:
             raise ValueError("CartPole uses one process with launcher=mp")  # noqa: TRY003

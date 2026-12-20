@@ -39,7 +39,9 @@ Pairing ``launcher`` with the process owner:
 
 - ``python exp.py launcher=mp``: one process.
 - ``python -m pkg.exp launcher=ray``: install ``tinyexp[ray]`` for ``ray_cfg.ray_num_worker`` workers (``RayCfgMixin``).
+  Use ``tinyexp[pytorch,ray]`` for multiple workers: rendezvous uses ``torch.distributed``.
 - ``torchrun ... exp.py launcher=mp`` / ``accelerate launch ... launcher=mp``: the external tool owns processes.
+  Add the ``accelerate`` extra for ``accelerate launch`` or ``HFAccelerator``.
 - ``tinyexp-run-with-ray-cluster ... -- python -m pkg.exp launcher=ray``: multi-node static Ray cluster.
 
 CLI overrides are checked by Hydra against the dataclasses: unknown keys are rejected

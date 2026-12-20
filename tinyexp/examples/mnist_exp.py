@@ -26,18 +26,21 @@ from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
 
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-import torch.optim as optim
-from PIL import Image, ImageDraw
-from torch.optim.lr_scheduler import StepLR
-from torchvision import datasets, transforms
-
 from tinyexp import TinyExp, store_and_run_exp
 from tinyexp.exceptions import UnknownAcceleratorTypeError, UnknownExperimentModeError
 from tinyexp.exp_mixins import CheckpointCfgMixin, GeneralTrackCfgMixin, LoggerCfgMixin, RayCfgMixin
-from tinyexp.tiny_engine.accelerator import AcceleratorProtocol
+from tinyexp.utils import optional_imports
+
+with optional_imports("pytorch", "torch", "torchvision", "PIL"):
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+    import torch.optim as optim
+    from PIL import Image, ImageDraw
+    from torch.optim.lr_scheduler import StepLR
+    from torchvision import datasets, transforms
+
+    from tinyexp.tiny_engine.accelerator import AcceleratorProtocol
 
 
 class Net(nn.Module):
@@ -92,12 +95,12 @@ class Exp(TinyExp, RayCfgMixin, CheckpointCfgMixin, GeneralTrackCfgMixin, Logger
         mixed_precision: str = "none"
 
         def build_accelerator(self) -> AcceleratorProtocol:
-            from tinyexp.tiny_engine.accelerator import CPUAccelerator, DDPAccelerator
+            from tinyexp.tiny_engine import accelerator as backends
 
             if self.accelerator == "cpu":
-                accelerator = CPUAccelerator(mixed_precision=self.mixed_precision)
+                accelerator = backends.CPUAccelerator(mixed_precision=self.mixed_precision)
             elif self.accelerator == "ddp":
-                accelerator = DDPAccelerator(mixed_precision=self.mixed_precision)
+                accelerator = backends.DDPAccelerator(mixed_precision=self.mixed_precision)
             else:
                 raise UnknownAcceleratorTypeError(self.accelerator)
             return accelerator

@@ -16,14 +16,18 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import torch
-import torch.nn.functional as F
-from PIL import Image, ImageDraw
-from torch import nn
-
 from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp, store_and_run_exp
 from tinyexp.exceptions import UnknownAcceleratorTypeError, UnknownExperimentModeError
-from tinyexp.tiny_engine.accelerator import AcceleratorProtocol, CPUAccelerator, DDPAccelerator
+from tinyexp.utils import optional_imports
+
+with optional_imports("pytorch", "torch", "PIL"):
+    import torch
+    import torch.nn.functional as F
+    from PIL import Image, ImageDraw
+    from torch import nn
+
+    from tinyexp.tiny_engine import accelerator as backends
+    from tinyexp.tiny_engine.accelerator import AcceleratorProtocol
 
 SHAPES = {"background": (22, 35, 56), "disk": (61, 183, 200), "bar": (255, 196, 67)}
 # RGB centers in pix2pix's JPEGs, in CMP label ID order.
@@ -172,9 +176,9 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
 
         def build_accelerator(self) -> AcceleratorProtocol:
             if self.accelerator == "cpu":
-                return CPUAccelerator(mixed_precision=self.mixed_precision)
+                return backends.CPUAccelerator(mixed_precision=self.mixed_precision)
             if self.accelerator == "ddp":
-                return DDPAccelerator(mixed_precision=self.mixed_precision)
+                return backends.DDPAccelerator(mixed_precision=self.mixed_precision)
             raise UnknownAcceleratorTypeError(self.accelerator)
 
     accelerator_cfg: AcceleratorCfg = field(default_factory=AcceleratorCfg)
