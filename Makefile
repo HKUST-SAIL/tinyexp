@@ -1,18 +1,18 @@
 EXTRAS ?= pytorch
 
 .PHONY: install
-install: ## Install core dependencies while preserving machine-selected optional packages
+install: ## Install development dependencies and pre-commit hooks
 	@echo "🚀 Creating virtual environment using uv"
 	@uv sync --locked --inexact
 	@uv run pre-commit install
 
 .PHONY: install-pytorch
-install-pytorch: install-without-pytorch ## Install PyTorch for this machine (EXTRAS=vit for tests, EXTRAS=vit,video for video tests)
+install-pytorch: install-without-pytorch ## Install experiment dependencies for this machine (EXTRAS=rl for all six CPU experiments)
 	@uv pip install --python "$${UV_PROJECT_ENVIRONMENT:-.venv}" --torch-backend auto -e '.[$(EXTRAS)]'
 
 .PHONY: install-without-pytorch
 install-without-pytorch: ## Install core dependencies while preserving machine-selected accelerator packages
-	@uv sync --locked --no-extra pytorch --inexact
+	@uv sync --locked --no-dev --inexact
 
 .PHONY: generate-pyrightconfig
 generate-pyrightconfig: ## Generate pyrightconfig.json from .venv Python
@@ -99,15 +99,15 @@ release: ## Release with checks, tests, build, publish, commit, tag, and push. U
 
 .PHONY: docs-test
 docs-test: ## Test if documentation can be built without warnings or errors
-	@uv run --locked --group docs zensical build --clean --strict
+	@uv run --locked --no-dev --group docs zensical build --clean --strict
 
 .PHONY: docs
 docs: ## Build and serve the documentation
-	@uv run --locked --group docs zensical serve
+	@uv run --locked --no-dev --group docs zensical serve
 
 .PHONY: help
 help:
-	@uv run python -c "import re; \
+	@uv run --no-dev python -c "import re; \
 	[[print(f'\033[36m{m[0]:<20}\033[0m {m[1]}') for m in re.findall(r'^([a-zA-Z_-]+):.*?## (.*)$$', open(makefile).read(), re.M)] for makefile in ('$(MAKEFILE_LIST)').strip().split()]"
 
 .DEFAULT_GOAL := help

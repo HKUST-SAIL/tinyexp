@@ -27,15 +27,37 @@ urls = dict(item.split(", ", 1) for item in package.get_all("Project-URL"))
 for field in ("Homepage", "Documentation"):
     assert urls[field] == "https://hkust-sail.github.io/tinyexp/", urls
 
-# The build environment includes every integration. Check what a fresh install would select instead.
-integrations = {"ray", "redis", "wandb", "trackio"}
-assert integrations <= set(package.get_all("Provides-Extra"))
+# Check the wheel metadata independently of integrations installed in the build environment.
+extras = set(package.get_all("Provides-Extra"))
+integrations = {"accelerate", "ray", "redis", "swanlab", "wandb", "trackio"}
+assert integrations | {"all", "pytorch", "rl", "vit", "video"} <= extras
+assert not extras & {"dev", "docs"}
 requirements = [Requirement(item) for item in package.get_all("Requires-Dist")]
-for extra in ("", "pytorch", "rl", *integrations):
-    env = {"extra": extra, "python_version": "3.12"}
-    selected = {r.name for r in requirements if not r.marker or r.marker.evaluate(env)}
-    expected = {extra} if extra in integrations else set()
-    assert selected & integrations == expected, (extra, selected)
+# A missing Ray wheel (e.g. CPython 3.15) must never block a CPU install.
+for version in ("3.9", "3.10", "3.12", "3.14", "3.15"):
+    selected = {}
+    for extra in extras | {""}:
+        env = {"extra": extra, "python_version": version, "python_full_version": f"{version}.0"}
+        # Hatch expands self-references. Compare the active constraints, including sub-extras like imageio[ffmpeg].
+        selected[extra] = {
+            (req.name.lower(), req.specifier, frozenset(req.extras), req.url)
+            for req in requirements if not req.marker or req.marker.evaluate(env)
+        }
+    combined = set().union(*(selected[extra] for extra in extras - {"all"}))
+    assert selected["all"] == combined, (version, selected["all"] ^ combined)
+    core = {req[0] for req in selected[""]}
+    pytorch = {req[0] for req in selected["pytorch"]}
+    assert core.isdisjoint({"torch", "torchvision", "gymnasium", "timm", "diffusers"}), (version, core)
+    expected_pytorch = {"torch", "torchvision"}
+    if version in ("3.14", "3.15"):
+        expected_pytorch.add("pillow")
+    assert pytorch - core == expected_pytorch, (version, pytorch - core)
+    for extra in ("", "pytorch", "rl", "vit", *integrations):
+        names = {req[0] for req in selected[extra]}
+        expected = {extra} & integrations
+        if version == "3.9":
+            expected.discard("trackio")
+        assert names & integrations == expected, (version, extra, names)
 PY
 "$python_bin" -m tinyexp.examples.image_generation.ddpm_exp mode=help
 "$python_bin" -m tinyexp.examples.image_generation.flow_matching_exp mode=help

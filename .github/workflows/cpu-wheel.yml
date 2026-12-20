@@ -1,0 +1,85 @@
+name: CPU wheel
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+jobs:
+  cpu-wheel:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - torch: torch
+            torchvision: torchvision
+            numpy: numpy
+          - torch: torch==2.3.1
+            torchvision: torchvision==0.18.1
+            numpy: numpy<2
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-python-env
+      - run: uv build --wheel
+      - name: Run the six CPU experiments outside the checkout
+        env:
+          TORCH: ${{ matrix.torch }}
+          TORCHVISION: ${{ matrix.torchvision }}
+          NUMPY: ${{ matrix.numpy }}
+          OMP_NUM_THREADS: '1'
+        shell: bash
+        run: |
+          wheel=$(realpath dist/*.whl)
+          cd "$(mktemp -d)"
+          python -m venv env
+          source env/bin/activate
+          expect_extra() {
+            if python -m "tinyexp.examples.$1" "${@:3}" >error.log 2>&1; then
+              echo "Expected missing extra: $2" >&2
+              exit 1
+            fi
+            grep -F "tinyexp[$2]" error.log || { cat error.log; exit 1; }
+          }
+
+          python -m pip install "$wheel" "$NUMPY"
+          python - <<'PY'
+          from importlib.util import find_spec
+          from tinyexp import LoggerCfgMixin, TinyExp
+          assert find_spec('torch') is None
+          exp = TinyExp().set_cfg({'exp_name': 'core'})
+          LoggerCfgMixin.LoggerCfg().build_logger(exp.get_run_dir()).info('core')
+          PY
+          test -s output/core/log.txt
+          expect_extra vision_3d.gaussian_splat_exp pytorch mode=help
+
+          python -m pip install "$TORCH" "$TORCHVISION" --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "${wheel}[pytorch]"
+          python - <<'PY'
+          from importlib.util import find_spec
+          import torch
+          assert torch.version.cuda is None
+          assert find_spec('gymnasium') is None
+          PY
+          expect_extra reinforcement_learning.dqn_exp rl
+          expect_extra image_understanding.vit_tp_exp vit mode=help
+          expect_extra self_supervised.dinov1_exp vit mode=help
+
+          train() {
+            python -m "tinyexp.examples.$1"
+            test -s "output/${1##*.}/last.ckpt"
+            test -s "output/${1##*.}/$2"
+          }
+          train vision_3d.gaussian_splat_exp comparison.png
+          train vision_language.clip_exp retrieval.png
+          train vision_language.tiny_vlm_exp predictions.png
+          train image_understanding.unet_seg_exp comparison.png
+          train language_models.tiny_gpt_exp log.txt
+
+          python -m pip install "${wheel}[rl]"
+          python -m pip check
+          python - <<'PY'
+          from importlib.util import find_spec
+          for name in ('ray', 'redis', 'accelerate', 'wandb', 'trackio', 'swanlab', 'timm', 'diffusers'):
+              assert find_spec(name) is None, name
+          PY
+          train reinforcement_learning.dqn_exp returns.png

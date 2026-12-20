@@ -110,7 +110,7 @@ make install
 ```
 
 `make install` installs the core and development dependencies, including Ray, Redis, W&B and Trackio (Python 3.10+)
-for tests. It preserves machine-specific accelerator packages. For a [lean CPU install](docs/getting-started.md#from-source), use pip instead. For a fresh
+for tests. It preserves machine-specific accelerator packages. For experiments alone, use [pip](docs/getting-started.md#from-source) or `make install-pytorch` without `make install`. `make docs` and `make docs-test` also skip development dependencies. For a fresh
 checkout, install the `vit` extra with automatic PyTorch backend selection before running `make test-fast` or
 `make test`. The extra includes PyTorch and `timm`, which the DINOv1 and ViT tests need.
 
@@ -127,7 +127,8 @@ uv pip install --python "${UV_PROJECT_ENVIRONMENT:-.venv}" -e '.[vit]'
 
 For details on setting up those builds, see [backend setup](docs/running-modes.md#common-requirements).
 Ordinary `uv run` keeps optional packages; avoid `uv sync` without `--inexact` in that environment.
-Use `EXTRAS=vit,video` (or `'.[vit,video]'` with `uv pip install`) to also enable the optional video and diffusion tests.
+Use `EXTRAS=vit,accelerate` (or `'.[vit,accelerate]'` with `uv pip install`) to run the HF backend tests as CI does.
+Use `EXTRAS=vit,video` for the video and diffusion tests; PEFT also installs Accelerate.
 
 4. If you set up the environment without `make install`, install the pre-commit hooks separately:
 

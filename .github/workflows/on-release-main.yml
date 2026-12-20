@@ -41,6 +41,9 @@ jobs:
       - name: Set up the environment
         uses: ./.github/actions/setup-python-env
 
+      - name: Install dependencies for the wheel check
+        run: uv sync --frozen --extra pytorch
+
       - name: Download updated pyproject.toml
         uses: actions/download-artifact@v7
         with:

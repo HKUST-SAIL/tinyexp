@@ -24,7 +24,3 @@ runs:
         version: ${{ inputs.uv-version }}
         # The self-hosted runner keeps uv's local cache between jobs.
         enable-cache: 'false'
-
-    - name: Install Python dependencies
-      run: uv sync --frozen --extra pytorch
-      shell: bash
