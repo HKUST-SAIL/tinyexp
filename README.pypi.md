@@ -37,7 +37,8 @@ Compare the last `eval_metric` in `output/mnist_exp/log.txt` and `output/mnist_f
 
 ## More experiments
 
-- [Try TinyVLM in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=en), [train it in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb) or run `python -m tinyexp.examples.vision_language.tiny_vlm_exp` locally.
+- [Can Tiny GPT write the next word?](https://hkust-sail.github.io/tinyexp/play/tiny-gpt/) Watch it finish three lines from *Alice in Wonderland* one letter at a time.
+- [Try TinyVLM in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/), [train it in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb) or run `python -m tinyexp.examples.vision_language.tiny_vlm_exp` locally.
 - For all [six offline CPU experiments](https://hkust-sail.github.io/tinyexp/#one-minute-cpu-lab), install `tinyexp[rl]` instead of `tinyexp[pytorch]` to include Gymnasium for DQN.
 - [Compare three ways to generate CIFAR-10 images](https://hkust-sail.github.io/tinyexp/experiments/image-generation/sampling/)
 - [Turn a facade label map into a photo on CPU](https://hkust-sail.github.io/tinyexp/experiments/image-generation/pix2pix/#reproduce-the-published-generator-output)

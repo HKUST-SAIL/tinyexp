@@ -1,0 +1,30 @@
+<section class="picture-lab">
+  <div class="picture-head">
+    <span id="original"></span>
+    <span id="hidden-columns"></span>
+  </div>
+  <div class="picture-test">
+    <div class="picture-input" aria-hidden="true">
+      <canvas id="pixels" width="32" height="32"></canvas>
+      <span id="mask"></span>
+    </div>
+    <div class="answers" role="status" aria-atomic="true">
+      <div>{{ '什么颜色？' if zh else 'What color?' }} <strong id="answer0" lang="en">…</strong></div>
+      <div>{{ '什么形状？' if zh else 'What shape?' }} <strong id="answer1" lang="en">…</strong></div>
+      <div>{{ '描述整张图。' if zh else 'Describe it.' }} <strong id="answer2" lang="en">…</strong></div>
+    </div>
+  </div>
+  <button class="md-button md-button--primary" id="challenge" disabled>{{ '加载模型…' if zh else 'Loading model…' }}</button>
+  <noscript>{{ '请启用 JavaScript，或参照下方教程运行。' if zh else 'Enable JavaScript or follow the CPU tutorial below.' }}</noscript>
+</section>
+<p id="insight" aria-live="polite"></p>
+<details>
+  <summary>{{ '自己换图试试' if zh else 'Try a different picture' }}</summary>
+  <fieldset id="settings" disabled>
+    <label>{{ '颜色' if zh else 'Color' }} <select id="color"></select></label>
+    <label>{{ '形状' if zh else 'Shape' }} <select id="shape"></select></label>
+    <label>{{ '遮住几列' if zh else 'Columns to hide' }} <input type="range" id="cover" min="0" max="32"></label>
+    <label><input type="checkbox" id="text-only"> {{ '只给问题，不给图' if zh else 'Questions only, no image' }}</label>
+    <a href="./">{{ '重置' if zh else 'Reset' }}</a>
+  </fieldset>
+</details>

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% set zh = ".zh-CN/" in page.url %}
+{% set play = page.meta.play if page.meta else none %}
 {# Navigation pairs each English page with its translation, including the homepage. #}
 {% set en_page = page.previous_page if zh else page %}
 {% set zh_page = page if zh else page.next_page %}
@@ -13,6 +14,7 @@
 
 {% if zh %}
   {% set sections = {
+    "Playground": "互动实验",
     "Experiments": "实验教程",
     "Image Understanding": "图像理解",
     "Image Generation": "图像生成",
@@ -53,8 +55,42 @@
   {% else %}{{ super() }}{% endif %}
 {% endblock %}
 
+{% block extrahead %}
+  {{ super() }}
+  {% if play %}
+    <meta property="og:title" content="{{ page.meta.title }} · TinyExp">
+    <meta property="og:description" content="{{ page.meta.description }}">
+    <meta property="og:image" content="{{ config.site_url }}assets/{{ play }}-lab.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../{{ play }}/lab.css">
+    {% if not zh %}
+      {# Keep previously shared ?lang=zh links, including TinyVLM picture settings. #}
+      <script>
+        if (new URLSearchParams(location.search).get('lang') === 'zh')
+          location.replace('../{{ play }}.zh-CN/' + location.search + location.hash);
+      </script>
+    {% endif %}
+    <script type="module" src="../{{ play }}/lab.js"></script>
+  {% endif %}
+{% endblock %}
+
 {% block content %}
-  {% if zh %}
+  {% if play %}
+    {% set suffix = '.zh-CN' if zh else '' %}
+    <nav class="play-nav" aria-label="{{ '互动实验' if zh else 'Playground' }}">
+      <a href="../../{{ 'index.zh-CN/' if zh else '' }}#one-minute-cpu-lab">{{ '实验总览' if zh else 'All labs' }}</a>
+      <a href="../tiny-gpt{{ suffix }}/" {% if play == 'tiny-gpt' %}aria-current="page"{% endif %}>Tiny GPT</a>
+      <a href="../tiny-vlm{{ suffix }}/" {% if play == 'tiny-vlm' %}aria-current="page"{% endif %}>TinyVLM</a>
+    </nav>
+    <h1>{{ page.meta.title }}</h1>
+    <p>{{ page.meta.description }}</p>
+    <div class="play-lab">
+      {% include play ~ '.html' %}
+    </div>
+    {{ page.content }}
+  {% elif zh %}
     {% set article = super() | replace('title="Permanent link"', 'title="永久链接"') %}
     {% if page.url == "modules.zh-CN/" %}
       {{ article

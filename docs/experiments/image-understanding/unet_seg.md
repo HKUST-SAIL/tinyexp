@@ -4,6 +4,8 @@
 
 **Can a network trace a three-pixel-wide bar after halving the resolution twice?** Train a U-Net to label every pixel as background, disk or bar. Then switch off its skip connections and look for the pixels it misses.
 
+**Follow a three-pixel bar.** After two rounds of pooling, four input pixels span one coarse grid interval. [Follow the two calls to `join`](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/image_understanding/unet_seg_exp.py#L112-L123): which can pass details at the original resolution? Before comparing the images, predict whether the biggest change will be inside the bar or [along its boundary](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/image_understanding/unet_seg_exp.py#L125-L135). Check seed 44 before generalizing.
+
 ## Run both models on CPU
 
 The experiment draws its own data offline and took about 17 seconds per run on two CPU threads.

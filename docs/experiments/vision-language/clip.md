@@ -4,6 +4,8 @@
 
 **Can a model find a blue triangle after seeing blue circles and red triangles?** Hold back six combinations, including `blue triangle`, and see whether the model can put familiar colors and shapes together in new ways.
 
+**Read one search in the code.** [The text encoder averages two word vectors](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/clip_exp.py#L92-L96). It can build a vector for `blue triangle` from words it has seen separately. That doesn’t guarantee a match: [the ranking still includes all 30 candidates](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/clip_exp.py#L105-L109). At 50 steps, predict which will rank higher: a blue circle or a triangle of another color. Check the top five, then try 400 steps.
+
 ## Find the blue triangle
 
 The experiment draws its own images and needs no dataset or pretrained weights.

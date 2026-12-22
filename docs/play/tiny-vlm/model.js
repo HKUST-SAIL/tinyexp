@@ -1,3 +1,5 @@
+import {tensors, linear, decode, softmax} from '../transformer.js';
+
 // CPU inference for the default TinyVLM in tinyexp/examples/vision_language/tiny_vlm_exp.py.
 // The only inputs are RGB pixels (or null for text only) and the three fixed questions.
 export const colors = {
@@ -5,7 +7,6 @@ export const colors = {
   orange: [255, 143, 20], purple: [146, 64, 204], yellow: [244, 211, 28],
 };
 export const shapes = ['triangle', 'circle', 'square', 'diamond', 'cross'];
-export const heldOut = ['blue triangle', 'red circle', 'green square', 'orange diamond', 'purple cross', 'yellow triangle'];
 const words = [...Object.keys(colors), ...shapes, 'What', 'color', 'is', 'it?', 'shape', 'Describe', 'the', 'whole', 'image.', '<eos>', '<pad>'];
 const prompts = [[11, 12, 13, 14], [11, 15, 13, 14], [16, 17, 18, 19]];
 
@@ -26,65 +27,6 @@ export function draw(color, shape, covered) {
     }
   }
   return pixels;
-}
-
-function tensors(buffer) {
-  const length = Number(new DataView(buffer).getBigUint64(0, true));
-  const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 8, length)));
-  const weights = {};
-  for (const [name, tensor] of Object.entries(header)) {
-    if (tensor.dtype !== 'F32') continue; // Skip metadata and BatchNorm counters.
-    const [start, end] = tensor.data_offsets;
-    weights[name] = new Float32Array(buffer, 8 + length + start, (end - start) / 4);
-  }
-  return weights;
-}
-
-function linear(x, w, layer) {
-  const weight = w[layer + '.weight'], result = w[layer + '.bias'].slice();
-  for (let i = 0, k = 0; i < result.length; i++) {
-    let sum = result[i];
-    for (let j = 0; j < x.length; j++) sum += x[j] * weight[k++];
-    result[i] = sum;
-  }
-  return result;
-}
-
-function norm(x, w, layer) {
-  const mean = x.reduce((a, b) => a + b, 0) / x.length;
-  const variance = x.reduce((a, b) => a + (b - mean) ** 2, 0) / x.length;
-  const scale = 1 / Math.sqrt(variance + 1e-5);
-  return x.map((v, i) => (v - mean) * scale * w[layer + '.weight'][i] + w[layer + '.bias'][i]);
-}
-
-// GELU with the Abramowitz–Stegun 7.1.26 approximation to erf.
-function gelu(x) {
-  const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2);
-  const p = ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t;
-  return 0.5 * x * (1 + Math.sign(x) * (1 - p * Math.exp(-0.5 * x * x)));
-}
-
-function block(tokens, w, layer) {
-  const qkv = tokens.map(x => linear(norm(x, w, layer + '.norm'), w, layer + '.qkv'));
-  return tokens.map((x, i) => {
-    const attention = new Float32Array(64);
-    for (let h = 0; h < 64; h += 16) {
-      const scores = new Float64Array(i + 1); // causal mask
-      for (let j = 0; j <= i; j++) {
-        for (let k = h; k < h + 16; k++) scores[j] += qkv[i][k] * qkv[j][64 + k];
-        scores[j] /= 4;
-      }
-      const max = Math.max(...scores);
-      const weights = scores.map(v => Math.exp(v - max));
-      const total = weights.reduce((a, b) => a + b, 0);
-      for (let j = 0; j <= i; j++) {
-        for (let k = h; k < h + 16; k++) attention[k] += (weights[j] / total) * qkv[j][128 + k];
-      }
-    }
-    const y = linear(attention, w, layer + '.projection').map((v, k) => v + x[k]);
-    const hidden = linear(norm(y, w, layer + '.mlp.0'), w, layer + '.mlp.1').map(gelu);
-    return linear(hidden, w, layer + '.mlp.3').map((v, k) => v + y[k]);
-  });
 }
 
 // Channel-first 3x3 convolution with zero padding, inference BatchNorm, ReLU and pooling.
@@ -134,17 +76,16 @@ function encode(pixels, w) {
 }
 
 export function loadModel(buffer) {
-  const w = tensors(buffer);
+  const {weights: w} = tensors(buffer);
   return pixels => {
     const visual = pixels ? encode(pixels, w) : [];
-    return prompts.map(prompt => {
+    const caption = [];
+    const answers = prompts.map((prompt, question) => {
       const text = prompt.slice(), answer = [];
       for (let step = 0; step < 3; step++) {
         // Always reserve positions 0–3, including when the visual prefix is absent.
-        const tokens = text.map((id, i) => w['token.weight'].slice(id * 64, (id + 1) * 64)
-          .map((v, j) => v + w.position[(4 + i) * 64 + j]));
-        const hidden = block(block(visual.concat(tokens), w, 'blocks.0'), w, 'blocks.1');
-        const logits = linear(norm(hidden[hidden.length - 1], w, 'head.0'), w, 'head.1');
+        const logits = decode(w, text, 4, visual);
+        if (question === 2) caption.push(softmax(logits));
         const id = logits.indexOf(Math.max(...logits));
         if (id === 20) break;
         answer.push(words[id]);
@@ -152,5 +93,6 @@ export function loadModel(buffer) {
       }
       return answer.join(' ');
     });
+    return {answers, caption};
   };
 }

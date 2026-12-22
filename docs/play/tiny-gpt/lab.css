@@ -1,0 +1,17 @@
+.story { background: var(--md-code-bg-color); border-radius: .6rem; padding: clamp(16px, 4vw, 32px); }
+.story-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--md-default-fg-color--light); font-size: .85em; }
+.story + .story-head { margin-top: 12px; }
+.story p { font: clamp(24px, 4vw, 38px)/1.4 Georgia, serif; margin: .8em 0; }
+#page, #replay { white-space: nowrap; }
+#word { display: inline-block; min-width: 3.2em; }
+#word, #match, #replay { color: var(--md-typeset-a-color); }
+#word:empty::after { content: '_____'; font-weight: 400; }
+#run { width: 100%; }
+#comparison { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 20px; }
+#comparison b { font-family: var(--md-code-font-family); }
+#match { margin-left: auto; }
+@media (max-width: 600px) {
+  #comparison { font-size: 14px; }
+  #comparison b { display: block; }
+  #match { width: 100%; }
+}

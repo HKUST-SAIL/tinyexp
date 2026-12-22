@@ -30,6 +30,26 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 
 ## 一分钟 CPU 实验室
 
+### 互动实验
+
+无需安装，直接在浏览器里试试。两个模型都已训练好，在本机运行。
+
+<div class="grid cards" markdown>
+
+-   **[Tiny GPT · 逐字续写 →](play/tiny-gpt.zh-CN.md)**
+
+    给它半句《爱丽丝梦游仙境》。再训练 750 步，它能写出下一个词吗？
+
+-   **[TinyVLM · 看图问答 →](play/tiny-vlm.zh-CN.md)**
+
+    再遮住一列像素，它还能认出橙色菱形吗？
+
+</div>
+
+### 六个可以用 CPU 训练的实验
+
+下面是种子 42 的实验结果。打开教程，改一个条件，看看结论是否还成立。
+
 六个实验安装后都能离线训练和评估。[实测耗时](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments)为在 Intel Xeon Silver 4314 上用 1 或 2 个线程按默认配置运行一次的时间。实际耗时因机器而异。
 
 <div class="grid cards" markdown>
@@ -38,43 +58,43 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 
     [![蓝色三角形排在绿色三角形和蓝色圆形之前](assets/preview-clip.png)](experiments/vision-language/clip.zh-CN.md)
 
-    见过蓝色圆形和红色三角形，就能找到蓝色三角形吗？
+    从 50 步训练到 400 步，未见组合的文搜图首位命中率从 **53.6% 提高到 97.9%**。
 
 -   **[从照片重建小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md)** · 三维高斯泼溅 · 10 秒
 
     [![从四个新角度看到的小鸭](assets/preview-duck.png)](experiments/3d-vision/gaussian_splat.zh-CN.md)
 
-    用 96 团带颜色的高斯点，能画出四个新角度下的小鸭吗？
+    在四个新视角上，96 个高斯的 PSNR 为 **22.46 dB**，最近训练图为 **18.64 dB**。
 
 -   **[给每个像素分类](experiments/image-understanding/unet_seg.zh-CN.md)** · U-Net · 17 秒
 
     [![对照输入、标准答案和两组预测，红色标出了分错的像素](assets/preview-unet.png)](experiments/image-understanding/unet_seg.zh-CN.md)
 
-    关掉跳跃连接后，模型还能找到只有 3 像素宽的细条吗？
+    开启跳跃连接后，边界错误率从 **14.64% 降到 5.10%**。细条边界改善了多少？
 
 -   **[预测下一个字符](experiments/language-models/tiny_gpt.zh-CN.md)** · Tiny GPT · 35 秒
 
     [![读完 64 个字符后，模型预测 Alic 后面是 e 的概率为 96.38%](assets/preview-tiny-gpt.svg)](experiments/language-models/tiny_gpt.zh-CN.md)
 
-    多读几句前文，能帮模型补全 Alice 的最后一个字母吗？
+    多读前文改善了整章预测，但 `Alic` 后接 `e` 的概率却从 **98.26% 降到 96.38%**。
 
 -   **[看图回答问题](experiments/vision-language/tiny_vlm.zh-CN.md)** · TinyVLM · 25 秒
 
     [![换图前后的问题与模型回答](assets/tiny-vlm.png)](experiments/vision-language/tiny_vlm.zh-CN.md)
 
-    只换图片，问题不变，模型的回答会变吗？
+    打乱配图后，模型在未见组合上的描述准确率从 **86.5% 降到 4.2%**。
 
 -   **[让小车保持平衡](experiments/reinforcement-learning/dqn.zh-CN.md)** · DQN · 18 秒
 
     [![五个训练种子下，开启和关闭经验回放的得分对比](assets/dqn-replay.png)](experiments/reinforcement-learning/dqn.zh-CN.md)
 
-    如果只从最近的 32 步学习，小车还能保持平衡吗？
+    关掉经验回放后，最后 900 次更新中得分从 **141.4 跌到 25.5**。提前停下会得出什么结论？
 
     运行 DQN 请安装 `tinyexp[rl]`。
 
 </div>
 
-**不想在本地安装？** [在浏览器里试试训练好的 TinyVLM](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh)，或在 Colab [亲手训练 TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb)、[旋转三维小鸭](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb)。
+**在 Colab 里动手：** [亲手训练 TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb)、[旋转三维小鸭](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb)。
 
 <a id="browse-by-topic"></a>
 

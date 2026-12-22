@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="#一分钟-cpu-实验室">六个 CPU 实验</a> ·
-  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=zh">在线体验 TinyVLM</a> ·
+  <a href="https://hkust-sail.github.io/tinyexp/index.zh-CN/#one-minute-cpu-lab">互动实验</a>：<a href="https://hkust-sail.github.io/tinyexp/play/tiny-gpt.zh-CN/">Tiny GPT</a> / <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm.zh-CN/">TinyVLM</a> ·
   <a href="https://hkust-sail.github.io/tinyexp/index.zh-CN/">文档</a>
 </p>
 
@@ -42,23 +42,31 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 
 点击第一列的实验名，就能在同一个 Python 文件里看到运行命令、配置和训练循环。部分实验会复用模型或数据处理代码。
 
-| Python 实验文件 | 动手试一试 | CPU 耗时 |
+| Python 实验文件 | 我们观察到了什么（种子 42） | CPU 耗时 |
 | --- | --- | ---: |
-| [CLIP](tinyexp/examples/vision_language/clip_exp.py) | [找出训练时没见过的蓝色三角形。](docs/experiments/vision-language/clip.zh-CN.md) | 8 秒 |
-| [三维高斯泼溅](tinyexp/examples/vision_3d/gaussian_splat_exp.py) | [对比训练 120 步和 720 步后画出的鸭嘴。](docs/experiments/3d-vision/gaussian_splat.zh-CN.md) | 10 秒 |
-| [U-Net](tinyexp/examples/image_understanding/unet_seg_exp.py) | [关掉跳跃连接，还能描出只有 3 像素宽的细条吗？](docs/experiments/image-understanding/unet_seg.zh-CN.md) | 17 秒 |
-| [DQN](tinyexp/examples/reinforcement_learning/dqn_exp.py) | [关掉经验回放，小车还能让杆子直立多久？](docs/experiments/reinforcement-learning/dqn.zh-CN.md) 这个实验需要 `tinyexp[rl]`。 | 18 秒 |
-| [TinyVLM](tinyexp/examples/vision_language/tiny_vlm_exp.py) | [打乱图片，回答会变吗？](docs/experiments/vision-language/tiny_vlm.zh-CN.md) | 25 秒 |
-| [Tiny GPT](tinyexp/examples/language_models/tiny_gpt_exp.py) | [分别给出 8 和 64 个字符的前文，预测 `Alic` 后的字母。](docs/experiments/language-models/tiny_gpt.zh-CN.md) | 35 秒 |
+| [CLIP](tinyexp/examples/vision_language/clip_exp.py) | [用没见过的颜色与形状组合搜图，97.9% 的查询把正确图片排在第一。](docs/experiments/vision-language/clip.zh-CN.md) | 8 秒 |
+| [三维高斯泼溅](tinyexp/examples/vision_3d/gaussian_splat_exp.py) | [在四个新视角上，96 个高斯的 PSNR 为 22.46 dB，最近训练图为 18.64 dB。](docs/experiments/3d-vision/gaussian_splat.zh-CN.md) | 10 秒 |
+| [U-Net](tinyexp/examples/image_understanding/unet_seg_exp.py) | [开启跳跃连接后，边界错误率从 14.64% 降到 5.10%。](docs/experiments/image-understanding/unet_seg.zh-CN.md) | 17 秒 |
+| [DQN](tinyexp/examples/reinforcement_learning/dqn_exp.py) | [关掉经验回放后，最后 900 次更新中得分从 141.4 跌到 25.5。](docs/experiments/reinforcement-learning/dqn.zh-CN.md) 需安装 `tinyexp[rl]`。 | 18 秒 |
+| [TinyVLM](tinyexp/examples/vision_language/tiny_vlm_exp.py) | [打乱配图后，未见组合的描述准确率从 86.5% 降到 4.2%。](docs/experiments/vision-language/tiny_vlm.zh-CN.md) | 25 秒 |
+| [Tiny GPT](tinyexp/examples/language_models/tiny_gpt_exp.py) | [多读前文改善了整章预测，却降低了 `Alic` 后接 `e` 的概率。](docs/experiments/language-models/tiny_gpt.zh-CN.md) | 35 秒 |
 
 安装后，六个实验都能离线训练和评估。[实测耗时](tinyexp/examples/README.md#cpu-experiments)为在 Intel Xeon Silver 4314 上按默认配置运行一次的时间，不含第二次对照实验。实际耗时因机器而异。
 
-### TinyVLM 真的看图了吗？
+### Tiny GPT 能写出下一个词吗？
 
-**在浏览器里试试：** [再遮住一列像素](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh)。TinyVLM 仍能答对颜色和形状，但它对整张图的描述变了吗？浏览器在本机运行已训练好的模型，无需登录或安装。
+**[看 Tiny GPT 续写 `…when suddenly a White ___`](https://hkust-sail.github.io/tinyexp/play/tiny-gpt.zh-CN/)。** 它读过《爱丽丝梦游仙境》的前 11 章。用第一章的三个片段试试，看它在第 750 步和第 1,500 步分别写出了什么。两个在线实验都在本机运行，无需登录或安装。
 
 <p align="center">
-  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=zh"><img src="docs/assets/tiny-vlm-lab.png" width="520" alt="遮住 13 列像素后，TinyVLM 分别答对了橙色和菱形，却把整张图描述成橙色圆形。"></a>
+  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-gpt.zh-CN/"><img src="docs/assets/tiny-gpt-lab.png" width="520" alt="读到 when suddenly a White，Tiny GPT 在第 750 步写出 was，第 1,500 步写出 Rabbit。"></a>
+</p>
+
+### TinyVLM 真的看图了吗？
+
+**[再遮住一列像素](https://hkust-sail.github.io/tinyexp/play/tiny-vlm.zh-CN/)。** 单问颜色和形状，TinyVLM 仍然回答 `orange` 和 `diamond`。让它描述整张图，它会怎么说？
+
+<p align="center">
+  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm.zh-CN/"><img src="docs/assets/tiny-vlm-lab.png" width="520" alt="遮住 13 列像素后，TinyVLM 分别答对了橙色和菱形，却把整张图描述成橙色圆形。"></a>
 </p>
 
 **用 CPU 从零训练：** 沿用上面的安装环境，实验会在本地画图生成训练数据。

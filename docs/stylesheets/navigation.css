@@ -11,3 +11,23 @@ html:not(:has(link[rel="canonical"][href$=".zh-CN/"])) .md-nav__item:has(> a[hre
 html:has(link[rel="canonical"][href$=".zh-CN/"]) .md-nav__item:has(+ li > a[href$=".zh-CN/"], + .md-nav__item--active > a) {
     display: none;
 }
+
+/* Keep the other labs in reach when the sidebar collapses. */
+.md-typeset .play-nav {
+    display: flex;
+    gap: 1.2em;
+    border-bottom: 1px solid var(--md-default-fg-color--lightest);
+    margin-bottom: 1.5em;
+    font-size: .9em;
+}
+.md-typeset .play-nav a {
+    padding: .6em 0;
+    text-decoration: none;
+}
+.play-nav [aria-current] {
+    border-bottom: 2px solid currentColor;
+    font-weight: 700;
+}
+.play-lab [hidden] { display: none !important; }
+.play-lab button:disabled { opacity: .6; cursor: wait; }
+.play-lab button:focus-visible { outline: 2px solid var(--md-typeset-a-color); outline-offset: 3px; }

@@ -4,6 +4,8 @@
 
 **见过蓝色圆形和红色三角形，模型能找到蓝色三角形吗？** 我们从训练集中拿走 `blue triangle` 等 6 个组合，看看模型能否把学过的颜色和形状重新组合起来。
 
+**跟着代码看一次搜索。** [文本编码器对两个词向量取平均](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/clip_exp.py#L92-L96)，所以只要分别学过 `blue` 和 `triangle`，就能拼出这个新组合的向量。能拼出来不代表能找对图片：[排名时仍有全部 30 个候选](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/clip_exp.py#L105-L109)。先猜猜第 50 步时，蓝色圆形和其他颜色的三角形谁会排在前面？查看前五名，再对比第 400 步。
+
 ## 先找蓝色三角形
 
 程序在本地画图，无需下载数据或预训练权重。

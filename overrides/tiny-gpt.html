@@ -1,0 +1,18 @@
+<section class="story">
+  <div class="story-head">
+    <span>{{ '爱丽丝梦游仙境 · 第一章' if zh else 'Alice in Wonderland · Chapter I' }}</span>
+    <span id="page"></span>
+  </div>
+  <p lang="en"><span id="prompt"></span><strong id="word"></strong></p>
+  <div id="comparison" role="status" hidden>
+    <span>{{ '训练 750 步' if zh else 'Step 750' }} <b id="early"></b></span> →
+    <span>{{ '训练 1,500 步' if zh else 'Step 1,500' }} <b id="final"></b></span>
+    <span id="match">✓ {{ '和原文一样' if zh else 'Matches the book' }}</span>
+  </div>
+  <button class="md-button md-button--primary" id="run" disabled>{{ '加载模型…' if zh else 'Loading model…' }}</button>
+  <noscript>{{ '请启用 JavaScript，或参照下方教程运行。' if zh else 'Enable JavaScript or follow the CPU tutorial below.' }}</noscript>
+</section>
+<div class="story-head">
+  <span>{{ '模型在本机运行，每次选概率最高的字符，写完一个词就停。' if zh else 'Runs locally. Tiny GPT picks the most likely character each time and stops after one word.' }}</span>
+  <button id="replay" hidden>{{ '再看一次' if zh else 'Replay' }} ↻</button>
+</div>

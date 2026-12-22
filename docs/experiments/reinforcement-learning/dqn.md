@@ -4,6 +4,8 @@
 
 **After a few pushes to the left, the pole starts tipping right. Which way should the cart push next?** The cart earns one point per step. Nobody tells it which push helped. Can it learn more by revisiting earlier attempts than by studying just the last 32 steps?
 
+**When would you stop training?** Cover the right side of the return curves after update 2,100. Pick a winner, then uncover the last 900 updates. [The sampling branch](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/reinforcement_learning/dqn_exp.py#L193-L209) changes which experiences enter [the same loss](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/reinforcement_learning/dqn_exp.py#L51-L58). Both agents collect 32 new transitions per update, but only one can revisit an earlier fall. Does your choice survive a change to seed 45?
+
 ## Watch the cart lose its balance
 
 DQN needs Gymnasium to simulate the cart. Use `rl` instead of `pytorch` to install both PyTorch and Gymnasium. Training runs offline on CPU without a display or a dataset.

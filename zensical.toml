@@ -14,6 +14,12 @@ nav = [
     { "首页" = "index.zh-CN.md" },
     { "Getting Started" = "getting-started.md" },
     { "快速入门" = "getting-started.zh-CN.md" },
+    { "Playground" = [
+        { "Tiny GPT · Complete a word" = "play/tiny-gpt.md" },
+        { "Tiny GPT · 逐字续写" = "play/tiny-gpt.zh-CN.md" },
+        { "TinyVLM · Ask about a picture" = "play/tiny-vlm.md" },
+        { "TinyVLM · 看图问答" = "play/tiny-vlm.zh-CN.md" },
+    ] },
     { "Experiments" = [
         { "Image Understanding" = [
             { "U-Net segmentation" = "experiments/image-understanding/unet_seg.md" },

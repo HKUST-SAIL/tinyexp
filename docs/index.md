@@ -30,6 +30,26 @@ Open `output/gaussian_splat_exp/comparison.png`. Look at the second column. Whic
 
 ## One-minute CPU lab
 
+### Playground
+
+Try a trained model in your browser. Both run on your device without installation.
+
+<div class="grid cards" markdown>
+
+-   **[Tiny GPT · Complete a word →](play/tiny-gpt.md)**
+
+    Give it half a line from *Alice in Wonderland*. What did it learn in 750 more steps?
+
+-   **[TinyVLM · Ask about a picture →](play/tiny-vlm.md)**
+
+    Hide one more column of pixels. Does it still see an orange diamond?
+
+</div>
+
+### Six experiments to train on CPU
+
+The cards show results from seed 42. Open a tutorial to change one condition and check whether the result holds.
+
 All six train and evaluate offline after installation. [Timings](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments) cover one default run per experiment on one or two Intel Xeon Silver 4314 threads. Your times will vary.
 
 <div class="grid cards" markdown>
@@ -38,43 +58,43 @@ All six train and evaluate offline after installation. [Timings](https://github.
 
     [![CLIP ranks the blue triangle first, ahead of a green triangle and a blue circle.](assets/preview-clip.png)](experiments/vision-language/clip.md)
 
-    Can it find a blue triangle after seeing blue circles and red triangles?
+    On unseen color–shape pairs, text-to-image top-1 accuracy rose from **53.6% to 97.9%** between 50 and 400 steps.
 
 -   **[Gaussian splatting](experiments/3d-vision/gaussian_splat.md)** · 10 s
 
     [![Four new views rendered by the trained model.](assets/preview-duck.png)](experiments/3d-vision/gaussian_splat.md)
 
-    Can 96 colored blobs render a duck from four new angles?
+    On four new views, 96 splats beat the nearest training photo: **22.46 vs. 18.64 dB** PSNR.
 
 -   **[U-Net](experiments/image-understanding/unet_seg.md)** · 17 s
 
     [![Input, truth, predictions without and with skips, and remaining errors in red.](assets/preview-unet.png)](experiments/image-understanding/unet_seg.md)
 
-    Can U-Net trace a three-pixel-wide bar without skip connections?
+    Skip connections cut boundary error from **14.64% to 5.10%**. Did thin bars benefit as much?
 
 -   **[Tiny GPT](experiments/language-models/tiny_gpt.md)** · 35 s
 
     [![The model assigns 96.38% probability to e after Alic with 64 characters of context.](assets/preview-tiny-gpt.svg)](experiments/language-models/tiny_gpt.md)
 
-    Does a longer context help predict the next letter in *Alice*?
+    Longer context helped across the chapter, but the probability of `e` after `Alic` fell from **98.26% to 96.38%**.
 
 -   **[TinyVLM](experiments/vision-language/tiny_vlm.md)** · 25 s
 
     [![Questions and predictions before and after swapping images](assets/tiny-vlm.png)](experiments/vision-language/tiny_vlm.md)
 
-    Does the answer change when you swap the image but keep the question?
+    Shuffling the images cut caption accuracy on unseen pairs from **86.5% to 4.2%**.
 
 -   **[DQN on CartPole](experiments/reinforcement-learning/dqn.md)** · 18 s
 
     [![CartPole scores with and without replay over five seeds](assets/dqn-replay.png)](experiments/reinforcement-learning/dqn.md)
 
-    Can the cart balance if it learns only from its last 32 steps?
+    Without experience replay, the score fell from **141.4 to 25.5** in the last 900 updates. What if you stopped early?
 
     Install `tinyexp[rl]` for DQN.
 
 </div>
 
-**No local setup?** [Try a trained TinyVLM in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=en). In Colab, [train TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb) or [orbit the duck](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb).
+**In Colab:** [Train TinyVLM](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb) or [orbit the duck](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb).
 
 ## Browse by topic
 

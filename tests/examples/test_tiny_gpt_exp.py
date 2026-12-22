@@ -1,5 +1,10 @@
 """Core CPU checks for next-character prediction, context and training continuity."""
 
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
 import pytest
 import torch
 
@@ -24,6 +29,53 @@ def test_future_characters_cannot_change_prefix_predictions():
     logits = model(torch.tensor([[0, 1, 2, 0, 0], [0, 1, 2, 1, 1]]))
     torch.testing.assert_close(logits[0, :3], logits[1, :3])
     assert not torch.equal(logits[0, 3:], logits[1, 3:])
+
+
+@torch.no_grad()
+def test_playground_context_probabilities_and_attention(tmp_path: Path) -> None:
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("The browser parity check needs Node.js")
+    safetensors = pytest.importorskip("safetensors.torch")
+    alphabet = "Alice "
+    models = {step: TinyGPT(len(alphabet), 64, 4, 2).eval() for step in (0, 750, 1500)}
+    safetensors.save_file(
+        {f"{step}.{k}": v for step, model in models.items() for k, v in model.state_dict().items()},
+        tmp_path / "model.safetensors",
+        metadata={"alphabet": alphabet},
+    )
+    source = Path(__file__).resolve().parents[2] / "docs/play"
+    (tmp_path / "package.json").write_text('{"type":"module"}')
+    (tmp_path / "tiny-gpt").mkdir()
+    for name in ("tiny-gpt/model.js", "transformer.js"):
+        shutil.copyfile(source / name, tmp_path / name)
+    probe = """
+        import {readFileSync} from 'node:fs';
+        import {loadModel} from './tiny-gpt/model.js';
+        const {predict} = loadModel(Uint8Array.from(readFileSync('model.safetensors')).buffer);
+        for (const [step, context, temperature] of [[0, 1, 1], [750, 8, 0.6], [1500, 64, 2]]) {
+            const text = 'Alice '.repeat(12);
+            const {probabilities, heads} = predict({text, step, context, temperature});
+            console.log(JSON.stringify([step, context, temperature, [...probabilities], heads.map(h => [...h])]));
+        }
+    """
+    output = subprocess.check_output(  # noqa: S603 - fixed, local parity probe
+        [node, "--input-type=module", "-e", probe], cwd=tmp_path, text=True, timeout=30
+    )
+    history = torch.tensor([[alphabet.index(c) for c in ("Alice " * 12)[-CONTEXT:]]])
+    assert len(output.splitlines()) == 3
+    for line in output.splitlines():
+        step, context, temperature, probs, heads = json.loads(line)
+        model = models[step]
+        logits = model.next_logits(history, context)[0] / temperature
+        torch.testing.assert_close(torch.tensor(probs), logits.softmax(-1))
+        x = model.token(history[:, -context:]) + model.position[-context:]
+        expected = []
+        for block in model.blocks:
+            q, k, _ = block.qkv(block.norm(x)).view(context, 3, 4, 16).permute(1, 2, 0, 3)
+            expected.append(((q[:, -1:] @ k.transpose(1, 2)) / 4).softmax(-1).squeeze(1))
+            x = block(x)
+        torch.testing.assert_close(torch.tensor(heads, dtype=x.dtype), torch.cat(expected))
 
 
 @torch.no_grad()

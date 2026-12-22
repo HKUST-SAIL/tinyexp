@@ -1,4 +1,4 @@
-"""Mirror pinned tutorial media and the TinyVLM checkpoint into the Pages artifact."""
+"""Mirror pinned tutorial media and playground checkpoints into the Pages artifact."""
 
 import hashlib
 import json
@@ -52,10 +52,11 @@ LEGACY = {
 
 def mirror(site: Path) -> None:
     assets = site / "assets"
-    lab = site / "play" / "tiny-vlm"
-    checkpoint = json.loads((lab / "checkpoint.json").read_text(encoding="utf-8"))
     downloads = {assets / url.rsplit("/", 1)[1]: (url, digest) for url, digest in {**MEDIA, **LEGACY}.items()}
-    downloads[lab / "model.safetensors"] = (checkpoint["url"], checkpoint["sha256"])
+    for name in ("tiny-vlm", "tiny-gpt"):
+        lab = site / "play" / name
+        checkpoint = json.loads((lab / "checkpoint.json").read_text(encoding="utf-8"))
+        downloads[lab / "model.safetensors"] = (checkpoint["url"], checkpoint["sha256"])
     for target, (url, digest) in downloads.items():
         if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == digest:
             continue

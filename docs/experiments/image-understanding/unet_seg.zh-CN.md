@@ -4,6 +4,8 @@
 
 **一根只有 3 像素宽的细条，分辨率连续减半两次后，还能找回它的边界吗？** 试着让 U-Net 给每个像素标上背景、圆盘或细条，再关掉跳跃连接，看看哪些像素容易分错。
 
+**追踪一根 3 像素宽的细条。** 经过两次池化，粗网格相邻两点的间距相当于原图的 4 个像素。[看看两次 `join`](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/image_understanding/unet_seg_exp.py#L112-L123)，哪一次能传递原分辨率的细节？看对照图之前先猜：变化最大的是细条内部，还是[细条边界](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/image_understanding/unet_seg_exp.py#L125-L135)？下结论之前，再看看种子 44 的结果。
+
 ## 在 CPU 上跑两组对照
 
 实验在本地生成数据，双线程 CPU 每组实测约 17 秒。

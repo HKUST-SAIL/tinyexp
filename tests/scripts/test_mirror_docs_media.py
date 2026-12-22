@@ -18,6 +18,9 @@ def test_mirror_verifies_downloads_and_preserves_old_urls(tmp_path: Path, monkey
         "sha256": hashlib.sha256(b"safetensors").hexdigest(),
     }
     (lab / "checkpoint.json").write_text(json.dumps(checkpoint))
+    gpt = lab.with_name("tiny-gpt")
+    gpt.mkdir()
+    (gpt / "checkpoint.json").write_text(json.dumps(checkpoint))
     page = tmp_path / "experiments" / "demo" / "index.html"
     page.parent.mkdir(parents=True)
     url = media.WEBP + "demo.webp"
@@ -41,6 +44,7 @@ def test_mirror_verifies_downloads_and_preserves_old_urls(tmp_path: Path, monkey
     assert (assets / "demo.webp").read_bytes() == b"webp"
     assert (assets / "demo.gif").read_bytes() == b"gif"
     assert (lab / "model.safetensors").read_bytes() == b"safetensors"
+    assert (gpt / "model.safetensors").read_bytes() == b"safetensors"
     assert (assets / "clip.wav").read_bytes() == b"wav"
     assert page.read_text() == (
         f'<img src="../../assets/demo.webp"><a href="{url}">Source</a>'

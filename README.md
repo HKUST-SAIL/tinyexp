@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="#one-minute-cpu-lab">6 CPU experiments</a> ·
-  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?lang=en">TinyVLM demo</a> ·
+  <a href="https://hkust-sail.github.io/tinyexp/#one-minute-cpu-lab">Playground</a>: <a href="https://hkust-sail.github.io/tinyexp/play/tiny-gpt/">Tiny GPT</a> / <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/">TinyVLM</a> ·
   <a href="https://hkust-sail.github.io/tinyexp/">Docs</a>
 </p>
 
@@ -42,23 +42,31 @@ Open `output/gaussian_splat_exp/comparison.png`. Look at the beak in the second 
 
 Open any experiment in the first column. One Python file holds the run commands, settings and training loop. Some experiments share model or data code.
 
-| Python file | What to try | CPU time |
+| Python file | What we found (seed 42) | CPU time |
 | --- | --- | ---: |
-| [CLIP](tinyexp/examples/vision_language/clip_exp.py) | [Find a blue triangle the model never saw in training.](docs/experiments/vision-language/clip.md) | 8 s |
-| [3D Gaussian splatting](tinyexp/examples/vision_3d/gaussian_splat_exp.py) | [Compare the duck’s beak after 120 and 720 updates.](docs/experiments/3d-vision/gaussian_splat.md) | 10 s |
-| [U-Net](tinyexp/examples/image_understanding/unet_seg_exp.py) | [Remove skip connections. Can it still trace a three-pixel bar?](docs/experiments/image-understanding/unet_seg.md) | 17 s |
-| [DQN](tinyexp/examples/reinforcement_learning/dqn_exp.py) | [Turn off experience replay. How long can the cart balance the pole?](docs/experiments/reinforcement-learning/dqn.md) Install `tinyexp[rl]` for this one. | 18 s |
-| [TinyVLM](tinyexp/examples/vision_language/tiny_vlm_exp.py) | [Shuffle the images. Do the answers change?](docs/experiments/vision-language/tiny_vlm.md) | 25 s |
-| [Tiny GPT](tinyexp/examples/language_models/tiny_gpt_exp.py) | [Predict the letter after `Alic` with 8 or 64 characters of context.](docs/experiments/language-models/tiny_gpt.md) | 35 s |
+| [CLIP](tinyexp/examples/vision_language/clip_exp.py) | [For unseen color–shape pairs, text searches ranked the right image first 97.9% of the time.](docs/experiments/vision-language/clip.md) | 8 s |
+| [3D Gaussian splatting](tinyexp/examples/vision_3d/gaussian_splat_exp.py) | [On four new views, 96 splats beat the nearest training photo: 22.46 vs. 18.64 dB PSNR.](docs/experiments/3d-vision/gaussian_splat.md) | 10 s |
+| [U-Net](tinyexp/examples/image_understanding/unet_seg_exp.py) | [Skip connections cut boundary error from 14.64% to 5.10%.](docs/experiments/image-understanding/unet_seg.md) | 17 s |
+| [DQN](tinyexp/examples/reinforcement_learning/dqn_exp.py) | [Without replay, the score fell from 141.4 to 25.5 in the last 900 updates.](docs/experiments/reinforcement-learning/dqn.md) Requires `tinyexp[rl]`. | 18 s |
+| [TinyVLM](tinyexp/examples/vision_language/tiny_vlm_exp.py) | [Shuffling images cut caption accuracy on unseen pairs from 86.5% to 4.2%.](docs/experiments/vision-language/tiny_vlm.md) | 25 s |
+| [Tiny GPT](tinyexp/examples/language_models/tiny_gpt_exp.py) | [More context helped across a chapter, but lowered the probability of `e` after `Alic`.](docs/experiments/language-models/tiny_gpt.md) | 35 s |
 
 All six train and evaluate offline after installation. [Times](tinyexp/examples/README.md#cpu-experiments) cover one default run on an Intel Xeon Silver 4314, not both sides of a comparison. Your times will vary.
 
-### Does TinyVLM look at the image?
+### Can Tiny GPT write the next word?
 
-**In your browser:** [Cover one more column of pixels](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=en). TinyVLM still gets the color and shape right. What changes in the caption? The trained model runs locally without a login or installation.
+**[Watch Tiny GPT finish `…when suddenly a White ___`](https://hkust-sail.github.io/tinyexp/play/tiny-gpt/).** It trained on the first 11 chapters of *Alice in Wonderland*. Try three lines from chapter one and see what changes between steps 750 and 1,500. Both playgrounds run on your device without a login or installation.
 
 <p align="center">
-  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?color=orange&shape=diamond&cover=12&lang=en"><img src="docs/assets/tiny-vlm-lab.png" width="520" alt="With 13 columns hidden, TinyVLM answers orange and diamond separately but describes an orange circle."></a>
+  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-gpt/"><img src="docs/assets/tiny-gpt-lab.png" width="520" alt="After ‘when suddenly a White’, Tiny GPT writes ‘was’ at step 750 and ‘Rabbit’ at step 1,500."></a>
+</p>
+
+### Does TinyVLM look at the image?
+
+**[Cover one more column of pixels](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/).** TinyVLM still answers `orange` and `diamond` separately. What does it say when you ask it to describe the whole picture?
+
+<p align="center">
+  <a href="https://hkust-sail.github.io/tinyexp/play/tiny-vlm/"><img src="docs/assets/tiny-vlm-lab.png" width="520" alt="With 13 columns hidden, TinyVLM answers orange and diamond separately but describes an orange circle."></a>
 </p>
 
 **On CPU:** Train from scratch with the same installation. TinyVLM draws its own training images.

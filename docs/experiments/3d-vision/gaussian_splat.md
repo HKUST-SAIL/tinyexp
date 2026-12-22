@@ -57,6 +57,8 @@ Here the cameras stay still and **the model changes**. In the orbit at the top, 
 
 ## Compare 120 and 720 steps
 
+**Trace one pixel on the beak.** Suppose two overlapping splats each have opacity 0.6 at that pixel. [The front splat takes 60%](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_3d/gaussian_splat_exp.py#L110-L120). The back one gets 60% of what remains: 24%. White fills the last 16%. If you swap their depth order, which color dominates? Look for an angle where the beak overlaps the body.
+
 After the default 720-step run, reduce the training budget while keeping the same seed. Use a new name so you can compare the two runs.
 
 ```bash

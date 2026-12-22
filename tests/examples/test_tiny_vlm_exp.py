@@ -88,14 +88,18 @@ def test_playground_matches_pytorch_without_downloading_weights(tmp_path: Path) 
     model = Exp.ModelCfg().build_model().eval()
     safetensors.save_file(model.state_dict(), tmp_path / "model.safetensors")
     source = Path(__file__).resolve().parents[2] / "docs/play/tiny-vlm/model.js"
-    shutil.copyfile(source, tmp_path / "model.mjs")
+    (tmp_path / "package.json").write_text('{"type":"module"}')
+    (tmp_path / "tiny-vlm").mkdir()
+    shutil.copyfile(source, tmp_path / "tiny-vlm/model.js")
+    shutil.copyfile(source.parents[1] / "transformer.js", tmp_path / "transformer.js")
     # Exercise the actual JS renderer and decoder, passing only its pixels to the PyTorch oracle.
     probe = """
         import {readFileSync} from 'node:fs';
-        import {loadModel, draw} from './model.mjs';
+        import {loadModel, draw} from './tiny-vlm/model.js';
         const predict = loadModel(Uint8Array.from(readFileSync('model.safetensors')).buffer);
         for (const pixels of [null, draw('blue', 'triangle', 0), draw('orange', 'diamond', 13), draw('red', 'circle', 32)]) {
-            console.log(JSON.stringify([pixels && Array.from(pixels), predict(pixels)]));
+            const {answers, caption} = predict(pixels);
+            console.log(JSON.stringify([pixels && Array.from(pixels), answers, caption.map(p => [...p])]));
         }
     """
     output = subprocess.check_output(  # noqa: S603 - fixed, local parity probe
@@ -103,8 +107,11 @@ def test_playground_matches_pytorch_without_downloading_weights(tmp_path: Path) 
     )
     assert len(output.splitlines()) == 4
     for row in output.splitlines():
-        pixels, actual = json.loads(row)
+        pixels, actual, caption = json.loads(row)
         image = None if pixels is None else torch.tensor(pixels).view(1, 32, 32, 4)[..., :3].permute(0, 3, 1, 2) / 255
         predicted = generate(model, image, PROMPTS[None])[0]
         expected = [" ".join(WORDS[i] for i in ids).split("<eos>")[0].strip() for ids in predicted.tolist()]
         assert actual == expected
+        prefix = torch.cat((PROMPTS[2], predicted[2, : len(caption) - 1]))
+        logits = model(image, prefix[None, None])[0, 0, -len(caption) :]
+        torch.testing.assert_close(torch.tensor(caption), logits.softmax(-1))

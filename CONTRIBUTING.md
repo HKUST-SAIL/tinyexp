@@ -66,11 +66,14 @@ downloads and serves them from `assets/`, including the original GIFs and galler
 Keep `task-gallery.svg`, `gaussian-splat-duck.png` and `gaussian-splat-training.gif` at their existing Pages
 URLs for published PyPI releases.
 
-The [TinyVLM playground](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/) is a static page in
-`docs/play/tiny-vlm/`. Preview it at `/play/tiny-vlm/` with `make docs`. The worker verifies the model in
-`checkpoint.json` and runs inference on the visitor's device. Pages mirrors the same weights at build time.
-When updating the [model](https://huggingface.co/zengarden/tinyexp-tinyvlm), update the pinned URL and SHA-256
-together and recheck the one-column challenge in both languages.
+Preview the playgrounds with `make docs` at `/play/tiny-gpt/` and `/play/tiny-vlm/`. The paired pages in
+`docs/play/` use the docs navigation and the controls in `overrides/tiny-{gpt,vlm}.html`. Both workers use
+`docs/play/transformer.js` to verify the weights and run inference on the visitor's device. Pages mirrors the
+same weights at build time. When updating [Tiny GPT](https://huggingface.co/zengarden/tinyexp-tinygpt) or
+[TinyVLM](https://huggingface.co/zengarden/tinyexp-tinyvlm), change the pinned URL and SHA-256 together in the
+corresponding `checkpoint.json`. Check both languages: after `…when suddenly a White `, look for `was` at
+step 750 and `Rabbit` at step 1,500. Then hide 12 and 13 columns of the orange diamond. Run the two
+playground parity tests with Node.js and `safetensors`.
 
 ## Submit Feedback
 

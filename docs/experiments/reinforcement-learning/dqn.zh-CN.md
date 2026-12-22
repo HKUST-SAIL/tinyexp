@@ -4,6 +4,8 @@
 
 **小车刚向左连推了几次，杆子开始往右倒。下一步该往哪边推？** 小车每走一步得 1 分，没有人告诉它哪一步推对了。让它翻看以前的经历，能比只看刚走过的 32 步学得更好吗？
 
+**你会在哪一步停止训练？** 先遮住回报曲线第 2,100 次更新之后的部分，选出赢家，再看最后 900 次更新。[取样分支](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/reinforcement_learning/dqn_exp.py#L193-L209)决定哪些经历进入[同一个损失函数](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/reinforcement_learning/dqn_exp.py#L51-L58)。两组每次都收集 32 条新经历，但只有一组能重新学习之前的失败。换到种子 45，你还会选同一组吗？
+
 ## 先看小车怎样失去平衡
 
 DQN 还需要 Gymnasium 来模拟小车。用 `rl` 代替 `pytorch` 就能一起装好。之后可用 CPU 离线训练，无需显示器或数据集。
