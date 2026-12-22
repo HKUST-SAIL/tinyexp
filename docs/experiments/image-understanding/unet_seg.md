@@ -1,6 +1,6 @@
 # Semantic segmentation with U-Net
 
-[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/image_understanding/unet_seg_exp.py) · [U-Net paper](https://arxiv.org/abs/1505.04597)
+[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/image_understanding/unet_seg_exp.py) · [U-Net paper](https://arxiv.org/abs/1505.04597)
 
 **Can a network trace a three-pixel-wide bar after halving the resolution twice?** Train a U-Net to label every pixel as background, disk or bar. Then switch off its skip connections and look for the pixels it misses.
 

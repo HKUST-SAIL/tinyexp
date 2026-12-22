@@ -4,6 +4,8 @@
 
 **One file. One CPU. One minute.** Single-file PyTorch experiments to understand deep learning algorithms and test your own ideas.
 
+Installed from PyPI? [Use the source that matches your installation](../../docs/getting-started.md#from-source). The `dev` branch can include unreleased changes.
+
 Start with [six offline CPU experiments](#cpu-experiments). [TinyVLM](vision_language/tiny_vlm_exp.py) learned to answer questions about shapes in a 25-second run on two CPU threads after installation. [What if you average its four image features?](../../docs/experiments/vision-language/tiny_vlm.md#try-your-own-idea) Each Python entry file includes the commands, settings and training loop. Some experiments share model or data code.
 
 [Install TinyExp](../../docs/getting-started.md#from-pypi), then train TinyVLM on CPU:

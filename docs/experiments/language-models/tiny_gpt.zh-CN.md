@@ -1,10 +1,10 @@
 # 用 CPU 从零训练 Tiny GPT
 
-[查看单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/tiny_gpt_exp.py)
+[查看单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/language_models/tiny_gpt_exp.py)
 
 **读到 `Alic`，你会猜下一个字母是 `e` 吗？** 用《爱丽丝梦游仙境》英文原著的前 11 章训练一个小模型，再用第 12 章考它。它学的是逐字续写，还没学过怎样回答问题。
 
-**[看 Tiny GPT 写出下一个词](../../play/tiny-gpt.zh-CN.md)。** 试试训练时读过的第一章里的三个片段。读到 `…when suddenly a White `，模型在第 750 步写出 `was`，第 1,500 步写出 `Rabbit`。它一次只能预测一个字符，怎么拼出整个词？
+**[看 Tiny GPT 写出下一个词](https://hkust-sail.github.io/tinyexp/play/tiny-gpt.zh-CN/)。** 试试训练时读过的第一章里的三个片段。读到 `…when suddenly a White `，模型在第 750 步写出 `was`，第 1,500 步写出 `Rabbit`。它一次只能预测一个字符，怎么拼出整个词？
 
 **跟着代码看一次预测。** [因果注意力](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/language_models/tiny_gpt_exp.py#L58-L65)让每个字符只能读取自己和前文。模型用[最后一个位置](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/language_models/tiny_gpt_exp.py#L78-L85)预测下一个字符。网页版每次选概率最高的字符，接到末尾再预测：`R` → `Ra` → `Rab` → `Rabbit`。[CPU 实验](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/language_models/tiny_gpt_exp.py#L169-L179)则按概率随机抽取，连续生成 120 个字符。
 

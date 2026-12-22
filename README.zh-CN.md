@@ -31,7 +31,7 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 <p align="center">
   <a href="docs/experiments/3d-vision/gaussian_splat.zh-CN.md"><img src="https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-training.webp" width="604" alt="左侧是 24 张训练图中的 4 张，右侧是 96 个三维高斯逐渐还原四个新视角的过程。"></a><br>
   安装包自带 24 张训练照片和相机位姿，左边展示了其中四张。右边，96 个高斯点逐渐画出四个新角度下的小鸭。<br>
-  <a href="tinyexp/examples/vision_3d/gaussian_splat_exp.py">读 Python 实验文件</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb">在 Colab 旋转相机</a>
+  <a href="https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_3d/gaussian_splat_exp.py">读 Python 实验文件</a> · <a href="https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb">在 Colab 旋转相机</a>
 </p>
 
 打开 `output/gaussian_splat_exp/comparison.png`，看第二列的鸭嘴。对照上排的目标图，中排最接近的训练照片和下排的重建图，哪一个更像？
@@ -44,12 +44,12 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 
 | Python 实验文件 | 我们观察到了什么（种子 42） | CPU 耗时 |
 | --- | --- | ---: |
-| [CLIP](tinyexp/examples/vision_language/clip_exp.py) | [用没见过的颜色与形状组合搜图，97.9% 的查询把正确图片排在第一。](docs/experiments/vision-language/clip.zh-CN.md) | 8 秒 |
-| [三维高斯泼溅](tinyexp/examples/vision_3d/gaussian_splat_exp.py) | [在四个新视角上，96 个高斯的 PSNR 为 22.46 dB，最近训练图为 18.64 dB。](docs/experiments/3d-vision/gaussian_splat.zh-CN.md) | 10 秒 |
-| [U-Net](tinyexp/examples/image_understanding/unet_seg_exp.py) | [开启跳跃连接后，边界错误率从 14.64% 降到 5.10%。](docs/experiments/image-understanding/unet_seg.zh-CN.md) | 17 秒 |
-| [DQN](tinyexp/examples/reinforcement_learning/dqn_exp.py) | [关掉经验回放后，最后 900 次更新中得分从 141.4 跌到 25.5。](docs/experiments/reinforcement-learning/dqn.zh-CN.md) 需安装 `tinyexp[rl]`。 | 18 秒 |
-| [TinyVLM](tinyexp/examples/vision_language/tiny_vlm_exp.py) | [打乱配图后，未见组合的描述准确率从 86.5% 降到 4.2%。](docs/experiments/vision-language/tiny_vlm.zh-CN.md) | 25 秒 |
-| [Tiny GPT](tinyexp/examples/language_models/tiny_gpt_exp.py) | [多读前文改善了整章预测，却降低了 `Alic` 后接 `e` 的概率。](docs/experiments/language-models/tiny_gpt.zh-CN.md) | 35 秒 |
+| [CLIP](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/clip_exp.py) | [用没见过的颜色与形状组合搜图，97.9% 的查询把正确图片排在第一。](docs/experiments/vision-language/clip.zh-CN.md) | 8 秒 |
+| [三维高斯泼溅](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_3d/gaussian_splat_exp.py) | [在四个新视角上，96 个高斯的 PSNR 为 22.46 dB，最近训练图为 18.64 dB。](docs/experiments/3d-vision/gaussian_splat.zh-CN.md) | 10 秒 |
+| [U-Net](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/image_understanding/unet_seg_exp.py) | [开启跳跃连接后，边界错误率从 14.64% 降到 5.10%。](docs/experiments/image-understanding/unet_seg.zh-CN.md) | 17 秒 |
+| [DQN](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/reinforcement_learning/dqn_exp.py) | [关掉经验回放后，最后 900 次更新中得分从 141.4 跌到 25.5。](docs/experiments/reinforcement-learning/dqn.zh-CN.md) 需安装 `tinyexp[rl]`。 | 18 秒 |
+| [TinyVLM](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/tiny_vlm_exp.py) | [打乱配图后，模型在未见组合上的描述准确率从 86.5% 降到 4.2%。](docs/experiments/vision-language/tiny_vlm.zh-CN.md) | 25 秒 |
+| [Tiny GPT](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/language_models/tiny_gpt_exp.py) | [多读前文改善了整章预测，却降低了 `Alic` 后接 `e` 的概率。](docs/experiments/language-models/tiny_gpt.zh-CN.md) | 35 秒 |
 
 安装后，六个实验都能离线训练和评估。[实测耗时](tinyexp/examples/README.md#cpu-experiments)为在 Intel Xeon Silver 4314 上按默认配置运行一次的时间，不含第二次对照实验。实际耗时因机器而异。
 
@@ -94,7 +94,7 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
   <a href="docs/getting-started.zh-CN.md#read-the-results"><img src="docs/assets/mnist-before-after.png" width="520" alt="同样训练三轮，学习率为零时，模型把五个数字都猜成了 0。使用默认学习率时，它认出了 7、2、1、0 和 4。"></a>
 </p>
 
-对比 `output/mnist_exp/log.txt` 和 `output/mnist_frozen/log.txt` 中最后一条 `eval_metric`。实测训练三轮后，模型在 10,000 张测试图上的准确率达到 **98.83%**。学习率为零时，准确率一直停留在 **8.42%**。[查看逐轮结果](docs/getting-started.zh-CN.md#read-the-results) · [读训练循环](tinyexp/examples/mnist_exp.py)
+对比 `output/mnist_exp/log.txt` 和 `output/mnist_frozen/log.txt` 中最后一条 `eval_metric`。实测训练三轮后，模型在 10,000 张测试图上的准确率达到 **98.83%**。学习率为零时，准确率一直停留在 **8.42%**。[查看逐轮结果](docs/getting-started.zh-CN.md#read-the-results) · [读训练循环](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/mnist_exp.py)
 
 <a name="pick-a-task"></a><a name="example-experiments"></a><a name="run-a-recipe"></a><a name="运行示例"></a><a name="recipes-by-task"></a><a name="which-recipe-should-i-try"></a><a name="从哪个示例开始"></a><a name="three-experiments-to-explore"></a><a name="三个值得动手试的实验"></a><a name="按任务查找示例"></a>
 
@@ -127,7 +127,7 @@ python -m tinyexp.examples.mnist_exp launcher=mp optimizer_cfg.lr_per_img=0.0 ex
 
 ## 从 CPU 到多卡训练
 
-有两张 CUDA 显卡并已安装 CUDA 版 PyTorch？用 `torchrun` 启动两个进程，每张卡运行一份[相同的 MNIST 训练代码](tinyexp/examples/mnist_exp.py)。
+有两张 CUDA 显卡并已安装 CUDA 版 PyTorch？用 `torchrun` 启动两个进程，每张卡运行一份[相同的 MNIST 训练代码](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/mnist_exp.py)。
 
 ```bash
 torchrun --nproc-per-node=2 -m tinyexp.examples.mnist_exp launcher=mp accelerator_cfg.accelerator=ddp exp_name=mnist_torchrun_ddp

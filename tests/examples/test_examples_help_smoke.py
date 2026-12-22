@@ -188,7 +188,7 @@ def test_documentation_assets_are_used() -> None:
     pages = {"task-gallery.svg", "gaussian-splat-duck.png", "gaussian-splat-training.gif"}
     referenced = set()
     for page in USER_DOCS:
-        for link in re.findall(r"""(?:\]\(|(?:src|href)=["'])([^\s"')?#]+)""", page.read_text()):
+        for link in re.findall(r"""(?m)(?:^image: |\]\(|(?:src|href)=["'])([^\s"')?#]+)""", page.read_text()):
             if link.startswith(HUB) and "/docs/" in link:
                 remote.add(link)
             elif link.startswith("https://hkust-sail.github.io/tinyexp/assets/"):

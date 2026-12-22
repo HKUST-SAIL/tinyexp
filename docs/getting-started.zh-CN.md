@@ -27,7 +27,7 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 
 ## 学习率为零，模型还能学会认数字吗？
 
-用[这份 Python 文件](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/mnist_exp.py)训练手写数字分类器。第一次运行会下载 MNIST，然后把训练集完整学三遍。`launcher=mp` 让训练在一个 CPU 进程中运行。两次训练合计需要几分钟。
+用[这份 Python 文件](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/mnist_exp.py)训练手写数字分类器。第一次运行会下载 MNIST，然后把训练集完整学三遍。`launcher=mp` 让训练在一个 CPU 进程中运行。两次训练合计需要几分钟。
 
 ```bash
 python -m tinyexp.examples.mnist_exp launcher=mp
@@ -127,7 +127,7 @@ python -m pip install -U "tinyexp[pytorch]"
 
 ### 从源码安装
 
-想修改算法时，选择与已安装版本对应的 Git 标签（例如 `v0.3.1`）。参与开发时，改用 `dev`。已有源码时，在仓库根目录运行最后一条即可。要运行 DQN，请使用 `.[rl]`。
+下面的命令使用最新发布版的源码。已安装 TinyExp？用 `python -m pip show tinyexp` 查看版本，选择对应的 [Git 标签](https://github.com/HKUST-SAIL/tinyexp/tags)。体验未发布的改动时，改用 `dev`。已有源码时，在仓库根目录运行最后一条即可。要运行 DQN，请使用 `.[rl]`。
 
 ```bash
 git clone --depth 1 --branch v0.3.1 https://github.com/HKUST-SAIL/tinyexp.git
@@ -213,12 +213,12 @@ OMP_NUM_THREADS=1 python -m tinyexp.examples.image_understanding.resnet_exp laun
 
 ## 一个实验是怎样写成的？
 
-打开 [MNIST 实验文件](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/mnist_exp.py)，可以按下面的顺序阅读。
+打开 [MNIST 实验文件](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/mnist_exp.py)，可以按下面的顺序阅读。
 
 1. 找到继承 `TinyExp` 的实验类。
 2. 查看类里面的数据类，了解模型、数据、优化器和学习率调度器各有哪些设置。
 3. 从 `run()` 开始，跟着训练和评估函数看一批图片如何变成损失和准确率。
-4. 在 `dev` 分支中，`if __name__ == "__main__":` 下的 `Exp.main()` 负责应用命令行覆盖项并选择启动方式。
+4. 看 `if __name__ == "__main__":` 下的启动调用。它负责应用命令行覆盖项并选择启动方式。
 
 在 Python 或 Notebook 里，配置好实例后直接调用 `exp.run()`。`Exp.main()` 从类的默认配置开始，不会读取对实例所做的修改。
 

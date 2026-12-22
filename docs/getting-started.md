@@ -25,7 +25,7 @@ This installation covers MNIST and five [offline experiments](index.md#one-minut
 
 ## Can a model learn with a learning rate of zero?
 
-Train a [handwritten digit classifier](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/mnist_exp.py) for three passes through MNIST. The first run downloads the dataset. Allow several minutes for both runs. `launcher=mp` runs training in one CPU process.
+Train a [handwritten digit classifier](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/mnist_exp.py) for three passes through MNIST. The first run downloads the dataset. Allow several minutes for both runs. `launcher=mp` runs training in one CPU process.
 
 ```bash
 python -m tinyexp.examples.mnist_exp launcher=mp
@@ -113,7 +113,7 @@ If you have only `torch`, choose [matching TorchVision builds](https://pytorch.o
 
 ### From source
 
-To edit an algorithm, check out the tag matching your installed version (for example, `v0.3.1`). For development, use `dev` instead. If you already have the checkout, run only the last line from its root. For DQN, use `.[rl]`.
+The commands below use the source for the latest release. If you already have TinyExp, check `python -m pip show tinyexp` and use the [tag](https://github.com/HKUST-SAIL/tinyexp/tags) matching the installed version. Use `dev` for unreleased changes. If you already have a checkout, run only the last line from its root. For DQN, use `.[rl]`.
 
 ```bash
 git clone --depth 1 --branch v0.3.1 https://github.com/HKUST-SAIL/tinyexp.git
@@ -198,7 +198,7 @@ The validation score is in `./output/resnet_exp/log.txt`, beside `last.ckpt` and
 1. Define an experiment class that inherits from `TinyExp`.
 2. Keep the model, data, optimizer, and scheduler configurations in nested dataclasses.
 3. Implement `run()` and the training and evaluation helpers in that same experiment definition.
-4. On `dev`, call `Exp.main()` under `if __name__ == "__main__":` to apply command-line overrides and select the launcher.
+4. Look at the call under `if __name__ == "__main__":`. It applies command-line overrides and selects the launcher.
 
 In Python or a notebook, configure an instance and call `exp.run()` directly. `Exp.main()` starts from the class defaults and ignores changes made to an instance.
 

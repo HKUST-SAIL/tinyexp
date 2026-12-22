@@ -1,6 +1,6 @@
 # DQN 倒立摆实验
 
-[单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/reinforcement_learning/dqn_exp.py) · [CartPole 规则](https://gymnasium.farama.org/environments/classic_control/cart_pole/) · [DQN 论文](https://doi.org/10.1038/nature14236)
+[单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/reinforcement_learning/dqn_exp.py) · [CartPole 规则](https://gymnasium.farama.org/environments/classic_control/cart_pole/) · [DQN 论文](https://doi.org/10.1038/nature14236)
 
 **小车刚向左连推了几次，杆子开始往右倒。下一步该往哪边推？** 小车每走一步得 1 分，没有人告诉它哪一步推对了。让它翻看以前的经历，能比只看刚走过的 32 步学得更好吗？
 

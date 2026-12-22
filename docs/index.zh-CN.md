@@ -1,19 +1,23 @@
 ---
 title: 用 CPU 训练的单文件 PyTorch 实验
+image: assets/tinyexp.png
 ---
 
 # TinyExp
 
-[English](index.md)
-
-**一个文件，一颗 CPU，一分钟。**
+**一个文件，一颗 CPU，一分钟。** · [English](index.md)
 
 用单文件 PyTorch 实验理解深度学习算法，快速验证自己的想法。
 
-**[用 CPU 从 24 张图重建一只小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md#run-offline-on-cpu)**。安装后按默认配置运行一次，单个 CPU 线程实测约 **10 秒**。
+**无需安装，直接在浏览器里试试。**<br>
+[Tiny GPT：猜猜《爱丽丝》的下一个词 →](https://hkust-sail.github.io/tinyexp/play/tiny-gpt.zh-CN/)<br>
+[TinyVLM：再遮一列像素，它会改口吗？ →](https://hkust-sail.github.io/tinyexp/play/tiny-vlm.zh-CN/)
 
-可以沿用已有的 PyTorch 和 TorchVision（CPU 或 GPU 版）。<br>
-Linux 或 Windows 全新环境可[先装 CPU 版](getting-started.zh-CN.md#cpu-only-pytorch)，避免下载 GPU 依赖。[安装指南](getting-started.zh-CN.md#from-pypi)
+**[用 24 张照片重建一只 3D 小鸭](experiments/3d-vision/gaussian_splat.zh-CN.md#run-offline-on-cpu)。** 安装后，默认配置运行一次[约 **10 秒**](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/README.md#cpu-experiments)（Intel Xeon Silver 4314 单线程实测）。
+
+[![左边是四张训练照片，右边是模型逐渐画出四个新角度下的小鸭。](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-training.webp)](experiments/3d-vision/gaussian_splat.zh-CN.md#run-offline-on-cpu)
+
+可以沿用已有的 PyTorch 和 TorchVision。Linux 或 Windows 全新环境可[先装 CPU 版](getting-started.zh-CN.md#cpu-only-pytorch)，避免下载 GPU 依赖。
 
 ```bash
 python -m pip install "tinyexp[pytorch]"
@@ -24,7 +28,7 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 
 **少训练 600 步会怎样？** 在训练命令后加上 `train_cfg.steps=120 exp_name=duck120`。打开 `output/duck120/comparison.png`，[对比训练 120 步和 720 步后画出的鸭嘴](experiments/3d-vision/gaussian_splat.zh-CN.md#compare-120-and-720-steps)。
 
-[读 Python 实验文件](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py) · [按主题选实验](#browse-by-topic) · [按硬件查找全部实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
+[读 Python 实验文件](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_3d/gaussian_splat_exp.py) · [安装指南](getting-started.zh-CN.md#from-pypi) · [按主题选实验](#browse-by-topic) · [按硬件查找全部实验](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/README.md)
 
 <a id="用-cpu-离线跑一个实验"></a><a id="one-minute-cpu-lab"></a>
 
@@ -36,11 +40,11 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 
 <div class="grid cards" markdown>
 
--   **[Tiny GPT · 逐字续写 →](play/tiny-gpt.zh-CN.md)**
+-   **[Tiny GPT · 逐字续写 →](https://hkust-sail.github.io/tinyexp/play/tiny-gpt.zh-CN/)**
 
     给它半句《爱丽丝梦游仙境》。再训练 750 步，它能写出下一个词吗？
 
--   **[TinyVLM · 看图问答 →](play/tiny-vlm.zh-CN.md)**
+-   **[TinyVLM · 看图问答 →](https://hkust-sail.github.io/tinyexp/play/tiny-vlm.zh-CN/)**
 
     再遮住一列像素，它还能认出橙色菱形吗？
 
@@ -50,7 +54,7 @@ python -m tinyexp.examples.vision_3d.gaussian_splat_exp
 
 下面是种子 42 的实验结果。打开教程，改一个条件，看看结论是否还成立。
 
-六个实验安装后都能离线训练和评估。[实测耗时](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments)为在 Intel Xeon Silver 4314 上用 1 或 2 个线程按默认配置运行一次的时间。实际耗时因机器而异。
+六个实验安装后都能离线训练和评估。[实测耗时](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/README.md#cpu-experiments)为在 Intel Xeon Silver 4314 上用 1 或 2 个线程按默认配置运行一次的时间。耗时和分数都可能随硬件和 PyTorch 版本变化。
 
 <div class="grid cards" markdown>
 

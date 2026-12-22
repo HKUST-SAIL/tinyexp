@@ -1,6 +1,6 @@
 # Balance a pole with DQN
 
-[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/reinforcement_learning/dqn_exp.py) · [CartPole rules](https://gymnasium.farama.org/environments/classic_control/cart_pole/) · [DQN paper](https://doi.org/10.1038/nature14236)
+[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/reinforcement_learning/dqn_exp.py) · [CartPole rules](https://gymnasium.farama.org/environments/classic_control/cart_pole/) · [DQN paper](https://doi.org/10.1038/nature14236)
 
 **After a few pushes to the left, the pole starts tipping right. Which way should the cart push next?** The cart earns one point per step. Nobody tells it which push helped. Can it learn more by revisiting earlier attempts than by studying just the last 32 steps?
 

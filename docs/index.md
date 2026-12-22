@@ -1,19 +1,23 @@
 ---
 title: Single-file PyTorch experiments on CPU
+image: assets/tinyexp.png
 ---
 
 # TinyExp
 
-[简体中文](index.zh-CN.md)
-
-**One file. One CPU. One minute.**
+**One file. One CPU. One minute.** · [简体中文](index.zh-CN.md)
 
 Single-file PyTorch experiments to understand deep learning algorithms and test your own ideas.
 
-**[Reconstruct a duck on CPU](experiments/3d-vision/gaussian_splat.md#run-offline-on-cpu)** from 24 images. Our default run took **10 seconds** on one CPU thread after installation.
+**Try a model in your browser.** No install needed.<br>
+[Tiny GPT: Predict the next word in *Alice* →](https://hkust-sail.github.io/tinyexp/play/tiny-gpt/)<br>
+[TinyVLM: Hide one more column of pixels →](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/)
 
-Use your existing PyTorch and TorchVision (CPU or GPU).<br>
-On a fresh Linux or Windows setup, [install CPU builds first](getting-started.md#cpu-only-pytorch) to skip GPU downloads. [Installation guide](getting-started.md#from-pypi)
+**[Reconstruct a 3D duck from 24 photos](experiments/3d-vision/gaussian_splat.md#run-offline-on-cpu).** After installation, one default run took [**10 seconds**](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/README.md#cpu-experiments) on one Intel Xeon Silver 4314 thread.
+
+[![Four training photos on the left. On the right, the model learns to draw the duck from four new angles.](https://huggingface.co/datasets/zengarden/tinyexp-assets/resolve/7abef44216603d3b230831a73d8dc227ee77ffff/docs/gaussian-splat-training.webp)](experiments/3d-vision/gaussian_splat.md#run-offline-on-cpu)
+
+You can reuse PyTorch and TorchVision. On a fresh Linux or Windows setup, [install CPU builds first](getting-started.md#cpu-only-pytorch) to skip GPU downloads.
 
 ```bash
 python -m pip install "tinyexp[pytorch]"
@@ -24,7 +28,7 @@ Open `output/gaussian_splat_exp/comparison.png`. Look at the second column. Whic
 
 **What if you stop early?** Append `train_cfg.steps=120 exp_name=duck120` to the training command. Open `output/duck120/comparison.png` and [compare the beak after 120 and 720 steps](experiments/3d-vision/gaussian_splat.md#compare-120-and-720-steps).
 
-[Read the Python file](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_3d/gaussian_splat_exp.py) · [Browse by topic](#browse-by-topic) · [All experiments by hardware](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md)
+[Read the Python file](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_3d/gaussian_splat_exp.py) · [Installation guide](getting-started.md#from-pypi) · [Browse by topic](#browse-by-topic) · [All experiments by hardware](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/README.md)
 
 <a id="try-an-offline-cpu-experiment"></a>
 
@@ -36,11 +40,11 @@ Try a trained model in your browser. Both run on your device without installatio
 
 <div class="grid cards" markdown>
 
--   **[Tiny GPT · Complete a word →](play/tiny-gpt.md)**
+-   **[Tiny GPT · Complete a word →](https://hkust-sail.github.io/tinyexp/play/tiny-gpt/)**
 
     Give it half a line from *Alice in Wonderland*. What did it learn in 750 more steps?
 
--   **[TinyVLM · Ask about a picture →](play/tiny-vlm.md)**
+-   **[TinyVLM · Ask about a picture →](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/)**
 
     Hide one more column of pixels. Does it still see an orange diamond?
 
@@ -50,7 +54,7 @@ Try a trained model in your browser. Both run on your device without installatio
 
 The cards show results from seed 42. Open a tutorial to change one condition and check whether the result holds.
 
-All six train and evaluate offline after installation. [Timings](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/README.md#cpu-experiments) cover one default run per experiment on one or two Intel Xeon Silver 4314 threads. Your times will vary.
+All six train and evaluate offline after installation. [Timings](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/README.md#cpu-experiments) cover one default run per experiment on one or two Intel Xeon Silver 4314 threads. Times and scores can vary across machines and PyTorch versions.
 
 <div class="grid cards" markdown>
 

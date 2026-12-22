@@ -226,6 +226,10 @@ Maintainers can cut a release by setting `VERSION` to the version being released
 make release VERSION=0.0.4
 ```
 
+`make release` updates the source links in the READMEs and tutorials. If you prepare a release commit manually,
+set the version in `pyproject.toml`, run `python3 scripts/sync_release_links.py` and include the resulting diff
+before tagging. Keep code line references, benchmark citations and notebooks pinned until you verify them again.
+
 # Pull Request Guidelines
 
 Before you submit a pull request, check that it meets these guidelines:

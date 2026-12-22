@@ -1,14 +1,14 @@
 # TinyVLM 回答问题时看图了吗？
 
-[在浏览器里玩](../../play/tiny-vlm.zh-CN.md) · [在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb) · [实验源码](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [English](tiny_vlm.md)
+[在浏览器里玩](https://hkust-sail.github.io/tinyexp/play/tiny-vlm.zh-CN/) · [在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb) · [实验源码](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [English](tiny_vlm.md)
 
 [CLIP](clip.zh-CN.md) 从 30 句候选描述中找出最匹配的一句。TinyVLM 看到同一张蓝色三角形时，要自己生成 `blue`、`triangle`，然后停下来。训练时，两个模型都没见过这个组合。
 
 ## 试试一列像素挑战
 
-打开[橙色菱形](../../play/tiny-vlm.zh-CN.md)，点击**再遮住一列**。遮住 12 列时，模型能正确描述图片。遮住 13 列时，单问颜色和形状还是对的，完整描述却变成了 `orange circle`（橙色圆形）。点击**露出这一列**，答案就变回来了。
+打开[橙色菱形](https://hkust-sail.github.io/tinyexp/play/tiny-vlm.zh-CN/)，点击**再遮住一列**。遮住 12 列时，模型能正确描述图片。遮住 13 列时，单问颜色和形状还是对的，完整描述却变成了 `orange circle`（橙色圆形）。点击**露出这一列**，答案就变回来了。
 
-[![单独问时，模型回答橙色和菱形，整句描述却是橙色圆形。](../../assets/tiny-vlm-lab.png)](../../play/tiny-vlm.zh-CN.md?cover=13)
+[![单独问时，模型回答橙色和菱形，整句描述却是橙色圆形。](../../assets/tiny-vlm-lab.png)](https://hkust-sail.github.io/tinyexp/play/tiny-vlm.zh-CN/?cover=13)
 
 [浏览器里的模型](https://huggingface.co/zengarden/tinyexp-tinyvlm)在本机读取 32×32 像素。斜线区域在输入中是纯白色，回答按遮挡前的原图评分。展开**自己换图试试**可以更换颜色和形状，勾选**只给问题，不给图**会完全移除视觉词元。网页版使用居中图形，下文使用另一次训练的模型，在随机生成的图片上评估。
 

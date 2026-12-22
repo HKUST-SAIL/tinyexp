@@ -219,6 +219,7 @@ echo "Updating version to ${version}"
 generate_changelog_if_missing
 update_pyproject_version
 update_uv_lock_version
+python3 scripts/sync_release_links.py
 
 echo "Running checks and tests"
 make check
@@ -229,7 +230,7 @@ make build
 bash scripts/check_release_wheel.sh dist/*.whl
 
 echo "Committing release changes"
-git add CHANGELOG.md pyproject.toml uv.lock
+git add CHANGELOG.md pyproject.toml uv.lock 'README*.md' 'docs/*.md'
 git commit -m "release: ${tag}"
 tag_message_file="$(create_tag_message_file)"
 git tag -a "${tag}" -F "${tag_message_file}"

@@ -1,6 +1,6 @@
 # 用 U-Net 做语义分割
 
-[单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/image_understanding/unet_seg_exp.py) · [U-Net 论文](https://arxiv.org/abs/1505.04597)
+[单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/image_understanding/unet_seg_exp.py) · [U-Net 论文](https://arxiv.org/abs/1505.04597)
 
 **一根只有 3 像素宽的细条，分辨率连续减半两次后，还能找回它的边界吗？** 试着让 U-Net 给每个像素标上背景、圆盘或细条，再关掉跳跃连接，看看哪些像素容易分错。
 

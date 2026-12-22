@@ -1,14 +1,14 @@
 # Does TinyVLM look at the image?
 
-[Play in your browser](../../play/tiny-vlm.md) · [Train in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb) · [Experiment source](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [中文](tiny_vlm.zh-CN.md)
+[Play in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/) · [Train in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb) · [Experiment source](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [中文](tiny_vlm.zh-CN.md)
 
 [CLIP](clip.md) picks a caption from 30 candidates. Given the same picture, TinyVLM has to generate `blue`, then `triangle`, then stop. Neither model saw a blue triangle during training.
 
 ## Try the one-column challenge
 
-[Start with an orange diamond](../../play/tiny-vlm.md) and press **Cover one more column**. With 12 columns hidden the caption is right. At 13, the color and shape answers are still right, but the caption changes to `orange circle`. Reveal that column to reverse the effect.
+[Start with an orange diamond](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/) and press **Cover one more column**. With 12 columns hidden the caption is right. At 13, the color and shape answers are still right, but the caption changes to `orange circle`. Reveal that column to reverse the effect.
 
-[![TinyVLM answers orange and diamond separately, but generates orange circle as the caption.](../../assets/tiny-vlm-lab.png)](../../play/tiny-vlm.md?cover=13)
+[![TinyVLM answers orange and diamond separately, but generates orange circle as the caption.](../../assets/tiny-vlm-lab.png)](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?cover=13)
 
 The [browser model](https://huggingface.co/zengarden/tinyexp-tinyvlm) runs locally on 32×32 pixels. Hatching marks columns replaced with white. Answers are scored against the original picture. Open **Try a different picture** to change the shape or color. Select **Questions only, no image** to remove the visual tokens entirely. The browser uses centered shapes. The evaluation below uses randomized pictures and a different training run.
 

@@ -1,6 +1,6 @@
 # 用 CLIP 做图文检索
 
-[单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/vision_language/clip_exp.py) · [CLIP 论文](https://arxiv.org/abs/2103.00020)
+[单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/clip_exp.py) · [CLIP 论文](https://arxiv.org/abs/2103.00020)
 
 **见过蓝色圆形和红色三角形，模型能找到蓝色三角形吗？** 我们从训练集中拿走 `blue triangle` 等 6 个组合，看看模型能否把学过的颜色和形状重新组合起来。
 

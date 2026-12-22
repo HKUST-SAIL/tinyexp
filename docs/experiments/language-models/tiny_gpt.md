@@ -1,10 +1,10 @@
 # Pretrain a character GPT on CPU
 
-[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/dev/tinyexp/examples/language_models/tiny_gpt_exp.py)
+[Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/language_models/tiny_gpt_exp.py)
 
 **What comes after `Alic`?** Train a small GPT on the first eleven chapters of *Alice's Adventures in Wonderland* and watch it learn to spell. It learns to continue text. It has never been trained to answer questions.
 
-**[Watch Tiny GPT write the next word](../../play/tiny-gpt.md).** Try three excerpts from chapter one, part of the training text. After `…when suddenly a White `, the model writes `was` at step 750 and `Rabbit` at step 1,500. How does it spell a word if it only predicts one character at a time?
+**[Watch Tiny GPT write the next word](https://hkust-sail.github.io/tinyexp/play/tiny-gpt/).** Try three excerpts from chapter one, part of the training text. After `…when suddenly a White `, the model writes `was` at step 750 and `Rabbit` at step 1,500. How does it spell a word if it only predicts one character at a time?
 
 **Follow one prediction in the code.** [Causal attention](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/language_models/tiny_gpt_exp.py#L58-L65) lets each character read itself and earlier positions. The [last position](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/language_models/tiny_gpt_exp.py#L78-L85) predicts the next character. The browser takes the most likely one, appends it and repeats: `R` → `Ra` → `Rab` → `Rabbit`. The [CPU experiment](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/language_models/tiny_gpt_exp.py#L169-L179) samples from the probabilities instead and continues for 120 characters.
 
