@@ -23,7 +23,7 @@ from pathlib import Path
 
 import torch
 
-from tinyexp import LoggerCfgMixin, TinyExp, store_and_run_exp
+from tinyexp import LoggerCfgMixin, TinyExp
 from tinyexp.exceptions import UnknownExperimentModeError
 
 
@@ -205,4 +205,4 @@ class Exp(TinyExp, LoggerCfgMixin):
 
 
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

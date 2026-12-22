@@ -24,7 +24,7 @@ import torch.nn.functional as F
 from PIL import Image, ImageDraw
 from torch import nn
 
-from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp, store_and_run_exp
+from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp
 from tinyexp.examples.audio import asr_exp as asr
 from tinyexp.examples.audio.speech_commands_exp import LogMel, read_audio
 from tinyexp.exceptions import UnknownExperimentModeError
@@ -232,4 +232,4 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
 
 
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

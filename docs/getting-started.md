@@ -198,7 +198,11 @@ The validation score is in `./output/resnet_exp/log.txt`, beside `last.ckpt` and
 1. Define an experiment class that inherits from `TinyExp`.
 2. Keep the model, data, optimizer, and scheduler configurations in nested dataclasses.
 3. Implement `run()` and the training and evaluation helpers in that same experiment definition.
-4. Run the module and override individual settings from the command line.
+4. On `dev`, call `Exp.main()` under `if __name__ == "__main__":` to apply command-line overrides and select the launcher.
+
+In Python or a notebook, configure an instance and call `exp.run()` directly. `Exp.main()` starts from the class defaults and ignores changes made to an instance.
+
+If your installed version lacks `Exp.main()` or your class already uses `main` for another purpose, keep `from tinyexp import store_and_run_exp` and call `store_and_run_exp(Exp)`.
 
 Training helpers can depend on `tinyexp.tiny_engine.accelerator.AcceleratorProtocol`: CPU, DDP, and Hugging Face
 Accelerate backends share methods for model preparation, reduction, synchronization, and cleanup. See the

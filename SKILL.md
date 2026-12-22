@@ -9,8 +9,9 @@ Coding agents can load this guide as the `tinyexp` skill or read it directly fro
 example's run header and use `mode=help` to check configuration overrides before launching.
 
 Each experiment has one entry file: `@dataclass(repr=False) class Exp(TinyExp, <mixins>)` with nested `XXXCfg` dataclasses, a
-`run()` that dispatches on `self.mode`, and `store_and_run_exp(Exp)` under `if __name__ == "__main__":`. Every field
-is a CLI override by dotted path (`train_cfg.lr=0.01`).
+`run()` that dispatches on `self.mode`, and `Exp.main()` under `if __name__ == "__main__":` on `dev`. For older
+releases without `TinyExp.main`, use `store_and_run_exp(Exp)`. Every field is a CLI override by dotted path
+(`train_cfg.lr=0.01`). To run a configured instance directly, call `exp.run()`.
 
 Keep each component's configurable fields and its `build_*` method in the same `XXXCfg` class.
 

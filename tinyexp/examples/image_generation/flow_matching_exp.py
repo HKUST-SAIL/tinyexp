@@ -26,7 +26,6 @@ from pathlib import Path
 
 import torch
 
-from tinyexp import store_and_run_exp
 from tinyexp.examples.image_generation.ddpm_exp import IMAGE_SIZE, ImageGenerationExp, UNet, guided_prediction
 
 
@@ -72,4 +71,4 @@ class Exp(ImageGenerationExp):
 
 
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

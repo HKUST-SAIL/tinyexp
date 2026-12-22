@@ -3,7 +3,7 @@
 Minimal experiment (see ``tinyexp/examples/mnist_exp.py`` for a full DDP/CPU recipe)::
 
     from dataclasses import dataclass, field
-    from tinyexp import LoggerCfgMixin, TinyExp, store_and_run_exp
+    from tinyexp import LoggerCfgMixin, TinyExp
 
     @dataclass(repr=False)
     class Exp(TinyExp, LoggerCfgMixin):
@@ -18,17 +18,20 @@ Minimal experiment (see ``tinyexp/examples/mnist_exp.py`` for a full DDP/CPU rec
             self.print_cfg(logger)
 
     if __name__ == "__main__":
-        store_and_run_exp(Exp)
+        Exp.main()
 
     # python my_exp.py mode=help train_cfg.lr=0.01   -> print resolved config, run nothing
+
+Use ``Exp.main()`` for the command line. In Python or a notebook, configure an instance and call
+``exp.run()`` directly to use its current values without parsing command-line arguments.
 
 ``TinyExp`` fields (all overridable as ``key=value`` on the CLI):
 
 | field | default | meaning |
 | --- | --- | --- |
-| `exp_class` | `""` | import path of the class, filled in by `store_and_run_exp` (not listed as an override); `__main__.Exp` when started as `python file.py` |
+| `exp_class` | `""` | import path of the class, filled in by `Exp.main()` (not listed as an override); `__main__.Exp` when started as `python file.py` |
 | `exp_name` | main file stem | run subdirectory name (`my_exp.py` -> `my_exp`) |
-| `launcher` | `"mp"` | `mp`: run `Exp.run()` in this process; `ray`: spawn Ray workers |
+| `launcher` | `"mp"` | `mp`: run `exp.run()` in this process; `ray`: spawn Ray workers |
 | `output_root` | `"./output"` | root of all outputs; run dir `get_run_dir()` = output_root/exp_name; Hydra's own log is `<output_root>/tinyexp.log` |
 | `mode` | `"train"` | `help` is handled by TinyExp (print config, exit; it still creates `output_root`); any other value reaches `run()`, whose meaning the experiment defines |
 | `resume_from` | `""` | checkpoint path to resume or evaluate from; empty means none |
@@ -64,6 +67,7 @@ import os
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from types import MethodType
 from typing import Any, Optional
 
 import hydra
@@ -159,9 +163,7 @@ class TinyExp:
 
     hydra: _HydraConfig = field(default_factory=_HydraConfig)
 
-    # Fully qualified import path for the experiment class, e.g. "tinyexp.examples.mnist_exp.Exp".
-    # It is used in Hydra config store to instantiate the experiment class, and in store_and_run_exp, the exp_class will be automatically set to the fully qualified import path of the experiment class.
-    # If you do not use store_and_run_exp, you can set this field to an empty string.
+    # main() fills in the import path used by the launcher, e.g. "tinyexp.examples.mnist_exp.Exp".
     exp_class: str = ""
 
     # The experiment name, will be used as the subdirectory name in the output directory.
@@ -195,6 +197,15 @@ class TinyExp:
         # Customize the representation of the Exp object for cleaner Ray logs.
         return f"Exp(rank={os.getenv('RANK', 'N/A')})"
 
+    @classmethod
+    def main(cls) -> None:
+        """Launch from the class defaults and command-line overrides.
+
+        Call ``Exp.main()`` under ``if __name__ == "__main__":``. To run an already configured
+        instance in the current process, call ``exp.run()`` instead.
+        """
+        store_and_run_exp(cls)
+
     def get_run_dir(self) -> str:
         """Return ``<output_root>/<exp_name>``, the directory for this run's logs and checkpoints (not created)."""
         return os.path.join(self.output_root, self.exp_name)
@@ -206,7 +217,7 @@ class TinyExp:
 
         - nested ``XXXCfg`` dataclasses are updated field by field, recursively;
         - fields whose current value is a mapping (``dict``) are replaced as a whole;
-        - any other value is assigned directly; a key the object does not have raises
+        - other values are assigned directly. Unknown keys and bound method names raise
           ``UnknownConfigurationKeyError``.
 
         Every changed value is recorded in ``overrided_cfg[<leaf key name>] = {"value", "original"}`` (keyed by the
@@ -219,38 +230,25 @@ class TinyExp:
                 # Internal bookkeeping: a full config carries the default ``{}``, which must not
                 # overwrite the records collected for fields processed before it.
                 continue
-            if hasattr(cfg_object, key):
-                sub_object = getattr(cfg_object, key)
-                if isinstance(value, (DictConfig, Mapping)):
-                    if isinstance(sub_object, Mapping):
-                        # Hydra has already merged and validated mapping values; store the resolved plain dict.
-                        new_value = (
-                            dict(OmegaConf.to_container(value, resolve=True))
-                            if isinstance(value, DictConfig)
-                            else dict(value)
-                        )
-                        if sub_object != new_value:
-                            self.overrided_cfg[key] = {
-                                "value": new_value,
-                                "original": sub_object,
-                            }
-                            setattr(cfg_object, key, new_value)
-                    else:
-                        # Nested config objects still receive recursive attribute updates.
-                        self.set_cfg(value, sub_object)
-                else:
-                    # Otherwise, set the attribute directly
-                    ori_value = getattr(cfg_object, key, None)
-                    if ori_value != value:
-                        if not (cfg_object is self and key == "exp_class"):
-                            # exp_class is always filled in by store_and_run_exp; reporting it is noise.
-                            self.overrided_cfg[key] = {
-                                "value": value,
-                                "original": ori_value,
-                            }
-                        setattr(cfg_object, key, value)
-            else:
+            if not hasattr(cfg_object, key):
                 raise UnknownConfigurationKeyError(key)
+            original = getattr(cfg_object, key)
+            if isinstance(original, MethodType):
+                raise UnknownConfigurationKeyError(key)
+
+            if isinstance(value, (DictConfig, Mapping)):
+                if not isinstance(original, Mapping):
+                    self.set_cfg(value, original)
+                    continue
+                # Hydra has already merged and validated mappings; keep a resolved plain dict.
+                value = (
+                    dict(OmegaConf.to_container(value, resolve=True)) if isinstance(value, DictConfig) else dict(value)
+                )
+
+            if original != value:
+                if not (cfg_object is self and key == "exp_class"):
+                    self.overrided_cfg[key] = {"value": value, "original": original}
+                setattr(cfg_object, key, value)
         return cfg_object
 
     def print_cfg(self, logger, show_overrided: bool = True):  # type: ignore[no-untyped-def]
@@ -335,25 +333,10 @@ def _resolve_canonical_exp_class(exp_class: type[TinyExp]) -> Optional[type[Tiny
 
 
 def store_and_run_exp(exp_class: type[TinyExp]) -> None:
-    """
-    Extract the config from the exp_class and store it in the ConfigStore(hydra config store).
-    Then launch the experiment with the config.
-
-    Args:
-        exp_class: The class of the experiment to run.
-
-    Returns:
-        None: This function does not return anything.
-    """
-
-    # this is the hack for hydra to find the experiment class; prefer the
-    # canonical importable twin of a __main__ class so ray workers ship it by
-    # reference (see _resolve_canonical_exp_class)
+    """Register and launch an experiment. Prefer ``Exp.main()`` in new scripts."""
+    # Legacy experiments may already define an unrelated field or method named main.
     canonical_class = _resolve_canonical_exp_class(exp_class) or exp_class
-    exp_class_path = f"{canonical_class.__module__}.{canonical_class.__qualname__}"
-    exp_cfg = canonical_class()
-    exp_cfg.exp_class = exp_class_path
-
-    # store the experiment configuration in the ConfigStore and launch the experiment
-    ConfigStore.instance().store(name="cfg", node=exp_cfg)
+    cfg = canonical_class()
+    cfg.exp_class = f"{canonical_class.__module__}.{canonical_class.__qualname__}"
+    ConfigStore.instance().store(name="cfg", node=cfg)
     simple_launch_exp()

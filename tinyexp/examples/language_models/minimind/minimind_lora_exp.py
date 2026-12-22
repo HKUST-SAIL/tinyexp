@@ -25,7 +25,6 @@ from typing import Optional
 import torch
 from torch import nn
 
-from tinyexp import store_and_run_exp
 from tinyexp.examples.language_models.minimind.minimind_grpo_exp import Exp as GRPOExp
 from tinyexp.examples.language_models.minimind.minimind_sft_exp import Exp as SFTExp
 from tinyexp.exceptions import UnknownExperimentModeError
@@ -148,4 +147,4 @@ class Exp(SFTExp):
 
 
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

@@ -28,7 +28,6 @@ from loguru import logger
 from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import DataLoader
 
-from tinyexp import store_and_run_exp
 from tinyexp.examples.language_models.minimind.minimind_grpo_exp import Exp as GRPOExp
 from tinyexp.examples.language_models.minimind.rollout import RolloutEngine, RolloutResult
 
@@ -226,4 +225,4 @@ class Exp(GRPOExp):
 
 
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

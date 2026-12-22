@@ -22,7 +22,6 @@ from typing import TYPE_CHECKING
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from tinyexp import store_and_run_exp
 from tinyexp.examples.language_models.minimind.minimind_sft_exp import Exp as SFTExp
 from tinyexp.examples.language_models.minimind.minimind_sft_exp import MiniMindModelCfg
 from tinyexp.exceptions import UnknownExperimentModeError
@@ -110,4 +109,4 @@ class Exp(SFTExp):
 
 
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

@@ -25,11 +25,6 @@ class _MappingCfgExp(TinyExp):
 
 
 @dataclass
-class _StoreAndRunExpCfg(TinyExp):
-    pass
-
-
-@dataclass
 class _WrongExpClassCfg(TinyExp):
     exp_class: str = "some.wrong.Path"
 
@@ -82,7 +77,7 @@ def test_print_cfg_can_show_overrides(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_set_cfg_overrides_nested_fields_and_records_them(quiet_rank: None) -> None:
     """A full Hydra config carries ``overrided_cfg: {}``; it must not wipe records of earlier fields.
 
-    ``exp_class`` is always filled in by ``store_and_run_exp``; listing it under overrides is noise.
+    ``main()`` fills in ``exp_class``; listing it under overrides is noise.
     """
     exp = _CfgExp()
 
@@ -114,22 +109,34 @@ def test_set_cfg_overrides_mapping_field(quiet_rank: None) -> None:
     }
 
 
-def test_set_cfg_unknown_key_raises(quiet_rank: None) -> None:
-    with pytest.raises(UnknownConfigurationKeyError):
-        _CfgExp().set_cfg(OmegaConf.create({"no_such_key": 1}))
+@pytest.mark.parametrize("key", ["no_such_key", "main", "get_run_dir"])
+def test_set_cfg_rejects_unknown_keys_and_methods(key: str) -> None:
+    with pytest.raises(UnknownConfigurationKeyError) as exc:
+        _CfgExp().set_cfg(OmegaConf.create({key: 1}))
+    assert exc.value.key == key
 
 
-@pytest.mark.parametrize("exp_cls", [_StoreAndRunExpCfg, _WrongExpClassCfg])
-def test_store_and_run_exp_derives_exp_class_from_class(monkeypatch: pytest.MonkeyPatch, exp_cls: type) -> None:
+@pytest.mark.parametrize("exp_cls", [_CfgExp, _WrongExpClassCfg])
+@pytest.mark.parametrize("legacy", [False, True])
+def test_cli_registers_experiment_before_launch(
+    monkeypatch: pytest.MonkeyPatch, exp_cls: type[TinyExp], legacy: bool
+) -> None:
     import tinyexp
 
     recorded: dict[str, object] = {}
     store = types.SimpleNamespace(store=lambda name, node: recorded.update(name=name, node=node))
     monkeypatch.setattr(tinyexp.ConfigStore, "instance", classmethod(lambda cls: store))
-    monkeypatch.setattr(tinyexp, "simple_launch_exp", lambda: None)
+    launched = []
+    monkeypatch.setattr(tinyexp, "simple_launch_exp", lambda: launched.append(recorded["node"]))
 
-    store_and_run_exp(exp_cls)
+    if legacy:
+        # Older experiments can already have an unrelated main(self) method.
+        monkeypatch.setattr(exp_cls, "main", lambda self: None)
+        store_and_run_exp(exp_cls)
+    else:
+        exp_cls.main()
 
+    assert launched == [recorded["node"]]
     assert recorded["name"] == "cfg"
     assert isinstance(recorded["node"], exp_cls)
     # A wrong exp_class default is overridden too.

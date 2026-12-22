@@ -92,7 +92,7 @@ python -m tinyexp.examples.pi_exp \
   pi_cfg.total_samples=100000
 ```
 
-With `launcher=mp`, `Exp.run()` executes in the current Python process. The experiment’s accelerator selects CPU or GPU.
+With `launcher=mp`, TinyExp calls `exp.run()` on the configured instance in the current Python process. The experiment’s accelerator selects CPU or GPU.
 
 ### Local Ray workers
 

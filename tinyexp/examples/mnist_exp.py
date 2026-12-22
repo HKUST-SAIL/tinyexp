@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
 
-from tinyexp import TinyExp, store_and_run_exp
+from tinyexp import TinyExp
 from tinyexp.exceptions import UnknownAcceleratorTypeError, UnknownExperimentModeError
 from tinyexp.exp_mixins import CheckpointCfgMixin, GeneralTrackCfgMixin, LoggerCfgMixin, RayCfgMixin
 from tinyexp.utils import optional_imports
@@ -403,13 +403,5 @@ def _save_predictions(path: Path, images: torch.Tensor, predictions: torch.Tenso
     grid.resize((grid.width * 2, grid.height * 2), Image.Resampling.NEAREST).save(path)
 
 
-# import hydra
-# @hydra.main(version_base=None, config_name="cfg")
-# def simple_launch_exp(cfg: DictConfig) -> None:
-#     from omegaconf import DictConfig, OmegaConf
-#     print(OmegaConf.to_yaml(cfg))
-#     exp_class = hydra.utils.get_class(cfg.exp_class)
-#     exp_class().set_cfg(cfg).run()
-
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

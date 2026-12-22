@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from functools import partial
 from importlib.resources import files
 
-from tinyexp import TinyExp, store_and_run_exp
+from tinyexp import TinyExp
 from tinyexp.exceptions import UnknownAcceleratorTypeError, UnknownExperimentModeError
 from tinyexp.exp_mixins import CheckpointCfgMixin, GeneralTrackCfgMixin, LoggerCfgMixin, RayCfgMixin, RedisCfgMixin
 from tinyexp.utils import optional_imports
@@ -579,4 +579,4 @@ class ResNetExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, General
 
 
 if __name__ == "__main__":
-    store_and_run_exp(ResNetExp)
+    ResNetExp.main()

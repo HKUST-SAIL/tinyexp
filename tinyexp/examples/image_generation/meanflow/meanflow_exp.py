@@ -53,7 +53,6 @@ import numpy as np
 import torch
 from torch import nn
 
-from tinyexp import store_and_run_exp
 from tinyexp.examples.image_generation.ddpm_exp import IMAGE_SIZE, ImageGenerationExp
 from tinyexp.examples.image_generation.meanflow.dit import ReferenceDiT
 
@@ -270,4 +269,4 @@ class Exp(ImageGenerationExp):
 
 
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

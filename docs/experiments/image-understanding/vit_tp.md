@@ -94,7 +94,7 @@ The L3 run used a global batch of 2048, learning rate `2e-3` and the Redis byte 
 
 Two engine hardenings landed with this example, each held by a regression test:
 `DDPAccelerator.reduce` stages CPU tensors through the device so nccl
-metric-sync works at epoch boundaries, and `store_and_run_exp` resolves the
+metric-sync works at epoch boundaries, and `VitTpExp.main()` resolves the
 canonical importable twin of a `python -m` `__main__` class so ray ships it by
 reference (robust against cluster agents that replace `builtins.print` after
 import).

@@ -106,7 +106,7 @@ def _resolve_ray_num_worker(
 
 @dataclass
 class RayCfgMixin:
-    """Run ``Exp.run()`` on a group of Ray workers when ``launcher=ray``; worker count/resources: ``RayCfg``.
+    """Call ``exp.run()`` on each Ray worker when ``launcher=ray``; worker count/resources: ``RayCfg``.
 
     Every worker calls ``run()`` with ``RANK``/``WORLD_SIZE``/``LOCAL_RANK``/``MASTER_ADDR``/``MASTER_PORT`` set,
     so an accelerator built inside ``run()`` is one rank of a ready process group (``rank``, ``world_size``,
@@ -119,7 +119,7 @@ class RayCfgMixin:
 
         import torch
 
-        from tinyexp import RayCfgMixin, TinyExp, store_and_run_exp
+        from tinyexp import RayCfgMixin, TinyExp
 
         @dataclass(repr=False)
         class Exp(TinyExp, RayCfgMixin):
@@ -149,7 +149,7 @@ class RayCfgMixin:
                 return self._result
 
         if __name__ == "__main__":
-            store_and_run_exp(Exp)
+            Exp.main()
 
     Start it as ``python -m package.module`` rather than ``python path/to/file.py``: the class then reaches the
     workers by import path. From ``__main__`` it is pickled by value, which works locally but is fragile

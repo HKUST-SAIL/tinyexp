@@ -33,7 +33,7 @@ from time import perf_counter
 
 import numpy as np
 
-from tinyexp import TinyExp, store_and_run_exp
+from tinyexp import TinyExp
 from tinyexp.exceptions import UnknownExperimentModeError
 from tinyexp.exp_mixins import CheckpointCfgMixin, LoggerCfgMixin
 from tinyexp.utils import optional_imports
@@ -360,4 +360,4 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
 
 
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

@@ -85,7 +85,7 @@ python -c "import torch; print(torch.cuda.is_available()); print(torch.cuda.devi
 
 ### 在当前进程中运行
 
-下面用 10 万个随机样本估算圆周率。`launcher=mp` 直接在当前 Python 进程执行 `Exp.run()`，实验的加速器决定使用 CPU 还是 GPU。
+下面用 10 万个随机样本估算圆周率。设为 `launcher=mp` 后，TinyExp 在当前 Python 进程中配置实验实例并调用 `exp.run()`。实验的加速器决定使用 CPU 还是 GPU。
 
 ```bash
 python -m tinyexp.examples.pi_exp \

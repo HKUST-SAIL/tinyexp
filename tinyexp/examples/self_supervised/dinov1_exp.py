@@ -30,7 +30,7 @@ from functools import cached_property, partial
 from importlib.resources import files
 from pathlib import Path
 
-from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, RayCfgMixin, RedisCfgMixin, TinyExp, store_and_run_exp
+from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, RayCfgMixin, RedisCfgMixin, TinyExp
 from tinyexp.exceptions import UnknownAcceleratorTypeError, UnknownExperimentModeError
 from tinyexp.utils import optional_imports
 
@@ -580,4 +580,4 @@ class Exp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, LoggerCfgMixi
 
 
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

@@ -95,7 +95,7 @@ H200 实验每轮约 3.5 分钟，包含完整验证。第 45、113、181、249 
 
 开启 Redis 后，`RASampler(num_repeats=3)` 每轮访问约三分之一的不同样本，约三轮后 6 个分片缓存了全部 1,281,167 张训练图。缓存预热后，每步读取数据约 0.6 毫秒，完整一步约 0.25 秒。
 
-相关回归测试还覆盖两处实现。`DDPAccelerator.reduce` 先把 CPU 张量移到计算设备，方便 NCCL 在每轮结束时同步指标。`store_and_run_exp` 找到 `python -m` 启动的实验类对应的可导入模块，方便 Ray 按引用传递这个类。
+相关回归测试还覆盖两处实现。`DDPAccelerator.reduce` 先把 CPU 张量移到计算设备，方便 NCCL 在每轮结束时同步指标。`VitTpExp.main()` 找到 `python -m` 启动的实验类对应的可导入模块，方便 Ray 按引用传递这个类。
 
 ## 为什么选 DeiT-S？
 

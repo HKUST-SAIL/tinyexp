@@ -218,6 +218,10 @@ OMP_NUM_THREADS=1 python -m tinyexp.examples.image_understanding.resnet_exp laun
 1. 找到继承 `TinyExp` 的实验类。
 2. 查看类里面的数据类，了解模型、数据、优化器和学习率调度器各有哪些设置。
 3. 从 `run()` 开始，跟着训练和评估函数看一批图片如何变成损失和准确率。
-4. 用 `python -m` 运行这个模块，在命令末尾改一个设置，比较结果。
+4. 在 `dev` 分支中，`if __name__ == "__main__":` 下的 `Exp.main()` 负责应用命令行覆盖项并选择启动方式。
+
+在 Python 或 Notebook 里，配置好实例后直接调用 `exp.run()`。`Exp.main()` 从类的默认配置开始，不会读取对实例所做的修改。
+
+如果安装的版本还没有 `Exp.main()`，或实验类已将 `main` 用作其他字段或方法，请保留 `from tinyexp import store_and_run_exp`，继续调用 `store_and_run_exp(Exp)`。
 
 CPU、分布式数据并行（DDP）和 Hugging Face Accelerate 都提供 `AcceleratorProtocol` 接口。训练代码可以用同一套方法准备模型、汇总结果、同步进程和释放资源。具体方法见[模块与接口](modules.zh-CN.md)，训练循环为什么留在实验文件里，可以看[设计理念](philosophy.zh-CN.md)。

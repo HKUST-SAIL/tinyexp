@@ -28,7 +28,7 @@ import torch.nn.functional as F
 from torch import nn
 from torch.optim.lr_scheduler import CosineAnnealingLR
 
-from tinyexp import TinyExp, store_and_run_exp
+from tinyexp import TinyExp
 from tinyexp.examples.language_models.minimind.minimind_grpo_exp import Exp as GRPOExp
 from tinyexp.examples.language_models.minimind.minimind_sft_exp import Exp as SFTExp
 from tinyexp.examples.language_models.minimind.rollout import RolloutEngine
@@ -326,4 +326,4 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
 
 
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

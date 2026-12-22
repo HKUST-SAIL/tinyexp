@@ -83,7 +83,7 @@ from typing import TYPE_CHECKING, Any, Callable
 
 import numpy as np
 
-from tinyexp import TinyExp, store_and_run_exp
+from tinyexp import TinyExp
 from tinyexp.exceptions import UnknownAcceleratorTypeError, UnknownExperimentModeError
 from tinyexp.exp_mixins import CheckpointCfgMixin, GeneralTrackCfgMixin, LoggerCfgMixin, RayCfgMixin, RedisCfgMixin
 from tinyexp.utils import optional_imports
@@ -1367,4 +1367,4 @@ class VitTpExp(TinyExp, RayCfgMixin, RedisCfgMixin, CheckpointCfgMixin, GeneralT
 
 
 if __name__ == "__main__":
-    store_and_run_exp(VitTpExp)
+    VitTpExp.main()

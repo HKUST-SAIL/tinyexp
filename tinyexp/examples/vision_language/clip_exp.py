@@ -16,7 +16,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp, store_and_run_exp
+from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp
 from tinyexp.exceptions import UnknownAcceleratorTypeError, UnknownExperimentModeError
 from tinyexp.utils import optional_imports
 
@@ -264,4 +264,4 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
 
 
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

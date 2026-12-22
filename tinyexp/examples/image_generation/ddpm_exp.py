@@ -42,7 +42,7 @@ from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
 from torchvision.utils import save_image
 
-from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp, store_and_run_exp
+from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp
 from tinyexp.exceptions import UnknownExperimentModeError
 from tinyexp.utils.model_utils import update_ema
 
@@ -411,4 +411,4 @@ class Exp(ImageGenerationExp):
 
 
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

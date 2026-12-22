@@ -27,7 +27,7 @@ from importlib.resources import files
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp, store_and_run_exp
+from tinyexp import CheckpointCfgMixin, LoggerCfgMixin, TinyExp
 from tinyexp.exceptions import UnknownExperimentModeError
 from tinyexp.utils import optional_imports
 
@@ -290,4 +290,4 @@ class Exp(TinyExp, CheckpointCfgMixin, LoggerCfgMixin):
 
 
 if __name__ == "__main__":
-    store_and_run_exp(Exp)
+    Exp.main()

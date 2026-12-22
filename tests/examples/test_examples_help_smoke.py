@@ -119,8 +119,10 @@ def _example_and_overrides(tokens: list[str]) -> tuple[str, list[str]]:
 
 def _exp_class(example: str) -> type:
     module = importlib.import_module(f"tinyexp.examples.{example}")
-    class_name = re.search(r"store_and_run_exp\((\w+)\)", Path(module.__file__).read_text()).group(1)
-    return getattr(module, class_name)
+    source = EXAMPLE_PATHS[example].read_text()
+    entry = re.search(r'^if __name__ == "__main__":\s+(\w+)\.main\(\)', source, re.MULTILINE)
+    assert entry, f"{example}: expected a call to the experiment class's main()"
+    return getattr(module, entry[1])
 
 
 def _compose(example: str, overrides: list[str]) -> None:
@@ -145,7 +147,9 @@ def test_example_help_succeeds_in_clean_directory(module: str, tmp_path: Path) -
     result = _run_help(module, tmp_path)
 
     assert result.returncode == 0, result.stderr
-    assert "-------- Configurations --------" in f"{result.stdout}\n{result.stderr}"
+    output = f"{result.stdout}\n{result.stderr}"
+    assert "-------- Configurations --------" in output
+    assert f"exp_class: tinyexp.examples.{module}.{_exp_class(module).__name__}" in output
 
 
 @pytest.mark.parametrize("example", EXAMPLE_PATHS)
