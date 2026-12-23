@@ -1,3 +1,10 @@
+---
+html_title: Train a Tiny Vision-Language Model on CPU with PyTorch
+description: >-
+  Hide one more column of pixels. TinyVLM still names the shape correctly but gets the caption wrong.
+  Try it in your browser, then train your own model on CPU.
+---
+
 # Does TinyVLM look at the image?
 
 [Play in your browser](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/) · [Train in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb) · [Experiment source](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [中文](tiny_vlm.zh-CN.md)

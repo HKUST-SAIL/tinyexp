@@ -1,3 +1,8 @@
+---
+html_title: 用 PyTorch 在 CPU 上从零训练字符级 GPT
+description: 用《爱丽丝梦游仙境》英文原著训练 Tiny GPT。在浏览器里比较第 750 步和第 1,500 步的续写，看模型如何逐个字母拼出 Rabbit。
+---
+
 # 用 CPU 从零训练 Tiny GPT
 
 [查看单文件实验](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/language_models/tiny_gpt_exp.py)

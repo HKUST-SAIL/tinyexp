@@ -2,14 +2,14 @@
 
 {% set zh = ".zh-CN/" in page.url %}
 {% set play = page.meta.play if page.meta else none %}
-{# Navigation pairs each English page with its translation, including the homepage. #}
+{# Use the same pair for absolute search links and the preview-relative language selector. #}
 {% set en_page = page.previous_page if zh else page %}
 {% set zh_page = page if zh else page.next_page %}
 {% if en_page and zh_page and ".zh-CN/" in zh_page.url %}
-  {% set config = dict(config, extra=dict(config.extra, alternate=[
+  {% set languages = [
     dict(name="English", lang="en", link=en_page.url),
     dict(name="简体中文", lang="zh", link=zh_page.url)
-  ])) %}
+  ] %}
 {% endif %}
 
 {% if zh %}
@@ -44,6 +44,9 @@
 {% endblock %}
 
 {% block header %}
+  {% if languages %}
+    {% set config = dict(config, extra=dict(config.extra, alternate=languages)) %}
+  {% endif %}
   {% if zh %}
     {{ super() | replace("Switch to dark mode", "切换到深色模式") | replace("Switch to light mode", "切换到浅色模式") }}
   {% else %}{{ super() }}{% endif %}
@@ -55,8 +58,18 @@
   {% else %}{{ super() }}{% endif %}
 {% endblock %}
 
+{# The theme also displays the standard title in the sticky header. #}
+{% block htmltitle %}
+  {% if page.meta and page.meta.html_title %}
+    <title>{{ page.meta.html_title | e }} - {{ config.site_name }}</title>
+  {% else %}{{ super() }}{% endif %}
+{% endblock %}
+
 {% block extrahead %}
   {{ super() }}
+  {% for language in languages %}
+    <link rel="alternate" href="{{ config.site_url }}{{ language.link }}" hreflang="{{ language.lang }}">
+  {% endfor %}
   {% if page.meta and page.meta.image %}
     <meta property="og:title" content="{{ page.meta.title }} · TinyExp">
     <meta property="og:description" content="{{ page.meta.description or config.site_description }}">

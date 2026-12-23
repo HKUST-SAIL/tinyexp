@@ -1,3 +1,8 @@
+---
+html_title: 用 CPU 学 3D Gaussian Splatting：从 24 张图重建小鸭
+description: 用 PyTorch 训练 96 个高斯，比较训练 120 步和 720 步后的鸭嘴。再换到四个没见过的视角，看看模型能否胜过最近的一张训练图。
+---
+
 # 用 CPU 学 3D Gaussian Splatting：24 张图，96 个高斯
 
 [在 Colab 旋转相机](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb) · [查看单文件 PyTorch 训练代码](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_3d/gaussian_splat_exp.py)

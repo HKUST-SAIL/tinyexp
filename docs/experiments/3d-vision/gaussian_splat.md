@@ -1,3 +1,10 @@
+---
+html_title: "3D Gaussian Splatting on CPU: Reconstruct a Duck in PyTorch"
+description: >-
+  Fit 96 Gaussians to 24 views. Compare the beak after 120 and 720 steps,
+  then test the model against the nearest training photo on four unseen views.
+---
+
 # 3D Gaussian Splatting on CPU: reconstruct a duck from 24 views
 
 [Run in Colab](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/gaussian_splat.ipynb) · [Read the single-file PyTorch trainer](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_3d/gaussian_splat_exp.py)

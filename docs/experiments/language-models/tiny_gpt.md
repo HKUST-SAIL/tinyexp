@@ -1,3 +1,10 @@
+---
+html_title: Train a Tiny Character-Level GPT on CPU with PyTorch
+description: >-
+  Train on Alice’s Adventures in Wonderland. Compare two checkpoints in your browser
+  and trace how the model spells Rabbit one character at a time.
+---
+
 # Pretrain a character GPT on CPU
 
 [Single-file experiment](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/language_models/tiny_gpt_exp.py)

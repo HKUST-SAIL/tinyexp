@@ -1,3 +1,8 @@
+---
+html_title: 用 CPU 训练视觉语言模型：TinyVLM 看图问答实验
+description: 再遮住一列像素，模型还能答对颜色和形状，为什么却把菱形描述成了圆形？先在浏览器里试，再用 PyTorch 从零训练自己的模型。
+---
+
 # TinyVLM 回答问题时看图了吗？
 
 [在浏览器里玩](https://hkust-sail.github.io/tinyexp/play/tiny-vlm.zh-CN/) · [在 Colab 训练](https://colab.research.google.com/github/HKUST-SAIL/tinyexp/blob/v0.3.1/notebooks/tiny_vlm.ipynb) · [实验源码](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/tiny_vlm_exp.py) · [English](tiny_vlm.md)
