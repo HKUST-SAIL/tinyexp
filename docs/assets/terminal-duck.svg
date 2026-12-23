@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512">
+  <title>TinyExp — Terminal Duck</title>
+  <rect width="128" height="128" rx="28" fill="#181D28"/>
+  <path fill="#FF9754" d="M94 44h18q5 0 3 5-4 10-20 11Z"/>
+  <path fill="#D6FB75" d="M14 56q0-4 4-2 11 6 23 3l17-4a23 23 0 1 1 35 11q9 7 9 17c0 15-14 25-33 25H57C31 106 14 86 14 56Z"/>
+  <circle cx="87" cy="41" r="5" fill="#181D28"/>
+  <path d="m40 70 10 10-10 10m21 0h14" fill="none" stroke="#181D28" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

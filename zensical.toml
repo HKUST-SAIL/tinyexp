@@ -97,6 +97,8 @@ nav = [
 [project.theme]
 custom_dir = "overrides"
 variant = "modern"
+logo = "assets/terminal-duck.svg"
+favicon = "assets/terminal-duck.svg"
 features = ["navigation.sections", "content.code.copy"]
 icon.repo = "fontawesome/brands/github"
 

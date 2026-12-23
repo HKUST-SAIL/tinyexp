@@ -1,6 +1,6 @@
 <a name="tinyexp"></a>
 
-<h1 align="center">TinyExp</h1>
+<h1 align="center"><img src="docs/assets/terminal-duck.svg" width="40" height="40" align="top" alt=""> TinyExp</h1>
 
 <h3 align="center">一个文件，一颗 CPU，一分钟。</h3>
 
