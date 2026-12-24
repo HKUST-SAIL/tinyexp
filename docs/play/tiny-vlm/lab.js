@@ -30,8 +30,8 @@ function update() {
   $('cover').disabled = textOnly;
   if (textOnly) button.textContent = zh ? '放回图片' : 'Show the picture';
   else if (cover === 12) button.textContent = zh ? '再遮住一列 →' : 'Cover one more column →';
-  else if (cover === 13) button.textContent = zh ? '露出这一列 ↩' : 'Reveal that column ↩';
-  else button.textContent = zh ? '遮住 12 列' : 'Cover 12 columns';
+  else if (cover === 13) button.textContent = zh ? '再遮住三列 →' : 'Cover three more columns →';
+  else button.textContent = zh ? '回到遮住 12 列 ↩' : 'Back to 12 hidden columns ↩';
   worker.postMessage({id: ++current, pixels: textOnly ? null : pixels});
 }
 
@@ -51,7 +51,7 @@ $('settings').oninput = update;
 $('settings').onchange = save;
 button.onclick = () => {
   if ($('text-only').checked) $('text-only').checked = false;
-  else $('cover').value = $('cover').value === '12' ? 13 : 12;
+  else $('cover').value = {12: 13, 13: 16}[$('cover').value] ?? 12;
   update();
   save();
 };

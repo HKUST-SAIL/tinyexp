@@ -20,6 +20,7 @@
 <p id="insight" aria-live="polite"></p>
 <details>
   <summary>{{ '自己换图试试' if zh else 'Try a different picture' }}</summary>
+  <p>{{ '换个图形，能让模型单独答对颜色和形状，却写错整句吗？' if zh else 'Can you find another shape where TinyVLM gets both answers right but the caption wrong?' }}</p>
   <fieldset id="settings" disabled>
     <label>{{ '颜色' if zh else 'Color' }} <select id="color"></select></label>
     <label>{{ '形状' if zh else 'Shape' }} <select id="shape"></select></label>

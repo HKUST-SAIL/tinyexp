@@ -13,13 +13,21 @@ description: >-
 
 ## Try the one-column challenge
 
-[Start with an orange diamond](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/) and press **Cover one more column**. With 12 columns hidden the caption is right. At 13, the color and shape answers are still right, but the caption changes to `orange circle`. Reveal that column to reverse the effect.
+[Start with an orange diamond](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/) and press **Cover one more column**. With 12 columns hidden the caption is right. At 13, the color and shape answers are still right, but the caption changes to `orange circle`. What happens if you hide even more? Press **Cover three more columns**. With [16 columns hidden](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?cover=16), the caption is back to `orange diamond`.
 
 [![TinyVLM answers orange and diamond separately, but generates orange circle as the caption.](../../assets/tiny-vlm-lab.png)](https://hkust-sail.github.io/tinyexp/play/tiny-vlm/?cover=13)
 
 The [browser model](https://huggingface.co/zengarden/tinyexp-tinyvlm) runs locally on 32×32 pixels. Hatching marks columns replaced with white. Answers are scored against the original picture. Open **Try a different picture** to change the shape or color. Select **Questions only, no image** to remove the visual tokens entirely. The browser uses centered shapes. The evaluation below uses randomized pictures and a different training run.
 
-**Which word changed?** Both captions start with `orange`. With 12 columns hidden, the second word favors `diamond` (60.84%) over `circle` (39.05%). At 13, `circle` leads 82.69% to 17.22%. The [three questions share four visual tokens](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/tiny_vlm_exp.py#L76-L85), but [each generates its own answer](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/tiny_vlm_exp.py#L95-L104). Only the caption prompt and its previous word accompany the image in this second step. Can you find a different picture where both individual answers are right but the caption is wrong?
+**Which word changed?** All three captions start with `orange`. Here are the model’s probabilities for the next word:
+
+| Columns hidden | `diamond` | `circle` |
+| ---: | ---: | ---: |
+| 12 | **60.84%** | 39.05% |
+| 13 | 17.22% | **82.69%** |
+| 16 | **67.43%** | 32.44% |
+
+The [three questions share four visual tokens](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/tiny_vlm_exp.py#L76-L85), but [each generates its own answer](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/tiny_vlm_exp.py#L95-L104). Only the caption prompt and its previous word accompany the image in this second step. Can you find a different picture where both individual answers are right but the caption is wrong?
 
 ## Swap the image and watch the answer change
 

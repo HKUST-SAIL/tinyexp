@@ -11,13 +11,21 @@ description: 再遮住一列像素，模型还能答对颜色和形状，为什�
 
 ## 试试一列像素挑战
 
-打开[橙色菱形](https://hkust-sail.github.io/tinyexp/play/tiny-vlm.zh-CN/)，点击**再遮住一列**。遮住 12 列时，模型能正确描述图片。遮住 13 列时，单问颜色和形状还是对的，完整描述却变成了 `orange circle`（橙色圆形）。点击**露出这一列**，答案就变回来了。
+打开[橙色菱形](https://hkust-sail.github.io/tinyexp/play/tiny-vlm.zh-CN/)，点击**再遮住一列**。遮住 12 列时，模型能正确描述图片。遮住 13 列时，单问颜色和形状还是对的，完整描述却变成了 `orange circle`（橙色圆形）。遮得更多会怎样？点击**再遮住三列**。[遮住 16 列](https://hkust-sail.github.io/tinyexp/play/tiny-vlm.zh-CN/?cover=16)时，描述又变回了 `orange diamond`（橙色菱形）。
 
 [![单独问时，模型回答橙色和菱形，整句描述却是橙色圆形。](../../assets/tiny-vlm-lab.png)](https://hkust-sail.github.io/tinyexp/play/tiny-vlm.zh-CN/?cover=13)
 
 [浏览器里的模型](https://huggingface.co/zengarden/tinyexp-tinyvlm)在本机读取 32×32 像素。斜线区域在输入中是纯白色，回答按遮挡前的原图评分。展开**自己换图试试**可以更换颜色和形状，勾选**只给问题，不给图**会完全移除视觉词元。网页版使用居中图形，下文使用另一次训练的模型，在随机生成的图片上评估。
 
-**哪个词变了？** 两次描述的第一个词都是 `orange`。遮 12 列时，第二个词更可能是 `diamond`（60.84%），其次是 `circle`（39.05%）。遮 13 列后，`circle` 以 82.69% 超过了 `diamond` 的 17.22%。[三个问题共用四个视觉词元](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/tiny_vlm_exp.py#L76-L85)，但[各自生成答案](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/tiny_vlm_exp.py#L95-L104)。预测第二个词时，除了图片，模型只读到描述指令和自己刚生成的 `orange`。你能找到另一张单问都对、整句却错的图吗？
+**哪个词变了？** 三次描述的第一个词都是 `orange`。下面是模型预测下一个词时给出的概率：
+
+| 遮住的列数 | `diamond`（菱形） | `circle`（圆形） |
+| ---: | ---: | ---: |
+| 12 | **60.84%** | 39.05% |
+| 13 | 17.22% | **82.69%** |
+| 16 | **67.43%** | 32.44% |
+
+[三个问题共用四个视觉词元](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/tiny_vlm_exp.py#L76-L85)，但[各自生成答案](https://github.com/HKUST-SAIL/tinyexp/blob/v0.3.1/tinyexp/examples/vision_language/tiny_vlm_exp.py#L95-L104)。预测第二个词时，除了图片，模型只读到描述指令和自己刚生成的 `orange`。你能找到另一张单问都对、整句却错的图吗？
 
 ## 先看换图后答案怎么变
 

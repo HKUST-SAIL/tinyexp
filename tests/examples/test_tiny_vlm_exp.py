@@ -97,7 +97,8 @@ def test_playground_matches_pytorch_without_downloading_weights(tmp_path: Path) 
         import {readFileSync} from 'node:fs';
         import {loadModel, draw} from './tiny-vlm/model.js';
         const predict = loadModel(Uint8Array.from(readFileSync('model.safetensors')).buffer);
-        for (const pixels of [null, draw('blue', 'triangle', 0), draw('orange', 'diamond', 13), draw('red', 'circle', 32)]) {
+        const challenge = [12, 13, 16].map(cover => draw('orange', 'diamond', cover));
+        for (const pixels of [null, draw('blue', 'triangle', 0), ...challenge, draw('red', 'circle', 32)]) {
             const {answers, caption} = predict(pixels);
             console.log(JSON.stringify([pixels && Array.from(pixels), answers, caption.map(p => [...p])]));
         }
@@ -105,7 +106,7 @@ def test_playground_matches_pytorch_without_downloading_weights(tmp_path: Path) 
     output = subprocess.check_output(  # noqa: S603 - fixed, local parity probe
         [node, "--input-type=module", "-e", probe], cwd=tmp_path, text=True, timeout=30
     )
-    assert len(output.splitlines()) == 4
+    assert len(output.splitlines()) == 6
     for row in output.splitlines():
         pixels, actual, caption = json.loads(row)
         image = None if pixels is None else torch.tensor(pixels).view(1, 32, 32, 4)[..., :3].permute(0, 3, 1, 2) / 255
